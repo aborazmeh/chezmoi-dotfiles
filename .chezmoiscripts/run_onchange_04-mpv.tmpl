@@ -1,7 +1,7 @@
 {{ if eq .chezmoi.os "linux" -}}
 #!/bin/bash
-
-echo -e "\n\033[1m━━━  mpv plugins  ━━━\033[0m"
+source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
+log title "mpv plugins"
 
 update_script() {
   local url="$1"
@@ -12,42 +12,42 @@ update_script() {
 
   if [[ $dir == "$HOME/.config/mpv/scripts" ]]; then
     wget --quiet "${url}" -O "${dir}/${filename}"
-    ([[ $? -eq 0 ]] && echo -e "\033[0;32m\033[1m[OK]\033[0m    Script updated: ${filename}") || echo -e "\033[1m[ERROR]\033[0m Error while updating script ${filename}" >&2
+    ([[ $? -eq 0 ]] && log ok "Script updated: ${filename}") || log error " Error while updating script ${filename}"
   elif [[ $dir == $HOME/.config/mpv/script-opts ]]; then
     if [[ ! -f "${dir}/${filename}" ]]; then
       wget --quiet "${url}" -O "${dir}/${filename}"
-      ([[ $? -eq 0 ]] && echo -e "\033[0;32m\033[1m[OK]\033[0m    Config downloaded: ${filename}") || echo -e "\033[1m[ERROR]\033[0m Error while updating config ${filename}" >&2
+      ([[ $? -eq 0 ]] && log ok "Config downloaded: ${filename}") || log error " Error while updating config ${filename}"
     fi
   else
     wget --quiet "${url}" -O "${dir}/${filename}"
-    ([[ $? -eq 0 ]] && echo -e "\033[0;32m\033[1m[OK]\033[0m    Script files downloaded into: ${dir}") || echo -e "\033[1m[ERROR]\033[0m Error while script files ${filename}" >&2
+    ([[ $? -eq 0 ]] && log ok "Script files downloaded into: ${dir}") || log error " Error while script files ${filename}"
   fi
 }
 
 update_uosc() {
-  echo -e "\033[0;36m\033[1m[INFO]\033[0m  Updating uosc"
+  log info "Updating uosc"
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/tomasklaen/uosc/HEAD/installers/unix.sh)" >/dev/null 2>&1
-  ([[ $? -eq 0 ]] && echo -e "\033[0;32m\033[1m[OK]\033[0m    Script updated: uosc") || echo -e "\033[1m[ERROR]\033[0m Error while updating script uosc" >&2
+  ([[ $? -eq 0 ]] && log ok "Script updated: uosc") || log error " Error while updating script uosc"
 }
 
 update_autosubsync() {
   # # TODO https://github.com/po5/mpv_sponsorblock or https://codeberg.org/jouni/mpv_sponsorblock_minimal
 
-  echo -e "\033[0;36m\033[1m[INFO]\033[0m  Updating autosubsync"
+  log info "Updating autosubsync"
 
   rm -rf $HOME/.config/mpv/scripts/autosubsync
   git clone 'https://github.com/Ajatt-Tools/autosubsync-mpv' $HOME/.config/mpv/scripts/autosubsync >/dev/null 2>&1
-  ([[ $? -eq 0 ]] && echo -e "\033[0;32m\033[1m[OK]\033[0m    Script updated: autosubsync") || echo -e "\033[1m[ERROR]\033[0m Error while updating script autosubsync" >&2
+  ([[ $? -eq 0 ]] && log ok "Script updated: autosubsync") || log error " Error while updating script autosubsync"
 }
 
 update_sponsorblock() {
-  echo -e "\033[0;36m\033[1m[INFO]\033[0m  Updating sponsorblock"
+  log info "Updating sponsorblock"
 
   rm -rf $HOME/.config/mpv/scripts/sponsorblock_shared $HOME/.config/mpv/scripts/sponsorblock.lua
 
   local tempdir=$(mktemp -d)
   git clone 'https://github.com/po5/mpv_sponsorblock' $tempdir >/dev/null 2>&1 && mv ${tempdir}/sponsorblock_shared ${tempdir}/sponsorblock.lua $HOME/.config/mpv/scripts/
-  ([[ $? -eq 0 ]] && echo -e "\033[0;32m\033[1m[OK]\033[0m    Script updated: sponsorblock") || echo -e "\033[1m[ERROR]\033[0m Error while updating script sponsorblock" >&2
+  ([[ $? -eq 0 ]] && log ok "Script updated: sponsorblock") || log error " Error while updating script sponsorblock"
 }
 
 scripts=({{ .mpv_plugins.urls | quoteList | join " " }})

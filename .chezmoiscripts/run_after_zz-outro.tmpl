@@ -1,6 +1,7 @@
 {{ if eq .chezmoi.os "linux" -}}
 #!/bin/bash
-echo -e "\n\033[0;32m\033[1mAll done!\033[0m"
+source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
+log success "" "All done!"
 echo "You may want to:"
 echo "  • Restart your shell (or run: exec \$SHELL)"
 echo "  • Open tmux and run: <prefix> I  (to install tmux plugins if using tpm)"

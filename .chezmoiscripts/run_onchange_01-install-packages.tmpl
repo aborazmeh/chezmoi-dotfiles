@@ -1,11 +1,11 @@
 {{ if eq .chezmoi.os "linux" -}}
 #!/bin/bash
-
-echo -e "\n\033[1m━━━  Package installation  ━━━\033[0m";
+source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
+log title "Package installation";
 
 {{ $distro := includeTemplate "distro.tmpl" . -}}
 
-echo -e "\033[0;36m\033[1m[INFO]\033[0m  Detected distro family: {{ $distro }}";
+log info "Detected distro family: {{ $distro }}";
 
 {{ $distroPackages := index .packages $distro -}}
 
@@ -18,29 +18,29 @@ echo -e "\033[0;36m\033[1m[INFO]\033[0m  Detected distro family: {{ $distro }}";
   {{- $aurHelper = "paru" -}}
 {{- end -}}
 
-echo -e "\033[0;36m\033[1m[INFO]\033[0m  Using AUR helper: {{ $aurHelper }}";
+log info "Using AUR helper: {{ $aurHelper }}";
 
 sudo {{ $aurHelper }} {{ .packages.linux | join " " }} {{ $distroPackages | join " " -}};
 
-echo -e "\033[0;32m\033[1m[OK]\033[0m    Package installation complete.";
+log ok "Package installation complete.";
 {{- else if eq $distro "debian" "ubuntu" "kali" }}
 sudo apt install {{ .packages.linux | join " " }} {{ $distroPackages | join " " -}};
 
 for p in $HOME/.local/share/chezmoi/packages/*.deb; do
-  [[ "$p" == *"-dbgsym"* ]] && continue 
+  [[ "$p" == *"-dbgsym"* ]] && continue
   sudo apt install "$p"
 done
 
-echo -e "\033[0;32m\033[1m[OK]\033[0m    Package installation complete.";
+log ok "Package installation complete.";
 {{- else if eq $distro "fedora" }}
 # TODO
 {{- else }}
-  echo -e "\033[1m[ERROR]\033[0m Unsupported distro. Please install packages manually: {{ .packages.linux | join " " }}" >&2;
+  log error " Unsupported distro. Please install packages manually: {{ .packages.linux | join " " }}";
 {{- end }}
 
 ZSH_LOC=$(which zsh)
 if [[ -f $ZSH_LOC && $SHELL != *zsh*  ]]; then
-echo -e "\033[0;36m\033[1m[INFO]\033[0m  Default shell is not zsh, changing shell";
+log info "Default shell is not zsh, changing shell";
 chsh -s $ZSH_LOC
 fi
 

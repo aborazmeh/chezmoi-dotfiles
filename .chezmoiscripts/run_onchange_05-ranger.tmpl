@@ -1,7 +1,7 @@
 {{ if eq .chezmoi.os "linux" -}}
 #!/bin/bash
-
-echo -e "\n\033[1m━━━  Ranger plugins  ━━━\033[0m"
+source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
+log title "Ranger plugins"
 
 mkdir -p $HOME/.config/ranger/plugins
 
@@ -9,21 +9,21 @@ install_git_repo() {
   local plugn_name=$(basename "$1")
   if [ ! -d "$HOME/.config/ranger/plugins/${plugin_name}" ]; then
     git clone "$1" "$HOME/.config/ranger/plugins/${plugin_name}"
-    ([[ $? -eq 0 ]] && echo -e "\033[0;32m\033[1m[OK]\033[0m    Plugin installed: ${plugin_name}") || echo -e "\033[1m[ERROR]\033[0m Error while installing plugin ${plugin_name}" >&2
+    ([[ $? -eq 0 ]] && log ok "Plugin installed: ${plugin_name}") || log error " Error while installing plugin ${plugin_name}"
   else
     git -C "$HOME/.config/ranger/plugins/${plugin_name}" pull
-    ([[ $? -eq 0 ]] && echo -e "\033[0;32m\033[1m[OK]\033[0m    Plugin updated: ${plugin_name}") || echo -e "\033[1m[ERROR]\033[0m Error while updating plugin ${plugin_name}" >&2
+    ([[ $? -eq 0 ]] && log ok "Plugin updated: ${plugin_name}") || log error " Error while updating plugin ${plugin_name}"
   fi
 }
 
 install_plugin() {
   wget "$1" -O $HOME/.config/ranger/plugins/$(basename "$1")
-  ([[ $? -eq 0 ]] && echo -e "\033[0;32m\033[1m[OK]\033[0m    Plugin installed: $(basename "$1")") || echo -e "\033[1m[ERROR]\033[0m Error while updating plugin $(basename "$1")" >&2
+  ([[ $? -eq 0 ]] && log ok "Plugin installed: $(basename "$1")") || log error " Error while updating plugin $(basename "$1")"
 }
 
 install_mirage_linemod() {
   pip install mirage_linemode
-  ([[ $? -eq 0 ]] && echo -e "\033[0;32m\033[1m[OK]\033[0m    Plugin updated: mirage_linemod") || echo -e "\033[1m[ERROR]\033[0m Error while updating plugin mirage_linemod" >&2
+  ([[ $? -eq 0 ]] && log ok "Plugin updated: mirage_linemod") || log error " Error while updating plugin mirage_linemod"
   mirage_linemode_ctrl init
   mirage_linemode_ctrl enable
 }
@@ -31,7 +31,7 @@ install_mirage_linemod() {
 install_tmux() {
   pip install ranger-tmux
   python3 -m ranger_tmux install
-  ([[ $? -eq 0 ]] && echo -e "\033[0;32m\033[1m[OK]\033[0m    Plugin updated: ranger_tmux") || echo -e "\033[1m[ERROR]\033[0m Error while updating plugin ranger_tmux" >&2
+  ([[ $? -eq 0 ]] && log ok "Plugin updated: ranger_tmux") || log error " Error while updating plugin ranger_tmux"
 }
 
 plugins=({{ .ranger_plugins.urls | quoteList | join " " }})
