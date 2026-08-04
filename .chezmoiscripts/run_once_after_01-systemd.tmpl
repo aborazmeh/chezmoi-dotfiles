@@ -1,10 +1,10 @@
 {{ if eq .chezmoi.os "linux" -}}
 #!/bin/bash
-
-echo -e "\n\033[1m━━━  systemd services  ━━━\033[0m"
+source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
+log title "systemd services"
 
 {{ range glob ".local/share/systemd/user/*" -}}
   systemctl --user enable --now {{ base . }}
 {{ end }}
-echo -e "\033[0;32m\033[1m[OK]\033[0m    systemd services enabled"
+log ok "systemd services enabled"
 {{ end -}}

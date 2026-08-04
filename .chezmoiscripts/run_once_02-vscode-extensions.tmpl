@@ -1,7 +1,7 @@
 {{ if and (eq .chezmoi.os "linux") (lookPath "code") -}}
 #!/bin/bash
-
-echo -e "\n\033[1m━━━  Visual Studio Code extensions  ━━━\033[0m";
+source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
+log title "Visual Studio Code extensions";
 
 {{ $extensionList := .vscode.extensions.essentials -}}
 {{ if eq .machine "home" -}}
@@ -16,31 +16,31 @@ skipped=0
 
 for ext in "${VSCODE_EXTENSIONS[@]}"; do
   if echo "$installed_extensions" | grep -q "^${ext}$"; then
-    echo -e "\033[0;36m[INFO]\033[0m ${ext} already installed, skipping";
+    log info "${ext} already installed, skipping"
     ((skipped++))
   else
-    echo -e "\033[0;36m[INFO]\033[0m Installing: ${ext}";
+    log info "Installing: ${ext}"
     if code --install-extension "$ext"; then
-      echo -e "\033[0;32m[OK]\033[0m Successfully installed: ${ext}";
+      log ok "Successfully installed: ${ext}"
       ((installed++))
     else
-      echo -e "\033[1m[ERROR]\033[0m Failed to install: ${ext}" >&2;
+      log error " Failed to install: ${ext}";
     fi
   fi
 done
 
 for ext in "${VSCODE_DISABLED[@]}"; do
   if echo "$installed_extensions" | grep -q "^${ext}$"; then
-    echo -e "\033[0;36m[INFO]\033[0m Disabling: ${ext}";
+    log info "Disabling: ${ext}"
     if code --disable-extension "$ext"; then
-      echo -e "\033[0;32m[OK]\033[0m Successfully disabled: ${ext}";
+      log ok "Successfully disabled: ${ext}"
     else
-      echo -e "\033[1m[ERROR]\033[0m Failed to disable: ${ext}" >&2;
+      log error " Failed to disable: ${ext}";
     fi
   fi
 done
 
-echo -e "\033[0;36m[INFO]\033[0m ${installed} installed, ${skipped} already present";
+log info "${installed} installed, ${skipped} already present"
 
 current_exts=$(code --list-extensions)
 unlisted=()
@@ -50,9 +50,9 @@ for ext in $current_exts; do
 done
 
 if [ ${#unlisted[@]} -gt 0 ]; then
-  echo -e "\033[0;36m[INFO]\033[0m Locally installed extensions not in chezmoi configs:";
+  log info "Locally installed extensions not in chezmoi configs:"
   printf "   • %s\n" "${unlisted[@]}";
 fi
 
-echo -e "\033[0;32m[OK]\033[0m Visual Studio Code extensions installed.";
+log ok "Visual Studio Code extensions installed."
 {{ end -}}

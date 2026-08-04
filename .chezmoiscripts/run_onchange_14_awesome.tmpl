@@ -1,7 +1,7 @@
 {{ if and (eq .machine "home") (eq .chezmoi.os "linux")  -}}
 #!/bin/bash
-
-echo -e "\n\033[1m━━━  Awesome Window Manager  ━━━\033[0m"
+source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
+log title "Awesome Window Manager"
 
 urls=(
   https://github.com/alexander-yakushev/awesompd
@@ -13,6 +13,6 @@ urls=(
 
 for url in "${urls[@]}"; do
   git clone $url $HOME/.config/awesome/$(basename $url | sed 's/awesome-//')
-  ([[ $? -eq 0 ]] && echo -e "\033[0;32m\033[1m[OK]\033[0m    $(basename $url | sed 's/awesome-//')") || echo -e "\033[1m[ERROR]\033[0m $(basename $url | sed 's/awesome-//')" >&2
+  ([[ $? -eq 0 ]] && log ok "$(basename $url | sed 's/awesome-//')") || log error " $(basename $url | sed 's/awesome-//')"
 done
 {{ end -}}
