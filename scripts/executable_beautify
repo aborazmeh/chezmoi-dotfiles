@@ -9,11 +9,6 @@
 # yq (YAML)
 # latexindent (TeX / LaTeX)
 
-if [ "$#" -ne 1 ]; then
-  echo "Usage: $0 <filename>"
-  exit 1
-fi
-
 command_exists() {
   if ! command -v "$1" &>/dev/null; then
     echo "Error: '$1' is not installed."
@@ -21,10 +16,14 @@ command_exists() {
   fi
 }
 
-filename="$1"
-extension="${filename##*.}"
-
-[[ ! -f "$filename" ]] && exit 1
+distro() {
+  if [[ -r /etc/os-release ]]; then
+    . /etc/os-release
+    echo "${ID:-unknown}" # e.g. ubuntu, debian, fedora
+  elif command -v lsb_release >/dev/null 2>&1; then
+    lsb_release -si
+  fi
+}
 
 run_formatter() {
   case "$1" in
@@ -45,6 +44,15 @@ run_formatter() {
   esac
 }
 
+[ "$#" -ne 1 ] && echo "Usage: $0 <filename>" && exit 1
+filename="$1"
+extension="${filename##*.}"
+
+[[ ! -f "$filename" ]] && exit 1
+
+BAT_CMD="bat"
+[[ $(distro) == "debian" ]] && BAT_CMD="batcat"
+
 case "$extension" in
 py) formatter=ruff ;;
 js | ts | html | css | md | yaml | yml) formatter=prettier ;;
@@ -63,7 +71,7 @@ esac
 
 if [[ -n $formatter ]]; then
   command_exists "$formatter"
-  run_formatter "$formatter" | bat --file-name="$filename" --paging=always
+  run_formatter "$formatter" | $BAT_CMD --file-name="$filename" --paging=always
 else
-  bat "$filename"
+  $BAT_CMD "$filename"
 fi
