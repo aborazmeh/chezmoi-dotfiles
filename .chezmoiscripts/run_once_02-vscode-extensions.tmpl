@@ -29,16 +29,16 @@ for ext in "${VSCODE_EXTENSIONS[@]}"; do
   fi
 done
 
-for ext in "${VSCODE_DISABLED[@]}"; do
-  if echo "$installed_extensions" | grep -q "^${ext}$"; then
-    log info "Disabling: ${ext}"
-    if code --disable-extension "$ext"; then
-      log ok "Successfully disabled: ${ext}"
-    else
-      log error " Failed to disable: ${ext}";
-    fi
-  fi
-done
+# for ext in "${VSCODE_DISABLED[@]}"; do
+#   if echo "$installed_extensions" | grep -q "^${ext}$"; then
+#     log info "Disabling: ${ext}"
+#     if code --disable-extension "$ext"; then
+#       log ok "Successfully disabled: ${ext}"
+#     else
+#       log error " Failed to disable: ${ext}";
+#     fi
+#   fi
+# done
 
 log info "${installed} installed, ${skipped} already present"
 
