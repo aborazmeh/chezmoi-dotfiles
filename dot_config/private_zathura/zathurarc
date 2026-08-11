@@ -1,6 +1,7 @@
 set selection-clipboard clipboard
 set continuous-hist-save true
-set database plain
+set database sqlite
+set open-first-page false
 set scroll-page-aware true
 
 # map <Space> scroll half-down
