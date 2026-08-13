@@ -1,0 +1,11 @@
+{{ if and (eq .chezmoi.os "linux") -}}
+#!/bin/bash
+source "$HOME/.local/share/chezmoi/dot_zsh/functions.zsh"
+for file in $HOME/.local/share/chezmoi/dconf/*; do
+  prog="$(basename "${file%.*}")"
+  log title "dconf - $prog"
+  dconf load /com/github/johnfactotum/Foliate/ < $file
+  ([[ $? -eq 0 ]] && log ok "$prog config loaded") || log error "$prog config couldn't be loaded"
+  echo
+done
+{{ end -}}
