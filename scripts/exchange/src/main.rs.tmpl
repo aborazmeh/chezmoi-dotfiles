@@ -17,7 +17,9 @@ fn main() -> std::io::Result<()> {
     Ok(x) => {
       if let Ok(mtime) = x.modified() {
         if SystemTime::now().duration_since(mtime).unwrap().as_secs() > 18_000 {
-          update(&filepath).unwrap();
+          if let Err(e) = update(&filepath) {
+            eprintln!("Error updating exchange rates: {e}");
+          }
         } else {
           let data = fs::read_to_string(&filepath).expect("Unable to read exchange.json");
           let obj: serde_json::Value = serde_json::from_str(&data).unwrap();
@@ -29,7 +31,9 @@ fn main() -> std::io::Result<()> {
     }
 
     Err(_) => {
-      update(&filepath).unwrap(); // updates only when file doesn't exist
+      if let Err(e) = update(&filepath) {
+        eprintln!("Error updating exchange rates: {e}");
+      } // updates only when file doesn't exist
     }
   };
 
