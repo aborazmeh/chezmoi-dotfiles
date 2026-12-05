@@ -1,6 +1,7 @@
 [default_apps]
 
 webBrowser = [
+  "firefox-esr.desktop",
   "firefox.desktop",
   "zen.desktop",
   "chromium.desktop",
