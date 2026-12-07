@@ -238,8 +238,8 @@ let light_theme = {
 
 
 # The default config record. This is where much of your global configuration is setup.
-let-env config = {
-  external_completer: $nothing # check 'carapace_completer' above to as example
+$env.config = {
+  external_completer: null # check 'carapace_completer' above to as example
   filesize_metric: false
   table_mode: rounded # basic, compact, compact_double, light, thin, with_love, rounded, reinforced, heavy, none, other
   use_ls_colors: true
@@ -277,14 +277,14 @@ let-env config = {
 
   hooks: {
     pre_prompt: [{
-      $nothing  # replace with source code to run before the prompt is shown
+      null  # replace with source code to run before the prompt is shown
     }]
     pre_execution: [{
-      $nothing  # replace with source code to run before the repl input is run
+      null  # replace with source code to run before the repl input is run
     }]
     env_change: {
       PWD: [{|before, after|
-        $nothing  # replace with source code to run if the PWD environment is different since the last repl input
+        null  # replace with source code to run if the PWD environment is different since the last repl input
       }]
     }
   }
@@ -518,4 +518,4 @@ source ~/.cache/starship/init.nu
 
 alias cd = z
 
-source ~/.config/broot/launcher/nushell/br
+use '~/.config/broot/launcher/nushell/br' *
