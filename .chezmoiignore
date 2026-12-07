@@ -90,6 +90,7 @@ scripts/trans.py
 .festivalrc
 .slrnrc
 .surfraw.conf
+.newsbeuter/urls.asc
 {{- end }}
 
 {{- if ne .chezmoi.osRelease.id "arch" }}
