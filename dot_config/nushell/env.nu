@@ -2,7 +2,9 @@
 
 # Starship prompt
 mkdir ~/.cache/starship
-starship init nu | save ~/.cache/starship/init.nu
+if not ('~/.cache/starship/init.nu' | path exists) {
+  starship init nu | save ~/.cache/starship/init.nu
+}
 
 # Specifies how environment variables are:
 # - converted from a string to a value on Nushell startup (from_string)
