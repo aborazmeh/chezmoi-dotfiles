@@ -1,63 +1,62 @@
 [opener]
 open = [
-  { run = 'xdg-open "$@"', desc = "Open", for = "linux" },
-  { run = 'open "$@"', desc = "Open", for = "macos" },
-  { run = 'start "" "%1"', orphan = true, desc = "Open", for = "windows" },
+  { run = 'xdg-open %s', desc = "Open", for = "linux" },
+  { run = 'open %s', desc = "Open", for = "macos" },
+  { run = 'start "" %s', orphan = true, desc = "Open", for = "windows" },
 ]
 reveal = [
-  { run = 'xdg-open "$(dirname "$1")', desc = "Reveal", for = "linux" },
-  { run = 'open -R "$1"', desc = "Reveal", for = "macos" },
-  { run = 'explorer /select, "%1"', desc = "Reveal", for = "windows" },
-  { run = '''exiftool "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show EXIF", for = "unix" },
-
+  { run = 'xdg-open %d', desc = "Reveal", for = "linux" },
+  { run = 'open -R %s', desc = "Reveal", for = "macos" },
+  { run = 'explorer /select, %s', desc = "Reveal", for = "windows" },
+  { run = '''exiftool %s; echo "Press enter to exit"; read _''', block = true, desc = "Show EXIF", for = "unix" },
 ]
 edit = [
-  { run = '${EDITOR:=nvim} "$@"', block = true, for = "unix" },
-  { run = "%EDITOR% %*", block = true, for = "windows" },
+  { run = '${EDITOR:=nvim} %s', block = true, for = "unix" },
+  { run = "%EDITOR% %s", block = true, for = "windows" },
 
-  { run = 'code "$@"', orphan = true, desc = "vscode", for = "unix" },
-  { run = 'code "%*"', orphan = true, desc = "vscode", for = "windows" },
+  { run = 'code %s', orphan = true, desc = "vscode", for = "unix" },
+  { run = 'code %s', orphan = true, desc = "vscode", for = "windows" },
 
-  { run = 'gedit "$@"', orphan = true, desc = "gedit", for = "unix" },
+  { run = 'gedit %s', orphan = true, desc = "gedit", for = "unix" },
 ]
 extract = [
-  { run = 'unar "$1"', desc = "Extract here", for = "unix" },
-  { run = 'unar "%1"', desc = "Extract here", for = "windows" },
+  { run = 'unar %s', desc = "Extract here", for = "unix" },
+  { run = 'unar %s', desc = "Extract here", for = "windows" },
 ]
 play = [
-  { run = 'mpv "$@"', orphan = true, for = "unix" },
-  { run = 'vlc "$@"', orphan = true, for = "unix" },
-  { run = 'mpv "%1"', orphan = true, for = "windows" },
-  { run = '''mediainfo "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show media info", for = "unix" },
+  { run = 'mpv %s', orphan = true, for = "unix" },
+  { run = 'vlc %s', orphan = true, for = "unix" },
+  { run = 'mpv %s', orphan = true, for = "windows" },
+  { run = '''mediainfo %s; echo "Press enter to exit"; read _''', block = true, desc = "Show media info", for = "unix" },
 ]
 pdf = [
-  { run = 'zathura "$@"', desc = "zathura", orphan = true, for = "unix" },
-  { run = 'evince "$@"', desc = "evince", orphan = true, for = "unix" },
+  { run = 'zathura %s', desc = "zathura", orphan = true, for = "unix" },
+  { run = 'evince %s', desc = "evince", orphan = true, for = "unix" },
 ]
 
 calibre = [
-  { run = 'calibre "$@"', desc = "Add to calibre", orphan = true, for = "unix" },
+  { run = 'calibre %s', desc = "Add to calibre", orphan = true, for = "unix" },
 ]
 
 comic = [
   { run = 'mcomix "$@"', desc = "Open comic book", orphan = true, for = "unix" },
 ]
 
-beautify = [{ run = 'beautify "$1" ', block = true, for = "unix" }]
+beautify = [{ run = 'beautify %s', block = true, for = "unix" }]
 
 [open]
 rules = [
-  { name = "*/", mime = "inode/directory", use = [
+  { url = "*/", mime = "inode/directory", use = [
     "edit",
     "open",
     "reveal",
   ] },
-  { name = "*.{py,js,ts,html,css,md,yaml,yml,json,toml,xml,c,cpp,h,hpp,java,sh,bash,zsh,go,sql,pl,pm,lua,rb,rs}", mime = "text/*", use = [
+  { url = "*.{py,js,ts,html,css,md,yaml,yml,json,toml,xml,c,cpp,h,hpp,java,sh,bash,zsh,go,sql,pl,pm,lua,rb,rs}", mime = "text/*", use = [
     "beautify",
     "open",
     "edit",
   ] },
-  { name = "*.m3u", mime = "audio/x-mpegurl", use = [
+  { url = "*.m3u", mime = "audio/x-mpegurl", use = [
     "play",
     "edit",
   ] },
@@ -81,7 +80,7 @@ rules = [
     "extract",
     "reveal",
   ] },
-  { name = "*.cb[7rzt]", mime = "application/zip", use = [
+  { url = "*.cb[7rzt]", mime = "application/zip", use = [
     "comic",
     "reveal",
     "extract",
@@ -90,7 +89,7 @@ rules = [
     "pdf",
     "reveal",
   ] },
-  { name = "*.epub", mime = "application/epub+zip", use = [
+  { url = "*.epub", mime = "application/epub+zip", use = [
     "open",
     "calibre",
     "reveal",
@@ -108,7 +107,7 @@ rules = [
     "edit",
     "reveal",
   ] },
-  { name = "*", mime = "*/*", use = [
+  { url = "*", mime = "*/*", use = [
     "open",
     "edit",
     "reveal",
@@ -120,8 +119,11 @@ prepend_previewers = [{ mime = "video/*", run = "noop" }]
 prepend_preloaders = [{ mime = "video/*", run = "noop" }]
 
 [[plugin.prepend_fetchers]]
-id = "git"
-name = "*"
-mime = "*/*"
+url = "*"
+run = "git"
+group = "git"
+
+[[plugin.prepend_fetchers]]
+url = "*/"
 run = "git"
 group = "git"
