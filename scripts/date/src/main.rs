@@ -25,13 +25,18 @@ fn main() {
     }
 
     Frontend::Waybar => {
+      let holidays = date.month_holidays();
+      let tooltip = if holidays.is_empty() {
+        date.long_date()
+      } else {
+        format!("{}\n\n{}", date.long_date(), holidays.join("\n"))
+      };
+
       println!(
         "{}",
         serde_json::json! ({
-          //   "$(holiday) $(date +%H:%M)"
           "text": date.time(),
-          //   "$(long_date)$(holiday text)"
-          "tooltip": date.long_date()
+          "tooltip": tooltip
         })
       );
     }
