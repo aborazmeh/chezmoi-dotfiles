@@ -1,10 +1,25 @@
 use chrono::{DateTime, Datelike, Local, Weekday};
 use hijri_date::HijriDate;
+use serde::Deserialize;
+use serde_json::Deserializer;
 use std::{
   collections::HashMap,
   env, fs,
+  io::BufReader,
   path::{Path, PathBuf},
 };
+
+#[derive(Debug, Deserialize)]
+#[allow(dead_code)]
+struct Holiday {
+  locale: String,
+  region: String,
+  date: String,
+  description: String,
+  #[serde(rename = "type")]
+  htype: String,
+  notes: String,
+}
 
 enum Calendars {
   Gregorian,
@@ -244,5 +259,29 @@ impl Date {
         fs::write(&self.file_path, "hebrew").expect("Unable to write calendar file")
       }
     }
+  }
+
+  pub fn month_holidays(&self) -> Vec<String> {
+    let home = env::var("HOME").unwrap_or_else(|_| "/tmp".to_string());
+    let path = Path::new(&home).join(".local/share/holidays/holidays.jsonl");
+
+    let file = match fs::File::open(&path) {
+      Ok(f) => f,
+      Err(_) => return vec![],
+    };
+
+    let month_prefix = format!("{}-{:02}", self.now.year(), self.now.month());
+    let reader = BufReader::new(file);
+    let stream = Deserializer::from_reader(reader).into_iter::<Holiday>();
+
+    let mut holidays = vec![];
+    for result in stream {
+      if let Ok(h) = result {
+        if h.date.starts_with(&month_prefix) {
+          holidays.push(h.description);
+        }
+      }
+    }
+    holidays
   }
 }
