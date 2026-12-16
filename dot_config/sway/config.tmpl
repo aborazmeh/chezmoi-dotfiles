@@ -17,16 +17,18 @@ set $rofi_cmd "rofi -show combi -combi-modes drun,window,ssh"
 set $calculator "$HOME/.rofi/calc.sh"
 
 # Monitors
-set $monitor_primary "eDP-1"
-set $monitor_hdmi "HDMI-A-1"
+{{ $is_laptop := eq .chassis_type "laptop" -}}
+{{ $terminal_monitor := ternary "$monitor_primary" "$monitor_portrait" $is_laptop -}}
+{{ $second_monitor := ternary "$monitor_hdmi" "$monitor_landscape" $is_laptop -}}
+set {{ $terminal_monitor }} "{{ ternary "DP-1" "eDP-1" $is_laptop }}"
+set {{ $second_monitor }} "HDMI-A-1"
 
 output $monitor_primary pos 0 0 res 1920x1080 scale 1
-output $monitor_hdmi {
-  # pos 1920 0
-  # res 1920x1080
-  # mode 1920x1080@60Hz
-  # scale 1
-  # transform 270
+output $monitor_portrait {
+  pos 0 0
+  res 1920x1080
+  scale 1
+  transform 90
 }
 
 # Workspaces
@@ -42,14 +44,15 @@ set $ws_im "9"
 set $ws_media "10"
 
 # Workspace Monitors
-workspace $ws_terminal output $monitor_primary
-workspace $ws_dev output $monitor_primary
-workspace $ws_web output $monitor_hdmi
-workspace $ws_office output $monitor_primary
-workspace $ws_doc output $monitor_primary
-workspace $ws_files output $monitor_primary
-workspace $ws_im output $monitor_primary
-workspace $ws_media output $monitor_hdmi
+workspace $ws_terminal output {{ $terminal_monitor }}
+workspace $ws_dev output {{ $terminal_monitor }}
+workspace $ws_web output {{ $second_monitor }}
+workspace $ws_office output {{ ternary $terminal_monitor $second_monitor $is_laptop }}
+workspace $ws_doc output {{ ternary $terminal_monitor $second_monitor $is_laptop }}
+workspace $ws_files output {{ ternary $terminal_monitor $second_monitor $is_laptop }}
+workspace $ws_vm output {{ $second_monitor }}
+workspace $ws_im output {{ ternary $terminal_monitor $second_monitor $is_laptop }}
+workspace $ws_media output {{ $second_monitor }}
 
 # Options
 focus_follows_mouse no
@@ -129,8 +132,8 @@ input "2:7:SynPS/2_Synaptics_TouchPad" {
 # Switches
 bindswitch --reload --locked {
   # Laptop lid switch
-  lid:on output $monitor_primary disable
-  lid:off output $monitor_primary enable
+  lid:on output {{ $terminal_monitor }} disable
+  lid:off output {{ $terminal_monitor }} enable
 }
 
 # Key Bindings
