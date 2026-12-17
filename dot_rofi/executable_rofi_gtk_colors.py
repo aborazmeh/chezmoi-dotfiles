@@ -12,11 +12,15 @@ import gi
 gi.require_version("Gtk", "3.0")
 
 
-from gi.repository import Gtk
+from gi.repository import Gtk  # noqa: E402
 
 
 def rgba_to_hex(color):
-    return f"#{int(color.red * 255):02x}{int(color.green * 255):02x}{int(color.blue * 255):02x}"
+    return (
+        f"#{int(color.red * 255):02x}"
+        f"{int(color.green * 255):02x}"
+        f"{int(color.blue * 255):02x}"
+    )
 
 
 window = Gtk.Window()

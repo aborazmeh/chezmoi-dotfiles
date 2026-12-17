@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 
 # based on /usr/share/doc/newsboat/contrib/exportOPMLWithTags.py
-# this script exports the urls file to OPML, including sections. for that, all feeds must be under a section
+# this script exports the urls file to OPML, including sections.
+# for that, all feeds must be under a section
 
 # usage: ./urls-to-opml.py urls
 

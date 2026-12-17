@@ -77,7 +77,7 @@ nmap(
 # swap ; and :
 nmap(";", "cmd-set-text :")
 nunmap(":")
-hints_dict = dict()  # pylint: disable = C0103
+hints_dict = {}  # pylint: disable = C0103
 for k, v in c.bindings.default["normal"].items():
     if k.startswith(";"):
         hints_dict[re.sub(r"^;(.*)", r":\1", k)] = v
