@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 export NNN_OPTS="cErx"
 # export NNN_OPENER="/path/to/custom/opener"	custom opener (see plugin nuke)
 # export NNN_BMS="d:$HOME/Documents;D:$HOME/Docs archive/" 1	key-bookmark pairs
@@ -8,6 +9,7 @@ export NNN_ARCHIVE="\\.(7z|a|ace|alz|arc|arj|bz|bz2|cab|cpio|deb|gz|jar|lha|lz|l
 # NNN_COLORS='1234' (/'#0a1b2c3d'/'#0a1b2c3d;1234') 4 6	context colors [default: '4444' (blue)]
 if [[ -f ~/.cache/wal/colors-nnn.sh ]]; then
   # NNN_FCOLORS='c1e2272e006033f7c6d6abc4' 5	file-specific colors
+  # shellcheck source=/dev/null
   source ~/.cache/wal/colors-nnn.sh
 fi
 # export NNN_SSHFS='sshfs -o reconnect,idmap=user' 6	custom SSHFS cmd

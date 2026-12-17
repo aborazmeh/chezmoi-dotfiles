@@ -91,6 +91,7 @@ repos:
     rev: v0.12.0.1
     hooks:
       - id: shellcheck
+        exclude: ^dot_xmonad/Examples/xmobar-dmwit\.sh$
 
   - repo: https://github.com/checkmake/checkmake.git
     rev: v0.3.2
