@@ -8,7 +8,7 @@ function gen_workspaces()
 
 WORKSPACE=$( (echo empty; gen_workspaces)  | rofi -dmenu -p "Select workspace:")
 
-if [ x"empty" = x"${WORKSPACE}" ]
+if [ "empty" = "${WORKSPACE}" ]
 then
     i3_empty_workspace.sh
 elif [ -n "${WORKSPACE}" ]

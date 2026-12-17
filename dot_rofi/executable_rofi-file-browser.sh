@@ -13,9 +13,9 @@ then
 fi
 
 # Handle argument.
-if [ -n "$@" ]
+if [ "$#" -gt 0 ]
 then
-    CUR_DIR="${CUR_DIR}/$@"
+    CUR_DIR="${CUR_DIR}/$*"
 fi
 
 # If argument is no directory.
@@ -23,11 +23,13 @@ if [ ! -d "${CUR_DIR}" ]
 then
     if [ -x "${CUR_DIR}" ]
     then
-        coproc ( "${CUR_DIR}" &  > /dev/null 2>&1 )
+        # shellcheck disable=SC1065,SC2188 # coproc is intentional.
+        coproc ( "${CUR_DIR}" & > /dev/null 2>&1 )
         exec 1>&-
         exit;
     elif [ -f "${CUR_DIR}" ]
     then
+        # shellcheck disable=SC1065,SC2188 # coproc is intentional.
         coproc ( ${EDITOR} "${CUR_DIR}" & > /dev/null  2>&1 )
         exit;
     fi
@@ -39,7 +41,7 @@ if [ -n "${CUR_DIR}" ]
 then
     CUR_DIR=$(readlink -e "${CUR_DIR}")
     echo "${CUR_DIR}" > "${PREV_LOC_FILE}"
-    pushd "${CUR_DIR}" >/dev/null
+    pushd "${CUR_DIR}" >/dev/null || exit
 fi
 
 echo ".."

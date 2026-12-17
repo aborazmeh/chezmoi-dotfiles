@@ -45,7 +45,7 @@ case $action in
     cmd="systemctl hibernate" ;;
 esac
 
-eval exec $cmd
+eval exec "$cmd"
 
 
 
