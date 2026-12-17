@@ -11,7 +11,7 @@ def history_append(fp, dir):
     fp.seek(0)
     try:
         history = ast.literal_eval(fp.read())
-    except:
+    except Exception:
         history = []
 
     if not history or history[-1] != current_dir:
