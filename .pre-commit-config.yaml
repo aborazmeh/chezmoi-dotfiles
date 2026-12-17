@@ -1,4 +1,5 @@
 default_install_hook_types: ["pre-commit", "commit-msg"]
+exclude: ^dot_weechat/python/autoload/symlink_.*\.py$
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -11,7 +12,9 @@ repos:
       - id: check-case-conflict
       - id: check-executables-have-shebangs
       - id: check-illegal-windows-names
+        exclude: '(^|/)(dot_config/awesome/abz/:w|dot_weechat/matrix/matrix_org/encrypted_@aborazmeh:matrix\.org_DBFUJMJUWJ\.db\.asc)$'
       - id: check-json
+        exclude: ^(dot_config/zed/private_settings\.json|dot_config/private_Code/User/keybindings\.json)$
       - id: check-merge-conflict
       # - id: check-shebang-scripts-are-executable
       - id: check-symlinks
@@ -25,7 +28,7 @@ repos:
       - id: mixed-line-ending
       - id: pretty-format-json
         args: [--autofix, --indent, "2", --no-sort-keys, --no-ensure-ascii]
-        exclude: (package-lock.json|yarn.lock|lazy-lock.json)$
+        exclude: (package-lock\.json|yarn\.lock|lazy-lock\.json|dot_config/zed/private_settings\.json|dot_config/private_Code/User/keybindings\.json)$
       - id: requirements-txt-fixer
       - id: trailing-whitespace
 
