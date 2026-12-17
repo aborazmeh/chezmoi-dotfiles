@@ -1,3 +1,4 @@
-.BookPage__relatedTopContent, .recommendationsWidget {
-  display: none !important
+.BookPage__relatedTopContent,
+.recommendationsWidget {
+  display: none !important;
 }

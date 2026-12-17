@@ -14,7 +14,7 @@
 #    the real nick.
 #  - all other people's replies to the fake nick are changed to show the
 #    real nick instead ("fakenick: hello" -> "realnick: hello")
-#  - if you reply to the real nick, it's automatically changed to the 
+#  - if you reply to the real nick, it's automatically changed to the
 #    fake nick
 
 # TODO:
@@ -28,11 +28,11 @@
 
 use Irssi;
 use Irssi::Irc;
-use vars qw($VERSION %IRSSI); 
+use vars qw($VERSION %IRSSI);
 $VERSION = "0.01";
 %IRSSI = (
     authors     => "Timo Sirainen",
-    contact	=> "tss\@iki.fi", 
+    contact	=> "tss\@iki.fi",
     name        => "track nick",
     description => "Are you ever tired of those people who keep changing their nicks? Or maybe you just don't like someone's nick? This script lets you see them with the real nick all the time no matter what nick they're currently using.",
     license	=> "Public Domain",
@@ -59,7 +59,7 @@ sub event_nick {
 sub event_join {
 	my ($data, $server, $nick, $address) = @_;
 
-	if (!$fakenick && $data eq $trackchannel && 
+	if (!$fakenick && $data eq $trackchannel &&
 	    $address =~ /$address_regexp/) {
 		$fakenick = $nick;
 	}
@@ -133,7 +133,7 @@ sub send_real_public
 	# create temporarily the nick to the nick list so that
 	# nick mode can be displayed correctly
 	my $newnick = $channel->nick_insert($realnick,
-		$nickrec->{op}, 
+		$nickrec->{op},
 		$nickrec->{voice}, 0);
 
 	Irssi::signal_emit("message public", $server, $msg,
@@ -145,7 +145,7 @@ sub send_real_public
 sub sig_send_text {
 	my ($data, $server, $item) = @_;
 
-	return if (!$fakenick || !$item || 
+	return if (!$fakenick || !$item ||
 		   $item->{name} ne $trackchannel);
 
 	if ($fakenick ne $realnick && $data =~ /^$realnick([:',].*)/) {

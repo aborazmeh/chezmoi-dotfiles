@@ -250,7 +250,7 @@ THE SOFTWARE.
 
 =over 4
 
-=item * 
+=item *
 
 Resizing the terminal rapidly whilst using this script in debug mode may cause
 irssi to crash. See bug report at http://bugs.irssi.org/index.php?do=details&task_id=772 for details.
@@ -261,7 +261,7 @@ irssi to crash. See bug report at http://bugs.irssi.org/index.php?do=details&tas
 
 =over 4
 
-=item * report failure (somehow) to clients if hte prompt is disabled.
+=item * report failure (somehow) to clients if the prompt is disabled.
 
 =item * fix issue at autorun startup with sbar item doesn't exist.
 
@@ -301,7 +301,7 @@ my $prompt_last         = '';
 my $prompt_format       = '';
 my $prompt_format_empty = '';
 
-# flag to indicate whether rendering of hte prompt should allow the replaces
+# flag to indicate whether rendering of the prompt should allow the replaces
 # theme formats to be applied to the content.
 my $use_replaces = 0;
 my $trim_data    = 0;
@@ -357,7 +357,7 @@ sub _print_help {
            "              or a script",
            "/PROMPT SET   changes the contents of the prompt, according to the mode",
            "              and content provided.",
-           "      { -inner sets the value of the \$uber psuedo-variable in the",
+           "      { -inner sets the value of the \$uber pseudo-variable in the",
            "             /set uberprompt_format setting.",
            "      | -pre places the content before the current prompt string",
            "      | -post places the content after the prompt string",
@@ -436,7 +436,7 @@ sub init {
 
     Irssi::signal_add('setup changed', \&reload_settings);
 
-    # intialise the prompt format.
+    # initialise the prompt format.
     reload_settings();
 
     # make sure we redraw when necessary.

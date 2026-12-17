@@ -1,13 +1,12 @@
 /*** Remove items from image context menu ***/
 
 /* Email Image... */
-#context-sendimage, 
+#context-sendimage,
 
 /* Set Image as Desktop Background... (and preceding separator) */
 #context-sep-setbackground, #context-setDesktopBackground,
 
 /* Inspect Accessibility Properties */
-#context-inspect-a11y
-{
+#context-inspect-a11y {
   display: none !important;
 }

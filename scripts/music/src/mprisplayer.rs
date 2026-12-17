@@ -20,7 +20,7 @@ pub struct MprisPlayer {
 //     except dbus.exceptions.DBusException as ex:
 //       if ex.get_dbus_name() \
 //         == "org.freedesktop.DBus.Error.NotSupported":
-//         # player doesn"t suport position request
+//         # player doesn"t support position request
 //         pos = None
 //       else:
 //         print("Error while retrieving playback position!",
@@ -148,9 +148,9 @@ impl MprisPlayer {
     match self.get_metadata() {
       Some(meta) => match meta.artists() {
         Some(artists) => artists.join(" & "),
-        None => String::from("Unknwon"),
+        None => String::from("Unknown"),
       },
-      None => String::from("Unknwon"),
+      None => String::from("Unknown"),
     }
   }
 

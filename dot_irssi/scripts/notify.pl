@@ -17,7 +17,7 @@ $VERSION = "0.2.0";
     authors     => 'Luke Macken, Paul W. Frields',
     contact     => 'lewk@csh.rit.edu, stickster@gmail.com',
     name        => 'notify.pl',
-    description => 'Use D-Bus to alert user to hilighted messages',
+    description => 'Use D-Bus to alert user to highlighted messages',
     license     => 'GNU General Public License',
     url         => 'http://lewk.org/log/code/irssi-notify',
 );
@@ -48,10 +48,10 @@ sub notify {
 		 $summary,
 		 $message,
 		 ['Close', 'Close'],
-		 {0, 0, 0}, 
+		 {0, 0, 0},
 		 Irssi::settings_get_str('notify_time'));
 }
- 
+
 sub print_text_notify {
     my ($dest, $text, $stripped) = @_;
     my $server = $dest->{server};

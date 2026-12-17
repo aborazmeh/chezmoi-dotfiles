@@ -1,4 +1,4 @@
--- TODO: let lyrics, wiki and anyother script write temp files & let thems clean very old ones every run
+-- TODO: let lyrics, wiki and another script write temp files & let themes clean very old ones every run
 local functions = require("abz.functions")
 local beautiful = require("beautiful")
 xclip = {}

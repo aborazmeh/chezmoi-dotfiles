@@ -1,12 +1,13 @@
 #!/usr/bin/env python
 
-import sys
-import os
 import getopt
-import urllib3
+import os
+import sys
+
 import html2text
-from bs4 import BeautifulSoup
+import urllib3
 import wikipedia
+from bs4 import BeautifulSoup
 from PIL import Image
 
 # TODO: fetch the album art from last.fm/ Amazon or anywhere else.
@@ -16,7 +17,7 @@ from PIL import Image
 
 opts, args = getopt.getopt(sys.argv[1:], "a:dt:di")
 
-title, artist, lyrics = '', '', ''
+title, artist, lyrics = "", "", ""
 
 for o, a in opts:
     if o in ("-t", "--title="):
@@ -24,42 +25,60 @@ for o, a in opts:
     elif o in ("-a", "--artist"):
         artist = a.replace(" ", "+")
 
-urls = {'lyricswiki': 'http://lyrics.wikia.com/api.php?action=lyrics&fmt=xml&func=getSong&artist=' + artist + '&song=' + title,
-        'azlyrics': 'https://www.google.com/search?q=' + artist + title + '+azlyrics.com&btnI=I%27m+Feeling+Lucky',
-        'sing365': 'https://www.google.com/search?q=' + artist + title + '+sing365.com&btnI=I%27m+Feeling+Lucky',
-        'metrolyrics': 'https://www.google.com/search?q=' + artist + title + '+metrolyrics.com&btnI=I%27m+Feeling+Lucky',
-        'justsomelyrics': 'https://www.google.com/search?q=' + artist + title + '+justsomelyrics.com&btnI=I%27m+Feeling+Lucky',
-        'rapgenius': 'https://www.google.com/search?q=' + artist + title + '+justsomelyrics.com&btnI=I%27m+Feeling+Lucky',
-        }
+urls = {
+    "lyricswiki": "http://lyrics.wikia.com/api.php?action=lyrics&fmt=xml&func=getSong&artist="
+    + artist
+    + "&song="
+    + title,
+    "azlyrics": "https://www.google.com/search?q="
+    + artist
+    + title
+    + "+azlyrics.com&btnI=I%27m+Feeling+Lucky",
+    "sing365": "https://www.google.com/search?q="
+    + artist
+    + title
+    + "+sing365.com&btnI=I%27m+Feeling+Lucky",
+    "metrolyrics": "https://www.google.com/search?q="
+    + artist
+    + title
+    + "+metrolyrics.com&btnI=I%27m+Feeling+Lucky",
+    "justsomelyrics": "https://www.google.com/search?q="
+    + artist
+    + title
+    + "+justsomelyrics.com&btnI=I%27m+Feeling+Lucky",
+    "rapgenius": "https://www.google.com/search?q="
+    + artist
+    + title
+    + "+justsomelyrics.com&btnI=I%27m+Feeling+Lucky",
+}
 
 artist = artist.lower()
 if artist and not title:
-    if not os.path.exists(("/tmp/mylyrics")):
+    if not os.path.exists("/tmp/mylyrics"):
         os.mkdir("/tmp/mylyrics")
 
-    if not os.path.isfile("/tmp/mylyrics/"+artist+".txt"):
-        artistfile = open("/tmp/mylyrics/"+artist+".txt", "w")
+    if not os.path.isfile("/tmp/mylyrics/" + artist + ".txt"):
+        artistfile = open("/tmp/mylyrics/" + artist + ".txt", "w")
         artistfile.write(wikipedia.summary(artist, 2))
         artistfile.close()
 
-    artistfile = open("/tmp/mylyrics/"+artist+".txt", "r")
+    artistfile = open("/tmp/mylyrics/" + artist + ".txt")
     print(artistfile.read())
     artistfile.close()
 
-
     # Get the picture
-    if not os.path.isfile("/tmp/mylyrics/"+artist+".jpg"):
+    if not os.path.isfile("/tmp/mylyrics/" + artist + ".jpg"):
         url = wikipedia.page(artist).url
         http = urllib3.PoolManager(timeout=3.0)
-        respond = http.request('GET', url)
+        respond = http.request("GET", url)
         tree = BeautifulSoup(respond.data)
         respond.release_conn()
 
-        infobox = tree.select('table.infobox.vcard a.image img')
-        img_url = infobox[0]['src'].replace("//", "http://")
-        respond = http.request('GET', img_url)
+        infobox = tree.select("table.infobox.vcard a.image img")
+        img_url = infobox[0]["src"].replace("//", "http://")
+        respond = http.request("GET", img_url)
 
-        img = open("/tmp/mylyrics/" + artist + ".jpg", 'wb')
+        img = open("/tmp/mylyrics/" + artist + ".jpg", "wb")
         img.write(respond.data)
 
         respond.release_conn()
@@ -72,7 +91,7 @@ if artist and not title:
         width_org, height_org = img_org.size
         width_frac = width_org / width_max
         height_frac = height_org / height_max
-        factor=1
+        factor = 1
         if width_frac > 1 or height_frac > 1:
             if width_frac > height_frac:
                 factor = width_max / width_org
@@ -84,33 +103,33 @@ if artist and not title:
         img_anti.save(image_file)
 
 title = title.lower()
-if title and not os.path.isfile("/tmp/mylyrics/"+artist+","+title+".txt"):
+if title and not os.path.isfile("/tmp/mylyrics/" + artist + "," + title + ".txt"):
     for i in urls:
         if i == "lyricswiki":
             http = urllib3.PoolManager(timeout=3.0)
-            respond = http.request('GET', urls[i])
+            respond = http.request("GET", urls[i])
             tree = BeautifulSoup(respond.data)
             respond.release_conn()
 
-            if tree.find("lyrics").text.lower() == 'not found':
+            if tree.find("lyrics").text.lower() == "not found":
                 continue
             else:
                 url = tree.find("url").text
-                respond = http.request('GET', url)
+                respond = http.request("GET", url)
                 tree = BeautifulSoup(respond.data)
                 respond.release_conn()
-                lyrics = tree.find_all('div', class_='lyricbox')
+                lyrics = tree.find_all("div", class_="lyricbox")
         else:
             pass
 
     lyrics = str(lyrics[0])
     lyrics = html2text.html2text(lyrics)
 
-    lyricsfile = open("/tmp/mylyrics/"+artist+","+title+".txt", "w")
+    lyricsfile = open("/tmp/mylyrics/" + artist + "," + title + ".txt", "w")
     lyricsfile.write(lyrics)
     lyricsfile.close()
 
 elif title:
-    lyricsfile = open("/tmp/mylyrics/"+artist+","+title+".txt", "r")
+    lyricsfile = open("/tmp/mylyrics/" + artist + "," + title + ".txt")
     print(lyricsfile.read())
     lyricsfile.close()

@@ -1,11 +1,11 @@
--- TODO: Add a USB indecator
+-- TODO: Add a USB indicator
 -- TODO: Add a Hijri calendar mode
 -- TODO: The prompt auto complete (Tag, Window, Calc, bash)
 -- TODO: https://awesome.naquadah.org/wiki/Transparency
 -- TODO: http://awesome.naquadah.org/wiki/Revelation
 -- FIXME: fix the color highlight in the playlist
 -- TODO: Write an RSS simple tracker as a top/bottom bar
--- ./awesompd an Advnced MPD widget
+-- ./awesompd an Advanced MPD widget
 -- Standard awesome library
 local gears = require("gears")
 local awful = require("awful")
@@ -32,7 +32,7 @@ local tyrannical = require("tyrannical")
 local bashets = require("bashets/bashets")
 -- lgi: Lua GObject-Introspection
 local lgi = require("lgi")
--- Picturesque fetch wallpapers on timout on 4walled
+-- Picturesque fetch wallpapers on timeout on 4walled
 local picturesque = require('picturesque')
 -- CycleFocus
 local cyclefocus = require('cyclefocus')
@@ -191,7 +191,7 @@ function apps_init()
       pname = prg
     end
 
-    if not arg_string then 
+    if not arg_string then
       awful.util.spawn_with_shell("pgrep -f -u $USER -x '" .. pname .. "' || (" .. prg .. ")",screen)
     else
       awful.util.spawn_with_shell("pgrep -f -u $USER -x '" .. pname .. " ".. arg_string .."' || (" .. prg .. " " .. arg_string .. ")",screen)
@@ -327,7 +327,7 @@ tyrannical.tags = {
   exclusive   = true,
   screen      = 1,
   layout      = awful.layout.suit.max                          ,
-  class ={ 
+  class ={
     "Kate", "KDevelop", "Codeblocks", "Code::Blocks" , "DDD", "kate4", "Eclipse",
     "Eeschema", "Eagle", "Kicad", "jetbrains-android-studio", "sun-awt-X11-XDialogPeer",
     "jetbrains-idea-ce", "sun-awt-X11-XFramePeer", "qtcreator-bin", "QtCreator",
@@ -355,7 +355,7 @@ tyrannical.tags = {
   exclusive   = true,
   screen      = 1,
   layout      = awful.layout.suit.max                          ,
-  class ={ 
+  class ={
     "TeamViewer.exe"
   }
 } ,
@@ -629,7 +629,7 @@ function battery:show(t_out)
     ws = "Charging | Remainaing: " .. ws:match("%d%d:%d%d:%d%d")
     battery_notification_preset = { fg = green }
     --batcharging:set_markup(markup("#FFFF00", " <b>⚡</b>"))
-  elseif bat_now.status == "Discharging" and ws:match("%d%d:%d%d:%d%d") then 
+  elseif bat_now.status == "Discharging" and ws:match("%d%d:%d%d:%d%d") then
     battery_notification_preset = { fg = red }
     ws = "Discharging | Remainaing: " .. ws:match("%d%d:%d%d:%d%d")
   else
@@ -721,7 +721,7 @@ function volumewidget:mute()
   end
   volumewidget.update()
 end
--- Mouse action (raise audio on wheel up and left button, down on wheel down and right button, mute on wheen pressed)
+-- Mouse action (raise audio on wheel up and left button, down on wheel down and right button, mute on when pressed)
 volicon:buttons(awful.util.table.join(
 awful.button({ }, 1, function () volumewidget:volumeup() end),
 awful.button({ }, 4, function () volumewidget:volumeup() end),
@@ -1468,7 +1468,7 @@ function dollar:update()
   elseif to == "SYP" then
     dollarmenu = awful.menu({ items = {
       {"Syria Stocks", function() open_url("http://syria-stocks.com/forum/") end},
-      {"الليرة اليوم", function() open_url("http://www.sp-today.com/") end} 
+      {"الليرة اليوم", function() open_url("http://www.sp-today.com/") end}
     } })
 end
 
@@ -1899,7 +1899,7 @@ globalkeys = awful.util.table.join(
       -- MISC Functions
       awful.key ({modkey, "Control" }, "t", function () xclip_trans() end),
 
-      --Edit Power key funcionality
+      --Edit Power key functionality
       awful.key({}, "XF86PowerOff", function()
         powerkey_timer= timer({timeout=60})
         powerkey_timer:connect_signal("timeout",function() end)

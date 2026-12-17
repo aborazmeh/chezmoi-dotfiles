@@ -68,7 +68,7 @@ our %IRSSI = (
 #     $C : network tag
 #
 # /format awl_separator <string>
-# * string : Charater to use between the channel entries
+# * string : Character to use between the channel entries
 #
 # /format awl_viewer_item_bg <string>
 # * string : Format String specifying the viewer's item background colour
@@ -1845,7 +1845,7 @@ UNITCHECK
 # - fix handling of non-meta windows (uninitialized warning)
 # - add 256 colour support, strip true colour codes
 # - fix totally bogus $N padding reported by Ed S.
-# - make /window goto #name mappings work but ignore non-existant ones
+# - make /window goto #name mappings work but ignore non-existent ones
 # - improve incomplete reads reported by bcode
 # - fix single % in awl_viewer reported by bcode
 # - add support for key bindings by nike and ferret

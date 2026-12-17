@@ -45,19 +45,19 @@ sub window_switcher_sb {
 
 	my $prompt = Irssi::parse_special('$L');
 	my $cmdchars = Irssi::parse_special('$K');
-	
+
 	my $sb = '';
-	
+
 	if ($prompt =~ /^(.)ws (.+)$/i && index($cmdchars,$1) != -1) {
 		my $arg = $2;
 		my $wins = find_wins($arg);
-		
+
 		foreach my $win (@$wins) {
 			$sb .= $win->{text} . ' ';
 		}
 		$sb =~ s/ $//;
 	}
-	
+
 	$sbItem->default_handler($get_size_only, "{sb $sb}", undef, 1);
 }
 
@@ -67,12 +67,12 @@ sub find_wins {
 	foreach my $window (Irssi::windows()) {
 		my @items = $window->items();
 		my $regex = qr/^(.*?)(\Q$arg\E)(.*)$/i;
-		
+
 		my $match = 0;
 		my $text;
 		my $refnumtext = $window->{refnum};
 		my $itemname;
-		
+
 		if ($window->{refnum} eq $arg) {
 			$match = 1;
 			if ($window->{name} ne '') {
@@ -94,7 +94,7 @@ sub find_wins {
 				}
 			}
 		}
-		
+
 		if ($match) {
 			push @wins, {
 				match => 1000 * $match + $window->{refnum},
@@ -104,7 +104,7 @@ sub find_wins {
 			};
 		}
 	}
-	
+
 	@wins = sort {$a->{match} <=> $b->{match}} @wins;
 	return \@wins;
 }

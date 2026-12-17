@@ -30,7 +30,7 @@ end
 
 function abzprompt:notify_hide()
   if abzprompt_notify ~= nil then
-    naughty.destory(abzprompt_notify)
+    naughty.destroy(abzprompt_notify)
     abzprompt_notify = nil
   end
 end
@@ -174,7 +174,7 @@ function abzprompt_exe (p)
     command = p:gsub("!(.+)", "%1")
     awful.util.spawn("gksudo " .. command)
 
-  else 
+  else
     awful.util.spawn(p)
   end
 end

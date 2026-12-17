@@ -36,4 +36,3 @@ interval=590
 command=$HOME/scripts/torn i3blocks
 interval=1
 markup=pango
-

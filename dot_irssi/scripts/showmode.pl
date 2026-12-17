@@ -59,7 +59,7 @@ sub setlast {
 	foreach my $channel (@channels) {
 		my $nick = $channel->nick_find($nickname);
 		if (defined($nick)) {
-			$lastmode[$mode2]->{$channel->{'name'}} = $nick->{'op'} ? '@' : $nick->{halfop} ? '%' : $nick->{voice} ? '+' : '' ;			
+			$lastmode[$mode2]->{$channel->{'name'}} = $nick->{'op'} ? '@' : $nick->{halfop} ? '%' : $nick->{voice} ? '+' : '' ;
 		}
 	}
 }

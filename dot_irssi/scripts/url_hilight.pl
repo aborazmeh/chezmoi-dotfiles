@@ -30,4 +30,3 @@ sub handle_gui_print_text {
 }
 
 Irssi::signal_add('gui print text', \&handle_gui_print_text);
-

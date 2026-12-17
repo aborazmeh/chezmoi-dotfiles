@@ -64,7 +64,7 @@ use_alt_speed_limits=$(curl -s -b $COOKIE_FILE "${HOST}/api/v2/sync/maindata" | 
 # active_torrents=$(curl -s -b $COOKIE_FILE "${HOST}/api/v2/torrents/info?filter=active" | jq length)
 downloading_torrents=$(curl -s -b $COOKIE_FILE "${HOST}/api/v2/torrents/info?filter=downloading" | jq -j 'sort_by(.progress) | reverse | .[] | (.state | if .=="pausedDL" then "" elif index("down") or index("forcedDL") then "" elif index("meta") or index("Meta") then "" end), "  %", (.progress * 100 | tostring | if index(".") then .[:index(".") + 3] else . end), " ", .name, "\n"' | head -n 10 | cut -c -30 | sed -z 's/\n$//g' | sed -z 's/\n/\\n/g')
 total_torrents=$(curl -s -b $COOKIE_FILE "${HOST}/api/v2/torrents/info" | jq length)
-compelted_torrents=$(curl -s -b $COOKIE_FILE "${HOST}/api/v2/torrents/info?filter=completed" | jq length)
+completed_torrents=$(curl -s -b $COOKIE_FILE "${HOST}/api/v2/torrents/info?filter=completed" | jq length)
 total_progress=$(curl -s -b $COOKIE_FILE "${HOST}/api/v2/torrents/info" | jq 'map(.progress) | add / length | .* 10000 | round | ./ 100')
 
 if [[ $use_alt_speed_limits == true ]]; then
@@ -76,7 +76,7 @@ else
 fi
 
 if [[ $total_torrents -gt 0 ]]; then
-  text="${compelted_torrents}/${total_torrents} (%$total_progress) ${download_speed}"
+  text="${completed_torrents}/${total_torrents} (%$total_progress) ${download_speed}"
 else
   text=""
 fi

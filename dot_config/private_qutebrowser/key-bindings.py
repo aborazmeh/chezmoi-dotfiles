@@ -1,80 +1,96 @@
 import re
 
+
 # * Helper Functions
 def bind(key, command, mode):  # noqa: E302
-  """Bind key to command in mode."""
-  # TODO set force; doesn't exist yet
-  config.bind(key, command, mode=mode)
+    """Bind key to command in mode."""
+    # TODO set force; doesn't exist yet
+    config.bind(key, command, mode=mode)
+
 
 def nmap(key, command):
-  """Bind key to command in normal mode."""
-  bind(key, command, 'normal')
+    """Bind key to command in normal mode."""
+    bind(key, command, "normal")
+
 
 def imap(key, command):
-  """Bind key to command in insert mode."""
-  bind(key, command, 'insert')
+    """Bind key to command in insert mode."""
+    bind(key, command, "insert")
+
 
 def cmap(key, command):
-  """Bind key to command in command mode."""
-  bind(key, command, 'command')
+    """Bind key to command in command mode."""
+    bind(key, command, "command")
+
 
 # def cimap(key, command):
 #   """Bind key to command in command mode and insert mode."""
 #   cmap(key, command)
 #   imap(key, command)
 
+
 def tmap(key, command):
-  """Bind key to command in caret mode."""
-  bind(key, command, 'caret')
+    """Bind key to command in caret mode."""
+    bind(key, command, "caret")
+
 
 def pmap(key, command):
-  """Bind key to command in passthrough mode."""
-  bind(key, command, 'passthrough')
+    """Bind key to command in passthrough mode."""
+    bind(key, command, "passthrough")
+
 
 def unmap(key, mode):
-  """Unbind key in mode."""
-  config.unbind(key, mode=mode)
+    """Unbind key in mode."""
+    config.unbind(key, mode=mode)
+
 
 def nunmap(key):
-  """Unbind key in normal mode."""
-  unmap(key, mode='normal')
+    """Unbind key in normal mode."""
+    unmap(key, mode="normal")
+
 
 # * Key Bindings
 # ** Navigation
-nmap('J', 'scroll-page 0 0.5')
-nmap('K', 'scroll-page 0 -0.5')
+nmap("J", "scroll-page 0 0.5")
+nmap("K", "scroll-page 0 -0.5")
 
 # ** Toggle darkmode
-nmap(',n', 'spawn --userscript darkmode')
+nmap(",n", "spawn --userscript darkmode")
 
 # ** Reload Configuration
-nmap(',.', 'config-source')
+nmap(",.", "config-source")
 
 # ** Reader Mode
-nmap(',r', 'spawn --userscript readability')
+nmap(",r", "spawn --userscript readability")
 
 # ** RTL toggle
-imap(',R', 'jseval document.activeElement.dir = document.activeElement.dir === "rtl" ? "ltr" : "rtl"')
-nmap(',R', 'jseval document.querySelector("html").dir = document.querySelector("html").dir === "rtl" ? "ltr" : "rtl"')
+imap(
+    ",R",
+    'jseval document.activeElement.dir = document.activeElement.dir === "rtl" ? "ltr" : "rtl"',
+)
+nmap(
+    ",R",
+    'jseval document.querySelector("html").dir = document.querySelector("html").dir === "rtl" ? "ltr" : "rtl"',
+)
 
 # ** Miscellaneous Swaps
 # swap ; and :
-nmap(';', 'cmd-set-text :')
-nunmap(':')
+nmap(";", "cmd-set-text :")
+nunmap(":")
 hints_dict = dict()  # pylint: disable = C0103
-for k, v in c.bindings.default['normal'].items():
-    if k.startswith(';'):
-        hints_dict[re.sub(r'^;(.*)', r':\1', k)] = v
-c.bindings.commands['normal'].update(hints_dict)
+for k, v in c.bindings.default["normal"].items():
+    if k.startswith(";"):
+        hints_dict[re.sub(r"^;(.*)", r":\1", k)] = v
+c.bindings.commands["normal"].update(hints_dict)
 
 # lose scroll left
-nmap('h', 'back')
-nmap('l', 'forward')
+nmap("h", "back")
+nmap("l", "forward")
 
 # lose scroll right
 # nmap('l', 'tab-focus last')
 
-nmap('b', 'cmd-set-text --space :buffer')
+nmap("b", "cmd-set-text --space :buffer")
 
 # ** Colemak Swaps/
 # https://github.com/qutebrowser/qutebrowser/issues/2668#issuecomment-309098314
@@ -100,46 +116,48 @@ nmap('b', 'cmd-set-text --space :buffer')
 
 # ** Hinting
 # I think I like this better than going to first input
-nmap('gi', 'hint inputs')
+nmap("gi", "hint inputs")
 # TODO ts for download hinting instead of :d
 # TODO ti for image hinting in background (rebind :inspector)
 
 # ** Miscellaneous
-nmap('gn', 'navigate previous')
-nmap('ge', 'navigate next')
+nmap("gn", "navigate previous")
+nmap("ge", "navigate next")
 
-nmap('tm', 'messages --tab')
-nmap('th', 'help --tab')
-nmap('tr', 'stop')
+nmap("tm", "messages --tab")
+nmap("th", "help --tab")
+nmap("tr", "stop")
 
 # @: - run last ex command
-nmap('t;','cmd-set-text : ;; completion-item-focus --history prev ;; '
-      + 'command-accept')
+nmap(
+    "t;",
+    "cmd-set-text : ;; completion-item-focus --history prev ;; " + "command-accept",
+)
 
 # ** Tabs and Windows
-nmap('o', 'cmd-set-text -s :open')
-nmap('O', 'cmd-set-text -s :open --tab')
+nmap("o", "cmd-set-text -s :open")
+nmap("O", "cmd-set-text -s :open --tab")
 
-nmap('D', 'close')
+nmap("D", "close")
 
-nmap('<Ctrl-j>', 'tab-next')
-nmap('<Ctrl-k>', 'tab-prev')
-nmap('<Ctrl-Shift-k>', 'tab-move -')
-nmap('<Ctrl-Shift-j>', 'tab-move +')
+nmap("<Ctrl-j>", "tab-next")
+nmap("<Ctrl-k>", "tab-prev")
+nmap("<Ctrl-Shift-k>", "tab-move -")
+nmap("<Ctrl-Shift-j>", "tab-move +")
 
 # open homepage in new tab
-nmap('tt', 'open --tab')
+nmap("tt", "open --tab")
 
 # lose tab-only and download-clear
-nmap('c', 'cmd-set-text :open --related {url:pretty}')
-nmap('C', 'cmd-set-text :open --tab --related {url:pretty}')
+nmap("c", "cmd-set-text :open --related {url:pretty}")
+nmap("C", "cmd-set-text :open --tab --related {url:pretty}")
 
 # open new private window
-nmap('tp', 'open -p')
+nmap("tp", "open -p")
 
 # tn and te for tab moving
-nmap('tn', 'tab-move -')
-nmap('te', 'tab-move +')
+nmap("tn", "tab-move -")
+nmap("te", "tab-move +")
 
 # ** TODO Tabgroups
 # - title should be displayed somewhere
@@ -152,32 +170,32 @@ nmap('te', 'tab-move +')
 
 # ** Yanking and Pasting
 # don't need primary or extra yanks
-nmap('p', 'open -- {clipboard}')
-nmap('P', 'open --tab -- {clipboard}')
-nmap('y', 'yank')
-nmap('Y', 'yank selection')
+nmap("p", "open -- {clipboard}")
+nmap("P", "open --tab -- {clipboard}")
+nmap("y", "yank")
+nmap("Y", "yank selection")
 
 # ** Editor
-imap('<Ctrl-i>', 'open-editor')
+imap("<Ctrl-i>", "open-editor")
 # open source in editor
-nmap('gF', 'view-source --edit')
+nmap("gF", "view-source --edit")
 
 # ** Insert/RL
 # imap('<Ctrl-w>', 'fake-key <Ctrl-backspace>')
-imap('¸', 'fake-key <Ctrl-backspace>')
-cmap('¸', 'fake-key --global <Ctrl-backspace>')
+imap("¸", "fake-key <Ctrl-backspace>")
+cmap("¸", "fake-key --global <Ctrl-backspace>")
 
 # nunmap('<Ctrl-w>')
 # prevent c-w from closing tab
 # del c.bindings.default['normal']['<Ctrl-W>']
 
 # C-y for pasting
-imap('<Ctrl-y>', 'fake-key <Ctrl-v>')
-cmap('<Ctrl-y>', 'fake-key --global <Ctrl-v>')
+imap("<Ctrl-y>", "fake-key <Ctrl-v>")
+cmap("<Ctrl-y>", "fake-key --global <Ctrl-v>")
 
 # ** Passthrough
 # nmap(',', 'enter-mode passthrough')
-pmap('<Escape>', 'leave-mode')
+pmap("<Escape>", "leave-mode")
 
 # ** Undo
 # no :undo completion currently
@@ -247,11 +265,11 @@ pmap('<Escape>', 'leave-mode')
 # nmap('tc', 'download-clear')
 
 # ** Zooming
-nmap('zi', 'zoom-in')
-nmap('zo', 'zoom-out')
+nmap("zi", "zoom-in")
+nmap("zo", "zoom-out")
 
 # ** Inspector
-nmap('ti', 'inspector')
+nmap("ti", "inspector")
 
 # ** TODO
 # bindings = {
@@ -273,7 +291,7 @@ nmap('ti', 'inspector')
 # for key, bind in bindings.items():
 #     nmap(key, bind)
 
-nmap('M', 'hint links spawn mpv {hint-url}')
+nmap("M", "hint links spawn mpv {hint-url}")
 nmap("<f12>", "devtools")
 nmap("<Ctrl-Shift-i>", "devtools")
 # # Bindings to use dmenu rather than qutebrowser's builtin search.
@@ -283,9 +301,12 @@ nmap("<Ctrl-Shift-i>", "devtools")
 # Bindings for normal mode
 # nmap('Z', 'hint links spawn st -e youtube-dl {hint-url}')
 # nmap('t', 'cmd-set-text -s :open -t')
-nmap('xb', 'config-cycle statusbar.show always never')
-nmap('xt', 'config-cycle tabs.show multiple never')
-nmap('xx', 'config-cycle statusbar.show always never;; config-cycle tabs.show multiple never')
+nmap("xb", "config-cycle statusbar.show always never")
+nmap("xt", "config-cycle tabs.show multiple never")
+nmap(
+    "xx",
+    "config-cycle statusbar.show always never;; config-cycle tabs.show multiple never",
+)
 
 # # Bindings for cycling through CSS stylesheets from Solarized Everything CSS:
 # # https://github.com/alphapapa/solarized-everything-css
@@ -341,4 +362,3 @@ nmap('xx', 'config-cycle statusbar.show always never;; config-cycle tabs.show mu
 # c.content.dns_prefetch = False
 
 # nmap(',t', 'spawn -u "C:\\Users\\USERNAME\\Sync\\qb\\tumblelog-wrapper.cmd"')
-

@@ -16,7 +16,7 @@ Irssi::signal_add_first('send command', \&rtrim);
 Irssi::signal_add_first('send text', \&rtrim);
 
 sub rtrim {
-	if ($_[0] =~ s/\s+$//) { 
+	if ($_[0] =~ s/\s+$//) {
 		Irssi::signal_continue(@_);
 	}
 };

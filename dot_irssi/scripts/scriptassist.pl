@@ -60,7 +60,7 @@ sub show_help() {
     Retrieve and load the script
 /scriptassist autorun <script>
     Toggles automatic loading of <script>
-";  
+";
     my $text='';
     foreach (split(/\n/, $help)) {
         $_ =~ s/^\/(.*)$/%9\/$1%9/;
@@ -103,7 +103,7 @@ sub call_openurl ($) {
 }
 
 sub bg_do ($) {
-    my ($func) = @_; 
+    my ($func) = @_;
     my ($rh, $wh);
     pipe($rh, $wh);
     if ($forked) {
@@ -237,7 +237,7 @@ sub script_info ($) {
 	if (defined $xml->{$_.".pl"}{depends}) {
 	    my $depends = $xml->{$_.".pl"}{depends};
 	    foreach my $dep (split(/ /, $depends)) {
-		$result{$_}{depends}{$dep}{installed} = 1; #(defined ${ 'Irssi::Script::'.$dep }); 
+		$result{$_}{depends}{$dep}{installed} = 1; #(defined ${ 'Irssi::Script::'.$dep });
 	    }
 	}
     }
@@ -391,7 +391,7 @@ sub pipe_input {
     $forked = 0;
     my $text = join("", @lines);
     unless ($text) {
-	print CLIENTCRAP "%R<<%n Something weird happend";
+	print CLIENTCRAP "%R<<%n Something weird happened";
 	return();
     }
     no strict "vars";
@@ -401,7 +401,7 @@ sub pipe_input {
     	$remote_db{timestamp} = $incoming->{timestamp};
     }
     unless (defined $incoming->{data}) {
-	print CLIENTCRAP "%R<<%n Something weird happend";
+	print CLIENTCRAP "%R<<%n Something weird happened";
 	return;
     }
     my %result = %{ $incoming->{data} };
@@ -487,7 +487,7 @@ sub array2table {
             $l =~ s/%%/%/g;
             $width[$_] = length($l) if $width[$_]<length($l);
         }
-    }   
+    }
     my $text;
     foreach my $line (@array) {
         for (0..scalar(@$line)-1) {
@@ -738,7 +738,7 @@ sub print_search ($%) {
     print CLIENTCRAP draw_box('ScriptAssist', $text, 'search: '.$query, 1) ;
 }
 
-sub print_update (%) { 
+sub print_update (%) {
     my (%data) = @_;
     my $text;
     my @table;
@@ -761,7 +761,7 @@ sub print_update (%) {
 	    push @table, ['%yo%n', '%9'.$_.'%9', 'not upgraded'];
             foreach (split /\n/, check_sig($data{$_})) {
 		push @table, ['', '', $_];
-            } 
+            }
 	} elsif ($data{$_}{installed} == -2 && $verbose) {
 	    my $local = $data{$_}{local};
 	    push @table, ['%go%n', '%9'.$_.'%9', 'already at the latest version ('.$local.')'];
@@ -828,7 +828,7 @@ sub get_scripts {
 	} else {
 	    ## FIXME Panic?!
 	}
-	
+
     }
     if ($fetched) {
 	# Clean database
@@ -865,7 +865,7 @@ sub compare_versions ($$) {
     my @ver2 = split /\./, $ver2;
     #if (scalar(@ver2) != scalar(@ver1)) {
     #    return 0;
-    #}       
+    #}
     my $cmp = 0;
     ### Special thanks to Clemens Heidinger
     $cmp ||= $ver1[$_] <=> $ver2[$_] || $ver1[$_] cmp $ver2[$_] for 0..scalar(@ver2);

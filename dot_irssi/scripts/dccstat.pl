@@ -48,8 +48,8 @@ $VERSION = "1.52";
 #   sb_ds_separator = ", ";
 #
 # TODO:
-#   new ideas more than welcome :) 
-# 
+#   new ideas more than welcome :)
+#
 # FAQ:
 #   Q: my input line gets cleared every time dcc send/get starts or ends,
 #   why's that?!
@@ -110,11 +110,11 @@ sub cmd_print_help {
      "\nSee also: STATUSBAR, DCC and theme help in the actual script"
      ,MSGLEVEL_CRAP);
 }
-     
+
 sub debug {
     my ($text) = @_;
     return unless Irssi::settings_get_bool('dccstat_debug');
-    my($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) = 
+    my($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) =
       localtime(time);
     $sec = sprintf("%02d", $sec);
     $min = sprintf("%02d", $min);
@@ -171,7 +171,7 @@ sub dcc_checklast {
 }
 
 # this function calculates the average speed of the last 10 seconds.
-# i think that's better than irssis default way of calculating the 
+# i think that's better than irssis default way of calculating the
 # average speed from the whole transfer
 sub dcc_calcSpeed {
    my @dccs = Irssi::Irc::dccs();
@@ -208,14 +208,14 @@ sub dcc_calcSpeed {
           debug("deleting dcc '$hash'");
           delete $dccstat{$hash};
        }
-    }     
+    }
 }
 
 ### this function originally implemented by dieck@gmx.de
 sub dcc_calculateETA {
     my $dcc = $_[0];
     my ($dccspeed, $dccleft, $going, $dccsecs, $dcctime);
-    
+
     # calculate current speed
     $going=(time-$dcc->{starttime});
     $going=1 if $going==0;
@@ -227,14 +227,14 @@ sub dcc_calculateETA {
     }
     ## speed in bytes/sec
     if ($dccspeed > 0) {
-    
+
        # calculate left transfer size
        $dccleft = ($dcc->{size}-$dcc->{transfd});
        ## size left in byte
-    
+
        $dccspeed=1 if $dccspeed==0;
-       $dccsecs = $dccleft / $dccspeed;  
-    
+       $dccsecs = $dccleft / $dccspeed;
+
        $dcctime =  sprintf("%02d:%02d:%02d", int($dccsecs/60/60), int($dccsecs/60%60), int($dccsecs%60));
     } elsif ($dccspeed == "0") {
        $dcctime = "stalled";
@@ -244,10 +244,10 @@ sub dcc_calculateETA {
        # panic!
        $dcctime = "error!";
     }
-    return $dcctime; 
+    return $dcctime;
 }
 
-### this function originally implemented by stefan_tomanek@web.de 
+### this function originally implemented by stefan_tomanek@web.de
 sub dcc_progbar {
     my ($dcc) = @_;
     my ($filebar, $nobar);
@@ -258,7 +258,7 @@ sub dcc_progbar {
     if ($dcc->{size} > 0) {
         my $width_per_size = ($barwidth) / $dcc->{size};
         my $transf_chars = sprintf("%.0f",($width_per_size * $dcc->{transfd}));
-        $filebar = $char1 x $transf_chars; 
+        $filebar = $char1 x $transf_chars;
         $nobar = $char3 x ($barwidth - $transf_chars - 1);
         return "${filebar}${char2}${nobar}";
     } else {
@@ -269,7 +269,7 @@ sub dcc_progbar {
 sub dcc_calculateSIZE {
     my $fsize = $_[0];
     my ($size, $unit, $div);
-    
+
     if       ($fsize >= 1024*1024*1024)  { $size = $fsize/1024/1024/1024; $unit = "GB"; $div = 2; }
     elsif    ($fsize >= 1024*1024)       { $size = $fsize/1024/1024; $unit = "MB";  $div = 2; }
     elsif    ($fsize >= 1024)            { $size = $fsize/1024; $unit = "kB"; $div = 0; }
@@ -278,7 +278,7 @@ sub dcc_calculateSIZE {
     return "${size}${unit}";
 }
 
-sub dcc_getcount { 
+sub dcc_getcount {
     my @dccs  = Irssi::Irc::dccs();
     my $count = 0;
     foreach my $dcc (@dccs) { $count++ if $dcc->{type} eq "GET" || $dcc->{type} eq "SEND"; }
@@ -286,7 +286,7 @@ sub dcc_getcount {
 }
 
 sub dccstat {
-    #debug("going into main function"); 
+    #debug("going into main function");
     my ($item, $get_size_only) = @_;
     my @dccs=Irssi::Irc::dccs();
     my (@results, $results);
@@ -299,9 +299,9 @@ sub dccstat {
 	my $sendcount=0;
 	my $getcount=0;
 	my (
-	    $dccpercent,   $dccspeed,      $dcctype,   $going, 
-	    $dccnick,      $dccfile,       $FooOfBar,  $str, 
-	    $fsize,        $transize,      $dcceta,    $from, 
+	    $dccpercent,   $dccspeed,      $dcctype,   $going,
+	    $dccnick,      $dccfile,       $FooOfBar,  $str,
+	    $fsize,        $transize,      $dcceta,    $from,
 	    $to,           $direction,     $prep,      $autolimit,
 	    $separator,    $dccprogbar,    $dccrotbar
 	   );
@@ -313,15 +313,15 @@ sub dccstat {
            $autolimit=Irssi::settings_get_int('dccstat_auto_short_limit');
 	       $mode=1 if $count > $autolimit && $autolimit > 0;
         }
-	    
+
 	    $sendcount++ if $dcc->{type} eq "SEND";
 	    $getcount++ if $dcc->{type} eq "GET";
-	    
+
 	    $dccpercent = ($dcc->{size} == 0) ? "(0%)" : sprintf("%.1f", $dcc->{transfd}/$dcc->{size}*100)."%%";
-	    
+
        $going = (time-$dcc->{starttime});
 	   $going = 1 if $going==0;
-        
+
 	    my $id = "$dcc->{created}" . "$dcc->{addr}" . "$dcc->{port}";
         if (defined($dccstat{$id})) {
            $dccspeed = $dccstat{$id}{'speed'};
@@ -333,37 +333,37 @@ sub dccstat {
         } else {
            $dccspeed = sprintf("%.2f", ($dcc->{transfd}-$dcc->{skipped})/$going/1024);
         }
-              
+
         $dcctype = $dcc->{type};
-	    
+
 	    $dccnick = $dcc->{nick};
 	    $dccnick =~ s/\\/\\\\/g;
 	    $dccfile = $dcc->{arg};
 	    $dccfile =~ s/ /\240/g;
-	    $dccfile =~ s/\\/\\\\/g; 
-	    
+	    $dccfile =~ s/\\/\\\\/g;
+
 	    # if filename is longer than 17 chars, we'll show only the first 15 chars
 	    # and in short mode we'll show only 8 chars
         # (lengths are now configurable, but the idea is the same)
 	    my $max_normal = Irssi::settings_get_int('dccstat_filename_max_length');
         my $max_short = Irssi::settings_get_int('dccstat_filename_max_length_shortmode');
-	    if (!$mode) { 
-           $dccfile=substr($dccfile, 0, $max_normal-2).".." if (length($dccfile) > $max_normal); 
+	    if (!$mode) {
+           $dccfile=substr($dccfile, 0, $max_normal-2).".." if (length($dccfile) > $max_normal);
         } else {
-           $dccfile=substr($dccfile, 0, $max_short-2).".." if (length($dccfile) > $max_short); 
+           $dccfile=substr($dccfile, 0, $max_short-2).".." if (length($dccfile) > $max_short);
         }
-	    
+
 	    $fsize      = dcc_calculateSIZE($dcc->{size});
 	    $transize   = dcc_calculateSIZE($dcc->{transfd});
 	    $dccprogbar = dcc_progbar($dcc);
 	    $dccprogbar =~ s/ /\240/g;
 	    $dcceta     = dcc_calculateETA($dcc);
-	    
+
 	    if ($dcctype eq "GET") { $direction = "G"; $prep = "from"; }
 	    if ($dcctype eq "SEND") { $direction = "S"; $prep = "to"; }
-	    
+
 	    $dccrotbar  = $rot_bar[$rot_bar_n];
-	    
+
 	    # short mode?
 	    if ($mode) {
 		# theme?
@@ -428,7 +428,7 @@ sub refresh_dccstat {
     #debug("refreshing item");
     my $hide      = Irssi::settings_get_bool('dccstat_hide_sbar_when_inactive');
     my $count     = dcc_getcount();
-    
+
     if ($hide && $count == 0) {
 	if ($visible == -1 || $visible == 1) {
 	    Irssi::command("statusbar dccstat disable");
@@ -445,12 +445,12 @@ sub refresh_dccstat {
     Irssi::statusbar_items_redraw('dccstat');
     $rot_bar_n++;
     $rot_bar_n %= @rot_bar;
-    
+
 }
 
 my $fref = 0;
 sub dcc_fast_refresh {
-    if (Irssi::settings_get_bool('dccstat_EXPERIMENTAL_fast_refresh')) 
+    if (Irssi::settings_get_bool('dccstat_EXPERIMENTAL_fast_refresh'))
     {
        refresh_dccstat();
        $fref++;
@@ -478,14 +478,14 @@ Irssi::command_bind('dccstat', 'cmd_print_help');
 Irssi::statusbar_item_register('dccstat', undef, 'dccstat');
 Irssi::timeout_add('10000', 'dcc_calcSpeed', undef);
 Irssi::signal_add('dcc connected', 'dcc_connected');
-Irssi::signal_add( 
-		  { 
+Irssi::signal_add(
+		  {
 		   'setup changed'       =>  \&dcc_setupcheck,
 		   'dcc request'         =>  \&refresh_dccstat,
 		   'dcc created'         =>  \&refresh_dccstat,
 		   'dcc destroyed'       =>  \&refresh_dccstat,
 		   'dcc transfer update' =>  \&dcc_fast_refresh,
-		  } 
+		  }
 		 );
 
 # Startup

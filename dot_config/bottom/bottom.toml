@@ -138,7 +138,6 @@ network_use_bytes = true
 #    type="proc"
 #    default=true
 
-
 # Filters - you can hide specific temperature sensors, network interfaces, and disks using filters.  This is admittedly
 # a bit hard to use as of now, and there is a planned in-app interface for managing this in the future:
 #[disk_filter]

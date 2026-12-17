@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 ###
 # Copyright (c) 2009-2011 by Elián Hanisch <lambdae2@gmail.com>
 #
@@ -58,7 +57,7 @@
 #
 #   * plugins.var.python.grep.default_tail_head:
 #     Config option for define default number of lines returned when using --head or --tail options.
-#     Can be overriden in the command with --number option.
+#     Can be overridden in the command with --number option.
 #
 #
 #   TODO:
@@ -105,7 +104,7 @@
 #
 #   2015-01-31, Nicd-
 #   version 0.7.5:
-#   '~' is now expaned to the home directory in the log file path so
+#   '~' is now expanded to the home directory in the log file path so
 #   paths like '~/logs/' should work.
 #
 #   2015-01-14, nils_2
@@ -130,7 +129,7 @@
 #
 #   2010-10-14
 #   version 0.6.8: by xt <xt@bash.no>
-#   * supress highlights when printing in grep buffer
+#   * suppress highlights when printing in grep buffer
 #
 #   2010-10-06
 #   version 0.6.7: by xt <xt@bash.no>
@@ -219,14 +218,18 @@
 #   * added command /logs for list files in %h/logs
 #   * added config option for clear the buffer before a search
 #   * added config option for filter logs we don't want to grep
-#   * added the posibility to repeat last search with another regexp by writing
+#   * added the possibility to repeat last search with another regexp by writing
 #     it in grep's buffer
 #   * changed spaces for tabs in the code, which is my preference
 #
 ###
 
+import getopt
+import os
+import re
+import sys
+import time
 from os import path
-import sys, getopt, time, os, re
 
 try:
     import cPickle as pickle
@@ -236,28 +239,30 @@ except ImportError:
 try:
     import weechat
     from weechat import WEECHAT_RC_OK, prnt, prnt_date_tags
+
     import_ok = True
 except ImportError:
     import_ok = False
 
-SCRIPT_NAME    = "grep"
-SCRIPT_AUTHOR  = "Elián Hanisch <lambdae2@gmail.com>"
+SCRIPT_NAME = "grep"
+SCRIPT_AUTHOR = "Elián Hanisch <lambdae2@gmail.com>"
 SCRIPT_VERSION = "0.8.6"
 SCRIPT_LICENSE = "GPL3"
-SCRIPT_DESC    = "Search in buffers and logs"
+SCRIPT_DESC = "Search in buffers and logs"
 SCRIPT_COMMAND = "grep"
 
 ### Default Settings ###
 settings = {
-    'clear_buffer'      : 'off',
-    'log_filter'        : '',
-    'go_to_buffer'      : 'on',
-    'max_lines'         : '4000',
-    'show_summary'      : 'on',
-    'size_limit'        : '2048',
-    'default_tail_head' : '10',
-    'timeout_secs'      : '300',
+    "clear_buffer": "off",
+    "log_filter": "",
+    "go_to_buffer": "on",
+    "max_lines": "4000",
+    "show_summary": "on",
+    "size_limit": "2048",
+    "default_tail_head": "10",
+    "timeout_secs": "300",
 }
+
 
 ### Class definitions ###
 class linesDict(dict):
@@ -265,6 +270,7 @@ class linesDict(dict):
     Class for handling matched lines in more than one buffer.
     linesDict[buffer_name] = matched_lines_list
     """
+
     def __setitem__(self, key, value):
         assert isinstance(value, list)
         if key not in self:
@@ -292,9 +298,9 @@ class linesDict(dict):
         if n == 1:
             return list(self.keys())[0]
         elif n > 1:
-            return '%s logs' %n
+            return "%s logs" % n
         else:
-            return ''
+            return ""
 
     def items(self):
         """Returns a list of items sorted by line count."""
@@ -314,7 +320,7 @@ class linesDict(dict):
 
     def get_last_lines(self, n):
         total_lines = len(self)
-        #debug('total: %s n: %s' %(total_lines, n))
+        # debug('total: %s n: %s' %(total_lines, n))
         if n >= total_lines:
             # nothing to do
             return
@@ -322,17 +328,20 @@ class linesDict(dict):
             l = len(v)
             if n > 0:
                 if l > n:
-                    del v[:l-n]
-                    v.stripped_lines = l-n
+                    del v[: l - n]
+                    v.stripped_lines = l - n
                 n -= l
             else:
                 del v[:]
                 v.stripped_lines = l
 
+
 class linesList(list):
     """Class for list of matches, since sometimes I need to add lines that aren't matches, I need an
     independent counter."""
-    _sep = '...'
+
+    _sep = "..."
+
     def __init__(self, *args):
         list.__init__(self, *args)
         self.matches_count = 0
@@ -346,7 +355,7 @@ class linesList(list):
             self.extend(item)
 
     def append_separator(self):
-        """adds a separator into the list, makes sure it doen't add two together."""
+        """adds a separator into the list, makes sure it doesn't add two together."""
         s = self._sep
         if (self and self[-1] != s) or not self:
             self.append(s)
@@ -371,103 +380,131 @@ class linesList(list):
             if self[-1] == s:
                 del self[-1]
 
+
 ### Misc functions ###
 now = time.time
+
+
 def get_size(f):
     try:
         return os.stat(f).st_size
     except OSError:
         return 0
 
-sizeDict = {0:'b', 1:'KiB', 2:'MiB', 3:'GiB', 4:'TiB'}
+
+sizeDict = {0: "b", 1: "KiB", 2: "MiB", 3: "GiB", 4: "TiB"}
+
+
 def human_readable_size(size):
     power = 0
     while size > 1024:
         power += 1
         size /= 1024.0
-    return '%.2f %s' %(size, sizeDict.get(power, ''))
+    return "{:.2f} {}".format(size, sizeDict.get(power, ""))
+
 
 def color_nick(nick):
     """Returns coloured nick, with coloured mode if any."""
-    if not nick: return ''
+    if not nick:
+        return ""
     wcolor = weechat.color
-    config_string = lambda s : weechat.config_string(weechat.config_get(s))
-    config_int = lambda s : weechat.config_integer(weechat.config_get(s))
+    config_string = lambda s: weechat.config_string(weechat.config_get(s))
+    config_int = lambda s: weechat.config_integer(weechat.config_get(s))
     # prefix and suffix
-    prefix = config_string('irc.look.nick_prefix')
-    suffix = config_string('irc.look.nick_suffix')
-    prefix_c = suffix_c = wcolor(config_string('weechat.color.chat_delimiters'))
+    prefix = config_string("irc.look.nick_prefix")
+    suffix = config_string("irc.look.nick_suffix")
+    prefix_c = suffix_c = wcolor(config_string("weechat.color.chat_delimiters"))
     if nick[0] == prefix:
         nick = nick[1:]
     else:
-        prefix = prefix_c = ''
+        prefix = prefix_c = ""
     if nick[-1] == suffix:
         nick = nick[:-1]
         suffix = wcolor(color_delimiter) + suffix
     else:
-        suffix = suffix_c = ''
+        suffix = suffix_c = ""
     # nick mode
-    modes = '@!+%'
+    modes = "@!+%"
     if nick[0] in modes:
         mode, nick = nick[0], nick[1:]
-        mode_color = wcolor(config_string('weechat.color.nicklist_prefix%d' \
-            %(modes.find(mode) + 1)))
+        mode_color = wcolor(
+            config_string("weechat.color.nicklist_prefix%d" % (modes.find(mode) + 1))
+        )
     else:
-        mode = mode_color = ''
+        mode = mode_color = ""
     # nick color
-    nick_color = ''
+    nick_color = ""
     if nick:
-        nick_color = weechat.info_get('irc_nick_color', nick)
+        nick_color = weechat.info_get("irc_nick_color", nick)
         if not nick_color:
             # probably we're in WeeChat 0.3.0
-            #debug('no irc_nick_color')
-            color_nicks_number = config_int('weechat.look.color_nicks_number')
-            idx = (sum(map(ord, nick))%color_nicks_number) + 1
-            nick_color = wcolor(config_string('weechat.color.chat_nick_color%02d' %idx))
-    return ''.join((prefix_c, prefix, mode_color, mode, nick_color, nick, suffix_c, suffix))
+            # debug('no irc_nick_color')
+            color_nicks_number = config_int("weechat.look.color_nicks_number")
+            idx = (sum(map(ord, nick)) % color_nicks_number) + 1
+            nick_color = wcolor(
+                config_string("weechat.color.chat_nick_color%02d" % idx)
+            )
+    return "".join(
+        (prefix_c, prefix, mode_color, mode, nick_color, nick, suffix_c, suffix)
+    )
+
 
 ### Config and value validation ###
-boolDict = {'on':True, 'off':False}
+boolDict = {"on": True, "off": False}
+
+
 def get_config_boolean(config):
     value = weechat.config_get_plugin(config)
     try:
         return boolDict[value]
     except KeyError:
         default = settings[config]
-        error("Error while fetching config '%s'. Using default value '%s'." %(config, default))
-        error("'%s' is invalid, allowed: 'on', 'off'" %value)
+        error(
+            "Error while fetching config '%s'. Using default value '%s'."
+            % (config, default)
+        )
+        error("'%s' is invalid, allowed: 'on', 'off'" % value)
         return boolDict[default]
+
 
 def get_config_int(config, allow_empty_string=False):
     value = weechat.config_get_plugin(config)
     try:
         return int(value)
     except ValueError:
-        if value == '' and allow_empty_string:
+        if value == "" and allow_empty_string:
             return value
         default = settings[config]
-        error("Error while fetching config '%s'. Using default value '%s'." %(config, default))
-        error("'%s' is not a number." %value)
+        error(
+            "Error while fetching config '%s'. Using default value '%s'."
+            % (config, default)
+        )
+        error("'%s' is not a number." % value)
         return int(default)
 
+
 def get_config_log_filter():
-    filter = weechat.config_get_plugin('log_filter')
+    filter = weechat.config_get_plugin("log_filter")
     if filter:
-        return filter.split(',')
+        return filter.split(",")
     else:
         return []
 
+
 def get_home():
     options = {
-        'directory': 'data',
+        "directory": "data",
     }
     home = weechat.string_eval_path_home(
-        weechat.config_string(weechat.config_get('logger.file.path')),
-        {}, {}, options,
+        weechat.config_string(weechat.config_get("logger.file.path")),
+        {},
+        {},
+        options,
     )
     return home
 
-def strip_home(s, dir=''):
+
+def strip_home(s, dir=""):
     """Strips home dir from the begging of the log path, this makes them sorter."""
     if not dir:
         global home_dir
@@ -477,31 +514,38 @@ def strip_home(s, dir=''):
         return s[l:]
     return s
 
+
 ### Messages ###
 script_nick = SCRIPT_NAME
-def error(s, buffer=''):
+
+
+def error(s, buffer=""):
     """Error msg"""
-    prnt(buffer, '%s%s %s' %(weechat.prefix('error'), script_nick, s))
-    if weechat.config_get_plugin('debug'):
+    prnt(buffer, "{}{} {}".format(weechat.prefix("error"), script_nick, s))
+    if weechat.config_get_plugin("debug"):
         import traceback
+
         if traceback.sys.exc_type:
             trace = traceback.format_exc()
-            prnt('', trace)
+            prnt("", trace)
 
-def say(s, buffer=''):
+
+def say(s, buffer=""):
     """normal msg"""
-    prnt_date_tags(buffer, 0, 'no_highlight', '%s\t%s' %(script_nick, s))
-
+    prnt_date_tags(buffer, 0, "no_highlight", f"{script_nick}\t{s}")
 
 
 ### Log files and buffers ###
-cache_dir = {} # note: don't remove, needed for completion if the script was loaded recently
+cache_dir = {}  # note: don't remove, needed for completion if the script was loaded recently
+
+
 def dir_list(dir, filter_list=(), filter_excludes=True, include_dir=False):
     """Returns a list of files in 'dir' and its subdirs."""
     global cache_dir
-    from os import walk
     from fnmatch import fnmatch
-    #debug('dir_list: listing in %s' %dir)
+    from os import walk
+
+    # debug('dir_list: listing in %s' %dir)
     key = (dir, include_dir)
     try:
         return cache_dir[key]
@@ -511,37 +555,41 @@ def dir_list(dir, filter_list=(), filter_excludes=True, include_dir=False):
     filter_list = filter_list or get_config_log_filter()
     dir_len = len(dir)
     if filter_list:
+
         def filter(file):
-            file = file[dir_len:] # pattern shouldn't match home dir
+            file = file[dir_len:]  # pattern shouldn't match home dir
             for pattern in filter_list:
                 if fnmatch(file, pattern):
                     return filter_excludes
             return not filter_excludes
     else:
-        filter = lambda f : not filter_excludes
+        filter = lambda f: not filter_excludes
 
     file_list = []
     extend = file_list.extend
     join = path.join
+
     def walk_path():
         for basedir, subdirs, files in walk(dir):
-            #if include_dir:
+            # if include_dir:
             #    subdirs = map(lambda s : join(s, ''), subdirs)
             #    files.extend(subdirs)
-            files_path = map(lambda f : join(basedir, f), files)
-            files_path = [ file for file in files_path if not filter(file) ]
+            files_path = map(lambda f: join(basedir, f), files)
+            files_path = [file for file in files_path if not filter(file)]
             extend(files_path)
 
     walk_path()
     cache_dir[key] = file_list
-    #debug('dir_list: got %s' %str(file_list))
+    # debug('dir_list: got %s' %str(file_list))
     return file_list
+
 
 def get_file_by_pattern(pattern, all=False):
     """Returns the first log whose path matches 'pattern',
     if all is True returns all logs that matches."""
-    if not pattern: return []
-    #debug('get_file_by_filename: searching for %s.' %pattern)
+    if not pattern:
+        return []
+    # debug('get_file_by_filename: searching for %s.' %pattern)
     # do envvar expandsion and check file
     file = path.expanduser(pattern)
     file = path.expandvars(file)
@@ -554,6 +602,7 @@ def get_file_by_pattern(pattern, all=False):
         return [file]
     else:
         from fnmatch import fnmatch
+
         file = []
         file_list = dir_list(home_dir)
         n = len(home_dir)
@@ -561,119 +610,126 @@ def get_file_by_pattern(pattern, all=False):
             basename = log[n:]
             if fnmatch(basename, pattern):
                 file.append(log)
-        #debug('get_file_by_filename: got %s.' %file)
+        # debug('get_file_by_filename: got %s.' %file)
         if not all and file:
             file.sort()
-            return [ file[-1] ]
+            return [file[-1]]
         return file
+
 
 def get_file_by_buffer(buffer):
     """Given buffer pointer, finds log's path or returns None."""
-    #debug('get_file_by_buffer: searching for %s' %buffer)
-    infolist = weechat.infolist_get('logger_buffer', '', '')
-    if not infolist: return
+    # debug('get_file_by_buffer: searching for %s' %buffer)
+    infolist = weechat.infolist_get("logger_buffer", "", "")
+    if not infolist:
+        return
     try:
         while weechat.infolist_next(infolist):
-            pointer = weechat.infolist_pointer(infolist, 'buffer')
+            pointer = weechat.infolist_pointer(infolist, "buffer")
             if pointer == buffer:
-                file = weechat.infolist_string(infolist, 'log_filename')
-                if weechat.infolist_integer(infolist, 'log_enabled'):
-                    #debug('get_file_by_buffer: got %s' %file)
+                file = weechat.infolist_string(infolist, "log_filename")
+                if weechat.infolist_integer(infolist, "log_enabled"):
+                    # debug('get_file_by_buffer: got %s' %file)
                     return file
-                #else:
+                # else:
                 #    debug('get_file_by_buffer: got %s but log not enabled' %file)
     finally:
-        #debug('infolist gets freed')
+        # debug('infolist gets freed')
         weechat.infolist_free(infolist)
+
 
 def get_file_by_name(buffer_name):
     """Given a buffer name, returns its log path or None. buffer_name should be in 'server.#channel'
     or '#channel' format."""
-    #debug('get_file_by_name: searching for %s' %buffer_name)
+    # debug('get_file_by_name: searching for %s' %buffer_name)
     # common mask options
-    config_masks = ('logger.mask.irc', 'logger.file.mask')
+    config_masks = ("logger.mask.irc", "logger.file.mask")
     # since there's no buffer pointer, we try to replace some local vars in mask, like $channel and
     # $server, then replace the local vars left with '*', and use it as a mask for get the path with
     # get_file_by_pattern
     for config in config_masks:
         mask = weechat.config_string(weechat.config_get(config))
-        #debug('get_file_by_name: mask: %s' %mask)
-        if '$name' in mask:
-            mask = mask.replace('$name', buffer_name)
-        elif '$channel' in mask or '$server' in mask:
-            if '.' in buffer_name and \
-                    '#' not in buffer_name[:buffer_name.find('.')]: # the dot isn't part of the channel name
-                #    ^ I'm asuming channel starts with #, i'm lazy.
-                server, channel = buffer_name.split('.', 1)
+        # debug('get_file_by_name: mask: %s' %mask)
+        if "$name" in mask:
+            mask = mask.replace("$name", buffer_name)
+        elif "$channel" in mask or "$server" in mask:
+            if (
+                "." in buffer_name and "#" not in buffer_name[: buffer_name.find(".")]
+            ):  # the dot isn't part of the channel name
+                #    ^ I'm assuming channel starts with #, i'm lazy.
+                server, channel = buffer_name.split(".", 1)
             else:
-                server, channel = '*', buffer_name
-            if '$channel' in mask:
-                mask = mask.replace('$channel', channel)
-            if '$server' in mask:
-                mask = mask.replace('$server', server)
+                server, channel = "*", buffer_name
+            if "$channel" in mask:
+                mask = mask.replace("$channel", channel)
+            if "$server" in mask:
+                mask = mask.replace("$server", server)
         # change the unreplaced vars by '*'
         try:
             from string import letters
         except ImportError:
             from string import ascii_letters as letters
-        if '%' in mask:
+        if "%" in mask:
             # vars for time formatting
-            mask = mask.replace('%', '$')
-        if '$' in mask:
-            masks = mask.split('$')
+            mask = mask.replace("%", "$")
+        if "$" in mask:
+            masks = mask.split("$")
             masks = map(lambda s: s.lstrip(letters), masks)
-            mask = '*'.join(masks)
-            if mask[0] != '*':
-                mask = '*' + mask
-        #debug('get_file_by_name: using mask %s' %mask)
+            mask = "*".join(masks)
+            if mask[0] != "*":
+                mask = "*" + mask
+        # debug('get_file_by_name: using mask %s' %mask)
         file = get_file_by_pattern(mask)
-        #debug('get_file_by_name: got file %s' %file)
+        # debug('get_file_by_name: got file %s' %file)
         if file:
             return file
     return None
 
+
 def get_buffer_by_name(buffer_name):
     """Given a buffer name returns its buffer pointer or None."""
-    #debug('get_buffer_by_name: searching for %s' %buffer_name)
-    pointer = weechat.buffer_search('', buffer_name)
+    # debug('get_buffer_by_name: searching for %s' %buffer_name)
+    pointer = weechat.buffer_search("", buffer_name)
     if not pointer:
         try:
-            infolist = weechat.infolist_get('buffer', '', '')
+            infolist = weechat.infolist_get("buffer", "", "")
             while weechat.infolist_next(infolist):
-                short_name = weechat.infolist_string(infolist, 'short_name')
-                name = weechat.infolist_string(infolist, 'name')
+                short_name = weechat.infolist_string(infolist, "short_name")
+                name = weechat.infolist_string(infolist, "name")
                 if buffer_name in (short_name, name):
-                    #debug('get_buffer_by_name: found %s' %name)
-                    pointer = weechat.buffer_search('', name)
+                    # debug('get_buffer_by_name: found %s' %name)
+                    pointer = weechat.buffer_search("", name)
                     return pointer
         finally:
             weechat.infolist_free(infolist)
-    #debug('get_buffer_by_name: got %s' %pointer)
+    # debug('get_buffer_by_name: got %s' %pointer)
     return pointer
+
 
 def get_all_buffers():
     """Returns list with pointers of all open buffers."""
     buffers = []
-    infolist = weechat.infolist_get('buffer', '', '')
+    infolist = weechat.infolist_get("buffer", "", "")
     while weechat.infolist_next(infolist):
-        buffers.append(weechat.infolist_pointer(infolist, 'pointer'))
+        buffers.append(weechat.infolist_pointer(infolist, "pointer"))
     weechat.infolist_free(infolist)
-    grep_buffer = weechat.buffer_search('python', SCRIPT_NAME)
+    grep_buffer = weechat.buffer_search("python", SCRIPT_NAME)
     if grep_buffer and grep_buffer in buffers:
         # remove it from list
         del buffers[buffers.index(grep_buffer)]
     return buffers
 
+
 ### Grep ###
 def make_regexp(pattern, matchcase=False):
     """Returns a compiled regexp."""
-    if pattern in ('.', '.*', '.?', '.+'):
+    if pattern in (".", ".*", ".?", ".+"):
         # because I don't need to use a regexp if we're going to match all lines
         return None
     # matching takes a lot more time if pattern starts or ends with .* and it isn't needed.
-    if pattern[:2] == '.*':
+    if pattern[:2] == ".*":
         pattern = pattern[2:]
-    if pattern[-2:] == '.*':
+    if pattern[-2:] == ".*":
         pattern = pattern[:-2]
     try:
         if not matchcase:
@@ -681,10 +737,11 @@ def make_regexp(pattern, matchcase=False):
         else:
             regexp = re.compile(pattern)
     except Exception as e:
-        raise Exception('Bad pattern, %s' % e)
+        raise Exception("Bad pattern, %s" % e)
     return regexp
 
-def check_string(s, regexp, hilight='', exact=False):
+
+def check_string(s, regexp, hilight="", exact=False):
     """Checks 's' with a regexp and returns it if is a match."""
     if not regexp:
         return s
@@ -694,7 +751,7 @@ def check_string(s, regexp, hilight='', exact=False):
         if matchlist:
             if isinstance(matchlist[0], tuple):
                 # join tuples (when there's more than one match group in regexp)
-                return [ ' '.join(t) for t in matchlist ]
+                return [" ".join(t) for t in matchlist]
             return matchlist
 
     elif hilight:
@@ -702,29 +759,41 @@ def check_string(s, regexp, hilight='', exact=False):
         if matchlist:
             if isinstance(matchlist[0], tuple):
                 # flatten matchlist
-                matchlist = [ item for L in matchlist for item in L if item ]
-            matchlist = list(set(matchlist)) # remove duplicates if any
+                matchlist = [item for L in matchlist for item in L if item]
+            matchlist = list(set(matchlist))  # remove duplicates if any
             # apply hilight
-            color_hilight, color_reset = hilight.split(',', 1)
+            color_hilight, color_reset = hilight.split(",", 1)
             for m in matchlist:
-                s = s.replace(m, '%s%s%s' % (color_hilight, m, color_reset))
+                s = s.replace(m, f"{color_hilight}{m}{color_reset}")
             return s
 
     # no need for findall() here
     elif regexp.search(s):
         return s
 
-def grep_file(file, head, tail, after_context, before_context, count, regexp, hilight, exact, invert):
+
+def grep_file(
+    file,
+    head,
+    tail,
+    after_context,
+    before_context,
+    count,
+    regexp,
+    hilight,
+    exact,
+    invert,
+):
     """Return a list of lines that match 'regexp' in 'file', if no regexp returns all lines."""
     if count:
         tail = head = after_context = before_context = False
-        hilight = ''
+        hilight = ""
     elif exact:
         before_context = after_context = False
-        hilight = ''
+        hilight = ""
     elif invert:
-        hilight = ''
-    #debug(' '.join(map(str, (file, head, tail, after_context, before_context))))
+        hilight = ""
+    # debug(' '.join(map(str, (file, head, tail, after_context, before_context))))
 
     lines = linesList()
     # define these locally as it makes the loop run slightly faster
@@ -732,6 +801,7 @@ def grep_file(file, head, tail, after_context, before_context, count, regexp, hi
     count_match = lines.count_match
     separator = lines.append_separator
     if invert:
+
         def check(s):
             if check_string(s, regexp, hilight, exact):
                 return None
@@ -741,8 +811,8 @@ def grep_file(file, head, tail, after_context, before_context, count, regexp, hi
         check = lambda s: check_string(s, regexp, hilight, exact)
 
     try:
-        file_object = open(file, 'r', errors='ignore')
-    except IOError:
+        file_object = open(file, errors="ignore")
+    except OSError:
         # file doesn't exist
         return lines
     if tail or before_context:
@@ -779,7 +849,7 @@ def grep_file(file, head, tail, after_context, before_context, count, regexp, hi
                                 # match in before context, that means we appended these same lines in a
                                 # previous match, so we delete them merging both paragraphs
                                 if not trimmed:
-                                    del lines[id - before_context - 1:]
+                                    del lines[id - before_context - 1 :]
                                     trimmed = True
                             else:
                                 append(context_line)
@@ -796,7 +866,7 @@ def grep_file(file, head, tail, after_context, before_context, count, regexp, hi
                             _context_line = check(context_line)
                             if _context_line:
                                 offset = id
-                                context_line = _context_line # so match is hilighted with --hilight
+                                context_line = _context_line  # so match is highlighted with --hilight
                                 count_match()
                             append(context_line)
                         except IndexError:
@@ -839,47 +909,62 @@ def grep_file(file, head, tail, after_context, before_context, count, regexp, hi
     file_object.close()
     return lines
 
-def grep_buffer(buffer, head, tail, after_context, before_context, count, regexp, hilight, exact,
-        invert):
+
+def grep_buffer(
+    buffer,
+    head,
+    tail,
+    after_context,
+    before_context,
+    count,
+    regexp,
+    hilight,
+    exact,
+    invert,
+):
     """Return a list of lines that match 'regexp' in 'buffer', if no regexp returns all lines."""
     lines = linesList()
     if count:
         tail = head = after_context = before_context = False
-        hilight = ''
+        hilight = ""
     elif exact:
         before_context = after_context = False
-    #debug(' '.join(map(str, (tail, head, after_context, before_context, count, exact, hilight))))
+    # debug(' '.join(map(str, (tail, head, after_context, before_context, count, exact, hilight))))
 
     # Using /grep in grep's buffer can lead to some funny effects
     # We should take measures if that's the case
-    def make_get_line_funcion():
+    def make_get_line_function():
         """Returns a function for get lines from the infolist, depending if the buffer is grep's or
         not."""
         string_remove_color = weechat.string_remove_color
         infolist_string = weechat.infolist_string
-        grep_buffer = weechat.buffer_search('python', SCRIPT_NAME)
+        grep_buffer = weechat.buffer_search("python", SCRIPT_NAME)
         if grep_buffer and buffer == grep_buffer:
+
             def function(infolist):
-                prefix = infolist_string(infolist, 'prefix')
-                message = infolist_string(infolist, 'message')
-                if prefix: # only our messages have prefix, ignore it
+                prefix = infolist_string(infolist, "prefix")
+                message = infolist_string(infolist, "message")
+                if prefix:  # only our messages have prefix, ignore it
                     return None
                 return message
         else:
             infolist_time = weechat.infolist_time
+
             def function(infolist):
-                prefix = string_remove_color(infolist_string(infolist, 'prefix'), '')
-                message = string_remove_color(infolist_string(infolist, 'message'), '')
-                date = infolist_time(infolist, 'date')
+                prefix = string_remove_color(infolist_string(infolist, "prefix"), "")
+                message = string_remove_color(infolist_string(infolist, "message"), "")
+                date = infolist_time(infolist, "date")
                 # since WeeChat 2.2, infolist_time returns a long integer
                 # instead of a string
                 if not isinstance(date, str):
-                    date = time.strftime('%F %T', time.localtime(int(date)))
-                return '%s\t%s\t%s' %(date, prefix, message)
-        return function
-    get_line = make_get_line_funcion()
+                    date = time.strftime("%F %T", time.localtime(int(date)))
+                return f"{date}\t{prefix}\t{message}"
 
-    infolist = weechat.infolist_get('buffer_lines', buffer, '')
+        return function
+
+    get_line = make_get_line_function()
+
+    infolist = weechat.infolist_get("buffer_lines", buffer, "")
     if tail:
         # like with grep_file() if we need the last few matching lines, we move the cursor to
         # the end and search backwards
@@ -895,6 +980,7 @@ def grep_buffer(buffer, head, tail, after_context, before_context, count, regexp
     count_match = lines.count_match
     separator = lines.append_separator
     if invert:
+
         def check(s):
             if check_string(s, regexp, hilight, exact):
                 return None
@@ -908,7 +994,8 @@ def grep_buffer(buffer, head, tail, after_context, before_context, count, regexp
 
     while infolist_next(infolist):
         line = get_line(infolist)
-        if line is None: continue
+        if line is None:
+            continue
         line = check(line)
         if line:
             if before_context:
@@ -921,7 +1008,7 @@ def grep_buffer(buffer, head, tail, after_context, before_context, count, regexp
                     context_line = get_line(infolist)
                     if check(context_line):
                         if not trimmed:
-                            del lines[id - before_context - 1:]
+                            del lines[id - before_context - 1 :]
                             trimmed = True
                     else:
                         append(context_line)
@@ -953,8 +1040,11 @@ def grep_buffer(buffer, head, tail, after_context, before_context, count, regexp
         lines.reverse()
     return lines
 
+
 ### this is our main grep function
 hook_file_grep = None
+
+
 def show_matching_lines():
     """
     Greps buffers in search_in_buffers or files in search_in_files and updates grep buffer with the
@@ -965,33 +1055,52 @@ def show_matching_lines():
     global search_in_files, search_in_buffers, matched_lines, home_dir
     global time_start
     matched_lines = linesDict()
-    #debug('buffers:%s \nlogs:%s' %(search_in_buffers, search_in_files))
+    # debug('buffers:%s \nlogs:%s' %(search_in_buffers, search_in_files))
     time_start = now()
 
     # buffers
     if search_in_buffers:
         regexp = make_regexp(pattern, matchcase)
         for buffer in search_in_buffers:
-            buffer_name = weechat.buffer_get_string(buffer, 'name')
-            matched_lines[buffer_name] = grep_buffer(buffer, head, tail, after_context,
-                    before_context, count, regexp, hilight, exact, invert)
+            buffer_name = weechat.buffer_get_string(buffer, "name")
+            matched_lines[buffer_name] = grep_buffer(
+                buffer,
+                head,
+                tail,
+                after_context,
+                before_context,
+                count,
+                regexp,
+                hilight,
+                exact,
+                invert,
+            )
 
     # logs
     if search_in_files:
-        size_limit = get_config_int('size_limit', allow_empty_string=True)
+        size_limit = get_config_int("size_limit", allow_empty_string=True)
         background = False
         if size_limit or size_limit == 0:
             size = sum(map(get_size, search_in_files))
             if size > size_limit * 1024:
                 background = True
-        elif size_limit == '':
+        elif size_limit == "":
             background = False
 
         regexp = make_regexp(pattern, matchcase)
 
         global grep_options, log_pairs
-        grep_options = (head, tail, after_context, before_context,
-                        count, regexp, hilight, exact, invert)
+        grep_options = (
+            head,
+            tail,
+            after_context,
+            before_context,
+            count,
+            regexp,
+            hilight,
+            exact,
+            invert,
+        )
 
         log_pairs = [(strip_home(log), log) for log in search_in_files]
 
@@ -1002,18 +1111,17 @@ def show_matching_lines():
             buffer_update()
         else:
             global hook_file_grep, grep_stdout, grep_stderr, pattern_tmpl
-            grep_stdout = grep_stderr = b''
+            grep_stdout = grep_stderr = b""
             hook_file_grep = weechat.hook_process(
-                'func:grep_process',
-                get_config_int('timeout_secs') * 1000,
-                'grep_process_cb',
-                ''
+                "func:grep_process",
+                get_config_int("timeout_secs") * 1000,
+                "grep_process_cb",
+                "",
             )
             if hook_file_grep:
-                buffer_create("Searching for '%s' in %s worth of data..." % (
-                    pattern_tmpl,
-                    human_readable_size(size)
-                ))
+                buffer_create(
+                    f"Searching for '{pattern_tmpl}' in {human_readable_size(size)} worth of data..."
+                )
     else:
         buffer_update()
 
@@ -1029,6 +1137,7 @@ def grep_process(*args):
 
     return pickle.dumps(result, 0)
 
+
 def grep_process_cb(data, command, return_code, out, err):
     global grep_stdout, grep_stderr, matched_lines, hook_file_grep
 
@@ -1043,9 +1152,9 @@ def grep_process_cb(data, command, return_code, out, err):
     def set_buffer_error(message):
         error(message)
         grep_buffer = buffer_create()
-        title = weechat.buffer_get_string(grep_buffer, 'title')
-        title = title + ' %serror' % color_title
-        weechat.buffer_set(grep_buffer, 'title', title)
+        title = weechat.buffer_get_string(grep_buffer, "title")
+        title = title + " %serror" % color_title
+        weechat.buffer_set(grep_buffer, "title", title)
 
     if return_code == weechat.WEECHAT_HOOK_PROCESS_ERROR:
         set_buffer_error("Background grep timed out")
@@ -1071,17 +1180,20 @@ def grep_process_cb(data, command, return_code, out, err):
 
     return WEECHAT_RC_OK
 
+
 def get_grep_file_status():
     global search_in_files, matched_lines, time_start
     elapsed = now() - time_start
     if len(search_in_files) == 1:
-        log = '%s (%s)' %(strip_home(search_in_files[0]),
-                human_readable_size(get_size(search_in_files[0])))
+        log = f"{strip_home(search_in_files[0])} ({human_readable_size(get_size(search_in_files[0]))})"
     else:
         size = sum(map(get_size, search_in_files))
-        log = '%s log files (%s)' %(len(search_in_files), human_readable_size(size))
-    return 'Searching in %s, running for %.4f seconds. Interrupt it with "/grep stop" or "stop"' \
-        ' in grep buffer.' %(log, elapsed)
+        log = f"{len(search_in_files)} log files ({human_readable_size(size)})"
+    return (
+        'Searching in %s, running for %.4f seconds. Interrupt it with "/grep stop" or "stop"'
+        " in grep buffer." % (log, elapsed)
+    )
+
 
 ### Grep buffer ###
 def buffer_update():
@@ -1090,38 +1202,47 @@ def buffer_update():
     time_grep = now()
 
     buffer = buffer_create()
-    if get_config_boolean('clear_buffer'):
+    if get_config_boolean("clear_buffer"):
         weechat.buffer_clear(buffer)
-    matched_lines.strip_separator() # remove first and last separators of each list
+    matched_lines.strip_separator()  # remove first and last separators of each list
     len_total_lines = len(matched_lines)
-    max_lines = get_config_int('max_lines')
+    max_lines = get_config_int("max_lines")
     if not count and len_total_lines > max_lines:
         weechat.buffer_clear(buffer)
 
     def _make_summary(log, lines, note):
-        return '%s matches "%s%s%s"%s in %s%s%s%s' \
-                %(lines.matches_count, color_summary, pattern_tmpl, color_info,
-                  invert and ' (inverted)' or '',
-                  color_summary, log, color_reset, note)
+        return '{} matches "{}{}{}"{} in {}{}{}{}'.format(
+            lines.matches_count,
+            color_summary,
+            pattern_tmpl,
+            color_info,
+            invert and " (inverted)" or "",
+            color_summary,
+            log,
+            color_reset,
+            note,
+        )
 
     if count:
-        make_summary = lambda log, lines : _make_summary(log, lines, ' (not shown)')
+        make_summary = lambda log, lines: _make_summary(log, lines, " (not shown)")
     else:
+
         def make_summary(log, lines):
             if lines.stripped_lines:
                 if lines:
-                    note = ' (last %s lines shown)' %len(lines)
+                    note = " (last %s lines shown)" % len(lines)
                 else:
-                    note = ' (not shown)'
+                    note = " (not shown)"
             else:
-                note = ''
+                note = ""
             return _make_summary(log, lines, note)
 
     global weechat_format
     if hilight:
         # we don't want colors if there's match highlighting
-        format_line = lambda s : '%s %s %s' %split_line(s)
+        format_line = lambda s: "%s %s %s" % split_line(s)
     else:
+
         def format_line(s):
             global nick_dict, weechat_format
             date, nick, msg = split_line(s)
@@ -1133,15 +1254,25 @@ def buffer_update():
                     nick_c = color_nick(nick)
                     nick_dict[nick] = nick_c
                     nick = nick_c
-                return '%s%s %s%s %s' %(color_date, date, nick, color_reset, msg)
+                return f"{color_date}{date} {nick}{color_reset} {msg}"
             else:
-                #no formatting
+                # no formatting
                 return msg
 
-    prnt(buffer, '\n')
-    print_line('Search for "%s%s%s"%s in %s%s%s.' %(color_summary, pattern_tmpl, color_info,
-        invert and ' (inverted)' or '', color_summary, matched_lines, color_reset),
-            buffer)
+    prnt(buffer, "\n")
+    print_line(
+        'Search for "%s%s%s"%s in %s%s%s.'
+        % (
+            color_summary,
+            pattern_tmpl,
+            color_info,
+            invert and " (inverted)" or "",
+            color_summary,
+            matched_lines,
+            color_reset,
+        ),
+        buffer,
+    )
     # print last <max_lines> lines
     if matched_lines.get_matches_count():
         if count:
@@ -1160,27 +1291,30 @@ def buffer_update():
                     if exact:
                         lines.onlyUniq()
                     for line in lines:
-                        #debug(repr(line))
+                        # debug(repr(line))
                         if line == linesList._sep:
                             # separator
                             prnt(buffer, context_sep)
                         else:
-                            if '\x00' in line:
+                            if "\x00" in line:
                                 # log was corrupted
-                                error("Found garbage in log '%s', maybe it's corrupted" %log)
-                                line = line.replace('\x00', '')
-                            prnt_date_tags(buffer, 0, 'no_highlight', format_line(line))
+                                error(
+                                    "Found garbage in log '%s', maybe it's corrupted"
+                                    % log
+                                )
+                                line = line.replace("\x00", "")
+                            prnt_date_tags(buffer, 0, "no_highlight", format_line(line))
 
                 # summary
-                if count or get_config_boolean('show_summary'):
+                if count or get_config_boolean("show_summary"):
                     summary = make_summary(log, lines)
                     print_line(summary, buffer)
 
             # separator
             if not count and lines:
-                prnt(buffer, '\n')
+                prnt(buffer, "\n")
     else:
-        print_line('No matches found.', buffer)
+        print_line("No matches found.", buffer)
 
     # set title
     global time_start
@@ -1188,45 +1322,61 @@ def buffer_update():
     # total time
     time_total = time_end - time_start
     # percent of the total time used for grepping
-    time_grep_pct = (time_grep - time_start)/time_total*100
-    #debug('time: %.4f seconds (%.2f%%)' %(time_total, time_grep_pct))
+    time_grep_pct = (time_grep - time_start) / time_total * 100
+    # debug('time: %.4f seconds (%.2f%%)' %(time_total, time_grep_pct))
     if not count and len_total_lines > max_lines:
-        note = ' (last %s lines shown)' %len(matched_lines)
+        note = " (last %s lines shown)" % len(matched_lines)
     else:
-        note = ''
-    title = "'q': close buffer | Search in %s%s%s %s matches%s | pattern \"%s%s%s\"%s %s | %.4f seconds (%.2f%%)" \
-            %(color_title, matched_lines, color_reset, matched_lines.get_matches_count(), note,
-              color_title, pattern_tmpl, color_reset, invert and ' (inverted)' or '', format_options(),
-              time_total, time_grep_pct)
-    weechat.buffer_set(buffer, 'title', title)
+        note = ""
+    title = (
+        "'q': close buffer | Search in %s%s%s %s matches%s | pattern \"%s%s%s\"%s %s | %.4f seconds (%.2f%%)"
+        % (
+            color_title,
+            matched_lines,
+            color_reset,
+            matched_lines.get_matches_count(),
+            note,
+            color_title,
+            pattern_tmpl,
+            color_reset,
+            invert and " (inverted)" or "",
+            format_options(),
+            time_total,
+            time_grep_pct,
+        )
+    )
+    weechat.buffer_set(buffer, "title", title)
 
-    if get_config_boolean('go_to_buffer'):
-        weechat.buffer_set(buffer, 'display', '1')
+    if get_config_boolean("go_to_buffer"):
+        weechat.buffer_set(buffer, "display", "1")
 
     # free matched_lines so it can be removed from memory
     del matched_lines
 
+
 def split_line(s):
     """Splits log's line 's' in 3 parts, date, nick and msg."""
     global weechat_format
-    if weechat_format and s.count('\t') >= 2:
-        date, nick, msg = s.split('\t', 2) # date, nick, message
+    if weechat_format and s.count("\t") >= 2:
+        date, nick, msg = s.split("\t", 2)  # date, nick, message
     else:
         # looks like log isn't in weechat's format
-        weechat_format = False # incoming lines won't be formatted
-        date, nick, msg = '', '', s
+        weechat_format = False  # incoming lines won't be formatted
+        date, nick, msg = "", "", s
     # remove tabs
-    if '\t' in msg:
-        msg = msg.replace('\t', '    ')
+    if "\t" in msg:
+        msg = msg.replace("\t", "    ")
     return date, nick, msg
+
 
 def print_line(s, buffer=None, display=False):
     """Prints 's' in script's buffer as 'script_nick'. For displaying search summaries."""
     if buffer is None:
         buffer = buffer_create()
-    say('%s%s' %(color_info, s), buffer)
-    if display and get_config_boolean('go_to_buffer'):
-        weechat.buffer_set(buffer, 'display', '1')
+    say(f"{color_info}{s}", buffer)
+    if display and get_config_boolean("go_to_buffer"):
+        weechat.buffer_set(buffer, "display", "1")
+
 
 def format_options():
     global matchcase, number, count, exact, hilight, invert
@@ -1234,54 +1384,56 @@ def format_options():
     options = []
     append = options.append
     insert = options.insert
-    chars = 'cHmov'
+    chars = "cHmov"
     for i, flag in enumerate((count, hilight, matchcase, exact, invert)):
         if flag:
             append(chars[i])
 
     if head or tail:
-        n = get_config_int('default_tail_head')
+        n = get_config_int("default_tail_head")
         if head:
-            append('h')
+            append("h")
             if head != n:
-                insert(-1, ' -')
-                append('n')
+                insert(-1, " -")
+                append("n")
                 append(head)
         elif tail:
-            append('t')
+            append("t")
             if tail != n:
-                insert(-1, ' -')
-                append('n')
+                insert(-1, " -")
+                append("n")
                 append(tail)
 
     if before_context and after_context and (before_context == after_context):
-        append(' -C')
+        append(" -C")
         append(before_context)
     else:
         if before_context:
-            append(' -B')
+            append(" -B")
             append(before_context)
         if after_context:
-            append(' -A')
+            append(" -A")
             append(after_context)
 
-    s = ''.join(map(str, options)).strip()
-    if s and s[0] != '-':
-        s = '-' + s
+    s = "".join(map(str, options)).strip()
+    if s and s[0] != "-":
+        s = "-" + s
     return s
+
 
 def buffer_create(title=None):
     """Returns our buffer pointer, creates and cleans the buffer if needed."""
-    buffer = weechat.buffer_search('python', SCRIPT_NAME)
+    buffer = weechat.buffer_search("python", SCRIPT_NAME)
     if not buffer:
-        buffer = weechat.buffer_new(SCRIPT_NAME, 'buffer_input', '', '', '')
-        weechat.buffer_set(buffer, 'time_for_each_line', '0')
-        weechat.buffer_set(buffer, 'nicklist', '0')
-        weechat.buffer_set(buffer, 'title', title or 'grep output buffer')
-        weechat.buffer_set(buffer, 'localvar_set_no_log', '1')
+        buffer = weechat.buffer_new(SCRIPT_NAME, "buffer_input", "", "", "")
+        weechat.buffer_set(buffer, "time_for_each_line", "0")
+        weechat.buffer_set(buffer, "nicklist", "0")
+        weechat.buffer_set(buffer, "title", title or "grep output buffer")
+        weechat.buffer_set(buffer, "localvar_set_no_log", "1")
     elif title:
-        weechat.buffer_set(buffer, 'title', title)
+        weechat.buffer_set(buffer, "title", title)
     return buffer
+
 
 def buffer_input(data, buffer, input_data):
     """Repeats last search with 'input_data' as regexp."""
@@ -1289,7 +1441,7 @@ def buffer_input(data, buffer, input_data):
         cmd_grep_stop(buffer, input_data)
     except:
         return WEECHAT_RC_OK
-    if input_data in ('q', 'Q'):
+    if input_data in ("q", "Q"):
         weechat.buffer_close(buffer)
         return weechat.WEECHAT_RC_OK
 
@@ -1299,14 +1451,14 @@ def buffer_input(data, buffer, input_data):
         if pattern and (search_in_files or search_in_buffers):
             # check if the buffer pointers are still valid
             for pointer in search_in_buffers:
-                infolist = weechat.infolist_get('buffer', pointer, '')
+                infolist = weechat.infolist_get("buffer", pointer, "")
                 if not infolist:
                     del search_in_buffers[search_in_buffers.index(pointer)]
                 weechat.infolist_free(infolist)
             try:
                 cmd_grep_parsing(input_data)
             except Exception as e:
-                error('Argument error, %s' % e, buffer=buffer)
+                error("Argument error, %s" % e, buffer=buffer)
                 return WEECHAT_RC_OK
             try:
                 show_matching_lines()
@@ -1316,34 +1468,53 @@ def buffer_input(data, buffer, input_data):
         error("There isn't any previous search to repeat.", buffer=buffer)
     return WEECHAT_RC_OK
 
+
 ### Commands ###
 def cmd_init():
     """Resets global vars."""
     global home_dir, cache_dir, nick_dict
     global pattern_tmpl, pattern, matchcase, number, count, exact, hilight, invert
     global tail, head, after_context, before_context
-    hilight = ''
+    hilight = ""
     head = tail = after_context = before_context = invert = False
     matchcase = count = exact = False
     pattern_tmpl = pattern = number = None
     home_dir = get_home()
-    cache_dir = {} # for avoid walking the dir tree more than once per command
-    nick_dict = {} # nick cache for don't calculate nick color every time
+    cache_dir = {}  # for avoid walking the dir tree more than once per command
+    nick_dict = {}  # nick cache for don't calculate nick color every time
+
 
 def cmd_grep_parsing(args):
     """Parses args for /grep and grep input buffer."""
     global pattern_tmpl, pattern, matchcase, number, count, exact, hilight, invert
     global tail, head, after_context, before_context
     global log_name, buffer_name, only_buffers, all
-    opts, args = getopt.gnu_getopt(args.split(), 'cmHeahtivn:bA:B:C:o', ['count', 'matchcase', 'hilight',
-        'exact', 'all', 'head', 'tail', 'number=', 'buffer', 'after-context=', 'before-context=',
-        'context=', 'invert', 'only-match'])
-    #debug(opts, 'opts: '); debug(args, 'args: ')
+    opts, args = getopt.gnu_getopt(
+        args.split(),
+        "cmHeahtivn:bA:B:C:o",
+        [
+            "count",
+            "matchcase",
+            "hilight",
+            "exact",
+            "all",
+            "head",
+            "tail",
+            "number=",
+            "buffer",
+            "after-context=",
+            "before-context=",
+            "context=",
+            "invert",
+            "only-match",
+        ],
+    )
+    # debug(opts, 'opts: '); debug(args, 'args: ')
     if len(args) >= 2:
-        if args[0] == 'log':
+        if args[0] == "log":
             del args[0]
             log_name = args.pop(0)
-        elif args[0] == 'buffer':
+        elif args[0] == "buffer":
             del args[0]
             buffer_name = args.pop(0)
 
@@ -1351,27 +1522,29 @@ def cmd_grep_parsing(args):
         """This function will replace templates with regexps"""
         s = match.groups()[0]
         tmpl_args = s.split()
-        tmpl_key, _, tmpl_args = s.partition(' ')
+        tmpl_key, _, tmpl_args = s.partition(" ")
         try:
             template = templates[tmpl_key]
             if callable(template):
                 r = template(tmpl_args)
                 if not r:
-                    error("Template %s returned empty string "\
-                          "(WeeChat doesn't have enough data)." %t)
+                    error(
+                        "Template %s returned empty string "
+                        "(WeeChat doesn't have enough data)." % t
+                    )
                 return r
             else:
                 return template
         except:
             return t
 
-    args = ' '.join(args) # join pattern for keep spaces
+    args = " ".join(args)  # join pattern for keep spaces
     if args:
         pattern_tmpl = args
         pattern = _tmplRe.sub(tmplReplacer, args)
-        debug('Using regexp: %s', pattern)
+        debug("Using regexp: %s", pattern)
     if not pattern:
-        raise Exception('No pattern for grep the logs.')
+        raise Exception("No pattern for grep the logs.")
 
     def positive_number(opt, val):
         try:
@@ -1381,49 +1554,49 @@ def cmd_grep_parsing(args):
             return number
         except ValueError:
             if len(opt) == 1:
-                opt = '-' + opt
+                opt = "-" + opt
             else:
-                opt = '--' + opt
+                opt = "--" + opt
             raise Exception("argument for %s must be a positive integer." % opt)
 
     for opt, val in opts:
-        opt = opt.strip('-')
-        if opt in ('c', 'count'):
+        opt = opt.strip("-")
+        if opt in ("c", "count"):
             count = not count
-        elif opt in ('m', 'matchcase'):
+        elif opt in ("m", "matchcase"):
             matchcase = not matchcase
-        elif opt in ('H', 'hilight'):
+        elif opt in ("H", "hilight"):
             # hilight must be always a string!
             if hilight:
-                hilight = ''
+                hilight = ""
             else:
-                hilight = '%s,%s' %(color_hilight, color_reset)
+                hilight = f"{color_hilight},{color_reset}"
             # we pass the colors in the variable itself because check_string() must not use
             # weechat's module when applying the colors (this is for grep in a hooked process)
-        elif opt in ('e', 'exact', 'o', 'only-match'):
+        elif opt in ("e", "exact", "o", "only-match"):
             exact = not exact
             invert = False
-        elif opt in ('a', 'all'):
+        elif opt in ("a", "all"):
             all = not all
-        elif opt in ('h', 'head'):
+        elif opt in ("h", "head"):
             head = not head
             tail = False
-        elif opt in ('t', 'tail'):
+        elif opt in ("t", "tail"):
             tail = not tail
             head = False
-        elif opt in ('b', 'buffer'):
+        elif opt in ("b", "buffer"):
             only_buffers = True
-        elif opt in ('n', 'number'):
+        elif opt in ("n", "number"):
             number = positive_number(opt, val)
-        elif opt in ('C', 'context'):
+        elif opt in ("C", "context"):
             n = positive_number(opt, val)
             after_context = n
             before_context = n
-        elif opt in ('A', 'after-context'):
+        elif opt in ("A", "after-context"):
             after_context = positive_number(opt, val)
-        elif opt in ('B', 'before-context'):
+        elif opt in ("B", "before-context"):
             before_context = positive_number(opt, val)
-        elif opt in ('i', 'v', 'invert'):
+        elif opt in ("i", "v", "invert"):
             invert = not invert
             exact = False
     # number check
@@ -1436,28 +1609,30 @@ def cmd_grep_parsing(args):
         elif tail:
             tail = number
     else:
-        n = get_config_int('default_tail_head')
+        n = get_config_int("default_tail_head")
         if head:
             head = n
         elif tail:
             tail = n
 
+
 def cmd_grep_stop(buffer, args):
     global hook_file_grep, pattern, matched_lines
     if hook_file_grep:
-        if args == 'stop':
+        if args == "stop":
             weechat.unhook(hook_file_grep)
             hook_file_grep = None
 
-            s = 'Search for \'%s\' stopped.' % pattern
+            s = "Search for '%s' stopped." % pattern
             say(s, buffer)
-            grep_buffer = weechat.buffer_search('python', SCRIPT_NAME)
+            grep_buffer = weechat.buffer_search("python", SCRIPT_NAME)
             if grep_buffer:
-                weechat.buffer_set(grep_buffer, 'title', s)
+                weechat.buffer_set(grep_buffer, "title", s)
             matched_lines = {}
         else:
             say(get_grep_file_status(), buffer)
         raise Exception
+
 
 def cmd_grep(data, buffer, args):
     """Search in buffers and logs."""
@@ -1468,19 +1643,19 @@ def cmd_grep(data, buffer, args):
         return WEECHAT_RC_OK
 
     if not args:
-        weechat.command('', '/help %s' %SCRIPT_COMMAND)
+        weechat.command("", "/help %s" % SCRIPT_COMMAND)
         return WEECHAT_RC_OK
 
     cmd_init()
     global log_name, buffer_name, only_buffers, all
-    log_name = buffer_name = ''
+    log_name = buffer_name = ""
     only_buffers = all = False
 
     # parse
     try:
         cmd_grep_parsing(args)
     except Exception as e:
-        error('Argument error, %s' % e)
+        error("Argument error, %s" % e)
         return WEECHAT_RC_OK
 
     # find logs
@@ -1488,7 +1663,7 @@ def cmd_grep(data, buffer, args):
     if log_name:
         log_file = get_file_by_pattern(log_name, all)
         if not log_file:
-            error("Couldn't find any log for %s. Try /logs" %log_name)
+            error("Couldn't find any log for %s. Try /logs" % log_name)
             return WEECHAT_RC_OK
     elif all:
         search_buffer = get_all_buffers()
@@ -1498,7 +1673,7 @@ def cmd_grep(data, buffer, args):
             # there's no buffer, try in the logs
             log_file = get_file_by_name(buffer_name)
             if not log_file:
-                error("Logs or buffer for '%s' not found." %buffer_name)
+                error("Logs or buffer for '%s' not found." % buffer_name)
                 return WEECHAT_RC_OK
         else:
             search_buffer = [search_buffer]
@@ -1512,10 +1687,10 @@ def cmd_grep(data, buffer, args):
     if log_file:
         search_in_files = log_file
     elif not only_buffers:
-        #debug(search_buffer)
+        # debug(search_buffer)
         for pointer in search_buffer:
             log = get_file_by_buffer(pointer)
-            #debug('buffer %s log %s' %(pointer, log))
+            # debug('buffer %s log %s' %(pointer, log))
             if log:
                 search_in_files.append(log)
             else:
@@ -1530,6 +1705,7 @@ def cmd_grep(data, buffer, args):
         error(e)
     return WEECHAT_RC_OK
 
+
 def cmd_logs(data, buffer, args):
     """List files in Weechat's log dir."""
     cmd_init()
@@ -1538,15 +1714,15 @@ def cmd_logs(data, buffer, args):
     filter = []
 
     try:
-        opts, args = getopt.gnu_getopt(args.split(), 's', ['size'])
+        opts, args = getopt.gnu_getopt(args.split(), "s", ["size"])
         if args:
             filter = args
         for opt, var in opts:
-            opt = opt.strip('-')
-            if opt in ('size', 's'):
+            opt = opt.strip("-")
+            if opt in ("size", "s"):
                 sort_by_size = True
     except Exception as e:
-        error('Argument error, %s' % e)
+        error("Argument error, %s" % e)
         return WEECHAT_RC_OK
 
     # is there's a filter, filter_excludes should be False
@@ -1557,25 +1733,25 @@ def cmd_logs(data, buffer, args):
         file_list.sort()
 
     file_sizes = map(lambda x: human_readable_size(get_size(x)), file_list)
-    # calculate column lenght
+    # calculate column length
     if file_list:
         L = file_list[:]
         L.sort(key=len)
-        bigest = L[-1]
-        column_len = len(bigest) + 3
+        biggest = L[-1]
+        column_len = len(biggest) + 3
     else:
-        column_len = ''
+        column_len = ""
 
     buffer = buffer_create()
-    if get_config_boolean('clear_buffer'):
+    if get_config_boolean("clear_buffer"):
         weechat.buffer_clear(buffer)
     file_list = list(zip(file_list, file_sizes))
-    msg = 'Found %s logs.' %len(file_list)
+    msg = "Found %s logs." % len(file_list)
 
     print_line(msg, buffer, display=True)
     for file, size in file_list:
-        separator = column_len and '.'*(column_len - len(file))
-        prnt(buffer, '%s %s %s' %(strip_home(file), separator, size))
+        separator = column_len and "." * (column_len - len(file))
+        prnt(buffer, f"{strip_home(file)} {separator} {size}")
     if file_list:
         print_line(msg, buffer)
     return WEECHAT_RC_OK
@@ -1583,7 +1759,7 @@ def cmd_logs(data, buffer, args):
 
 ### Completion ###
 def completion_log_files(data, completion_item, buffer, completion):
-    #debug('completion: %s' %', '.join((data, completion_item, buffer, completion)))
+    # debug('completion: %s' %', '.join((data, completion_item, buffer, completion)))
     global home_dir
     l = len(home_dir)
     completion_list_add = weechat.hook_completion_list_add
@@ -1592,61 +1768,95 @@ def completion_log_files(data, completion_item, buffer, completion):
         completion_list_add(completion, log[l:], 0, WEECHAT_LIST_POS_END)
     return WEECHAT_RC_OK
 
+
 def completion_grep_args(data, completion_item, buffer, completion):
-    for arg in ('count', 'all', 'matchcase', 'hilight', 'exact', 'head', 'tail', 'number', 'buffer',
-            'after-context', 'before-context', 'context', 'invert', 'only-match'):
-        weechat.hook_completion_list_add(completion, '--' + arg, 0, weechat.WEECHAT_LIST_POS_SORT)
+    for arg in (
+        "count",
+        "all",
+        "matchcase",
+        "hilight",
+        "exact",
+        "head",
+        "tail",
+        "number",
+        "buffer",
+        "after-context",
+        "before-context",
+        "context",
+        "invert",
+        "only-match",
+    ):
+        weechat.hook_completion_list_add(
+            completion, "--" + arg, 0, weechat.WEECHAT_LIST_POS_SORT
+        )
     for tmpl in templates:
-        weechat.hook_completion_list_add(completion, '%{' + tmpl, 0, weechat.WEECHAT_LIST_POS_SORT)
+        weechat.hook_completion_list_add(
+            completion, "%{" + tmpl, 0, weechat.WEECHAT_LIST_POS_SORT
+        )
     return WEECHAT_RC_OK
 
 
 ### Templates ###
 # template placeholder
-_tmplRe = re.compile(r'%\{(\w+.*?)(?:\}|$)')
+_tmplRe = re.compile(r"%\{(\w+.*?)(?:\}|$)")
 # will match 999.999.999.999 but I don't care
-ipAddress = r'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}'
-domain = r'[\w-]{2,}(?:\.[\w-]{2,})*\.[a-z]{2,}'
-url = r'\w+://(?:%s|%s)(?::\d+)?(?:/[^\])>\s]*)?' % (domain, ipAddress)
+ipAddress = r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}"
+domain = r"[\w-]{2,}(?:\.[\w-]{2,})*\.[a-z]{2,}"
+url = rf"\w+://(?:{domain}|{ipAddress})(?::\d+)?(?:/[^\])>\s]*)?"
+
 
 def make_url_regexp(args):
-    #debug('make url: %s', args)
+    # debug('make url: %s', args)
     if args:
-        words = r'(?:%s)' %'|'.join(map(re.escape, args.split()))
-        return r'(?:\w+://|www\.)[^\s]*%s[^\s]*(?:/[^\])>\s]*)?' %words
+        words = r"(?:%s)" % "|".join(map(re.escape, args.split()))
+        return r"(?:\w+://|www\.)[^\s]*%s[^\s]*(?:/[^\])>\s]*)?" % words
     else:
         return url
 
+
 def make_simple_regexp(pattern):
-    s = ''
+    s = ""
     for c in pattern:
-        if c == '*':
-            s += '.*'
-        elif c == '?':
-            s += '.'
+        if c == "*":
+            s += ".*"
+        elif c == "?":
+            s += "."
         else:
             s += re.escape(c)
     return s
 
+
 templates = {
-            'ip': ipAddress,
-           'url': make_url_regexp,
-        'escape': lambda s: re.escape(s),
-        'simple': make_simple_regexp,
-        'domain': domain,
-        }
+    "ip": ipAddress,
+    "url": make_url_regexp,
+    "escape": lambda s: re.escape(s),
+    "simple": make_simple_regexp,
+    "domain": domain,
+}
+
 
 ### Main ###
 def delete_bytecode():
     global script_path
-    bytecode = path.join(script_path, SCRIPT_NAME + '.pyc')
+    bytecode = path.join(script_path, SCRIPT_NAME + ".pyc")
     if path.isfile(bytecode):
         os.remove(bytecode)
     return WEECHAT_RC_OK
 
-if __name__ == '__main__' and import_ok and \
-        weechat.register(SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION, SCRIPT_LICENSE, \
-        SCRIPT_DESC, 'delete_bytecode', ''):
+
+if (
+    __name__ == "__main__"
+    and import_ok
+    and weechat.register(
+        SCRIPT_NAME,
+        SCRIPT_AUTHOR,
+        SCRIPT_VERSION,
+        SCRIPT_LICENSE,
+        SCRIPT_DESC,
+        "delete_bytecode",
+        "",
+    )
+):
     home_dir = get_home()
 
     # for import ourselves
@@ -1657,19 +1867,21 @@ if __name__ == '__main__' and import_ok and \
 
     # check python version
     import sys
+
     global bytecode
     if sys.version_info > (2, 6):
-        bytecode = 'B'
+        bytecode = "B"
     else:
-        bytecode = ''
+        bytecode = ""
 
-
-    weechat.hook_command(SCRIPT_COMMAND, cmd_grep.__doc__,
-            "[log <file> | buffer <name> | stop] [-a|--all] [-b|--buffer] [-c|--count] [-m|--matchcase] "
-            "[-H|--hilight] [-o|--only-match] [-i|-v|--invert] [(-h|--head)|(-t|--tail) [-n|--number <n>]] "
-            "[-A|--after-context <n>] [-B|--before-context <n>] [-C|--context <n> ] <expression>",
-# help
-"""
+    weechat.hook_command(
+        SCRIPT_COMMAND,
+        cmd_grep.__doc__,
+        "[log <file> | buffer <name> | stop] [-a|--all] [-b|--buffer] [-c|--count] [-m|--matchcase] "
+        "[-H|--hilight] [-o|--only-match] [-i|-v|--invert] [(-h|--head)|(-t|--tail) [-n|--number <n>]] "
+        "[-A|--after-context <n>] [-B|--before-context <n>] [-C|--context <n> ] <expression>",
+        # help
+        """
      log <file>: Search in one log that matches <file> in the logger path.
                  Use '*' and '?' as wildcards.
   buffer <name>: Search in buffer <name>, if there's no buffer with <name> it will
@@ -1712,20 +1924,31 @@ Examples:
   Search for '*.*' string
     /grep %{escape *.*}
 """,
-            # completion template
-            "buffer %(buffers_names) %(grep_arguments)|%*"
-            "||log %(grep_log_files) %(grep_arguments)|%*"
-            "||stop"
-            "||%(grep_arguments)|%*",
-            'cmd_grep' ,'')
-    weechat.hook_command('logs', cmd_logs.__doc__, "[-s|--size] [<filter>]",
-            "-s --size: Sort logs by size.\n"
-            " <filter>: Only show logs that match <filter>. Use '*' and '?' as wildcards.", '--size', 'cmd_logs', '')
+        # completion template
+        "buffer %(buffers_names) %(grep_arguments)|%*"
+        "||log %(grep_log_files) %(grep_arguments)|%*"
+        "||stop"
+        "||%(grep_arguments)|%*",
+        "cmd_grep",
+        "",
+    )
+    weechat.hook_command(
+        "logs",
+        cmd_logs.__doc__,
+        "[-s|--size] [<filter>]",
+        "-s --size: Sort logs by size.\n"
+        " <filter>: Only show logs that match <filter>. Use '*' and '?' as wildcards.",
+        "--size",
+        "cmd_logs",
+        "",
+    )
 
-    weechat.hook_completion('grep_log_files', "list of log files",
-            'completion_log_files', '')
-    weechat.hook_completion('grep_arguments', "list of arguments",
-            'completion_grep_args', '')
+    weechat.hook_completion(
+        "grep_log_files", "list of log files", "completion_log_files", ""
+    )
+    weechat.hook_completion(
+        "grep_arguments", "list of arguments", "completion_grep_args", ""
+    )
 
     # settings
     for opt, val in settings.items():
@@ -1733,31 +1956,32 @@ Examples:
             weechat.config_set_plugin(opt, val)
 
     # colors
-    color_date        = weechat.color('brown')
-    color_info        = weechat.color('cyan')
-    color_hilight     = weechat.color('lightred')
-    color_reset       = weechat.color('reset')
-    color_title       = weechat.color('yellow')
-    color_summary     = weechat.color('lightcyan')
-    color_delimiter   = weechat.color('chat_delimiters')
-    color_script_nick = weechat.color('chat_nick')
+    color_date = weechat.color("brown")
+    color_info = weechat.color("cyan")
+    color_hilight = weechat.color("lightred")
+    color_reset = weechat.color("reset")
+    color_title = weechat.color("yellow")
+    color_summary = weechat.color("lightcyan")
+    color_delimiter = weechat.color("chat_delimiters")
+    color_script_nick = weechat.color("chat_nick")
 
     # pretty [grep]
-    script_nick = '%s[%s%s%s]%s' %(color_delimiter, color_script_nick, SCRIPT_NAME, color_delimiter,
-            color_reset)
-    script_nick_nocolor = '[%s]' %SCRIPT_NAME
+    script_nick = f"{color_delimiter}[{color_script_nick}{SCRIPT_NAME}{color_delimiter}]{color_reset}"
+    script_nick_nocolor = "[%s]" % SCRIPT_NAME
     # paragraph separator when using context options
-    context_sep = '%s\t%s--' %(script_nick, color_info)
+    context_sep = f"{script_nick}\t{color_info}--"
 
     # -------------------------------------------------------------------------
     # Debug
 
-    if weechat.config_get_plugin('debug'):
+    if weechat.config_get_plugin("debug"):
         try:
             # custom debug module I use, allows me to inspect script's objects.
             import pybuffer
-            debug = pybuffer.debugBuffer(globals(), '%s_debug' % SCRIPT_NAME)
+
+            debug = pybuffer.debugBuffer(globals(), "%s_debug" % SCRIPT_NAME)
         except:
+
             def debug(s, *args):
                 try:
                     if not isinstance(s, basestring):
@@ -1765,9 +1989,10 @@ Examples:
                 except NameError:
                     pass
                 if args:
-                    s = s %args
-                prnt('', '%s\t%s' %(script_nick, s))
+                    s = s % args
+                prnt("", f"{script_nick}\t{s}")
     else:
+
         def debug(*args):
             pass
 

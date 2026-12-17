@@ -13,7 +13,7 @@ return {
         { "ga.", "<cmd>TextCaseOpenTelescope<CR>", mode = { "n", "x" }, desc = "Telescope" },
       },
       cmd = {
-        -- NOTE: The Subs command name can be customized via the option "substitude_command_name"
+        -- NOTE: The Subs command name can be customized via the option "substitute_command_name"
         "Subs",
         "TextCaseOpenTelescope",
         "TextCaseOpenTelescopeQuickChange",

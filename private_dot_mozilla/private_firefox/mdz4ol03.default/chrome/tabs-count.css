@@ -14,15 +14,15 @@ or skip this part if you want to retain the default behaviour */
   counter-increment: tabCount;
 }
 
-#alltabs-button>.toolbarbutton-badge-stack>.toolbarbutton-icon {
+#alltabs-button > .toolbarbutton-badge-stack > .toolbarbutton-icon {
   visibility: collapse !important;
 }
 
-#alltabs-button>.toolbarbutton-badge-stack {
+#alltabs-button > .toolbarbutton-badge-stack {
   position: relative !important;
 }
 
-#alltabs-button>.toolbarbutton-badge-stack::before {
+#alltabs-button > .toolbarbutton-badge-stack::before {
   content: counter(tabCount);
   border-bottom: 1px solid var(--toolbarbutton-icon-fill);
   color: var(--toolbarbutton-icon-fill);

@@ -9,10 +9,10 @@
 #   shortenurl_autoconvert_minlen [length]
 #      if shortenurl_autoconvert_minlen is greater than 0 and length of url is
 #      greater than shortenurl_autoconvert_minlen then link will be
-#      converted automaticaly
+#      converted automatically
 #
 # Simultaneously there can be three links converted!
-# 
+#
 # Special thanks to Piotr Kucharski (Beeth) for changes in 42.pl/url/ service which
 # made communication between script and web easier.
 #
@@ -76,7 +76,7 @@ sub shortenurl ($$$) {
     Irssi::print('Usage: /shortenurl [index]', MSGLEVEL_CRAP);
     return;
   }
-  
+
   my $url = $data;
   $url =~ s/([^\w])/sprintf("%%%02X",ord($1))/ge;
 
@@ -85,7 +85,7 @@ sub shortenurl ($$$) {
      $witem->printformat(MSGLEVEL_CRAP, 'shortenurl_url_show', url2short($data), $cache{$hash});
      return;
   }
-     
+
   return if ( $active > $active_max );
 
   my $reader = IO::File->new() or return;
@@ -121,7 +121,7 @@ sub url2short ($) {
   my $url = shift;
   my $length = length($url);
   substr($url, 15, $length - 32) = '...' if ( $length - 32 > 0 );
-  return $url;		 
+  return $url;
 }
 
 sub do_fork {
@@ -149,7 +149,7 @@ sub do_shortenurl ($$$$$) {
      my ($test, $url) = (0, $1);
      $server->command(sprintf('shortenurl -w %s %s', $winname, $url)) if
         ( $url !~ m/^http:\/\/42\.pl\/url/ and $maxlength > 0 and length($url) > $maxlength );
-     foreach my $u ( @url ) {  
+     foreach my $u ( @url ) {
         $test = 1, last if ( $u->[0] eq $url );
      }
      next if $test;

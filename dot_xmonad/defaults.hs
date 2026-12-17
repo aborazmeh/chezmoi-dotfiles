@@ -156,4 +156,3 @@ defaultConfig = XConfig
     , XMonad.focusFollowsMouse  = focusFollowsMouse
     , XMonad.clickJustFocuses       = clickJustFocuses
     }
-

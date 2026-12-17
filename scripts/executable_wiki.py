@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 
-import sys
 import os
+import sys
+
 import urllib3
-import html2text
-from bs4 import BeautifulSoup
 import wikipedia
+from bs4 import BeautifulSoup
 from PIL import Image
 
 print(wikipedia.summary(sys.argv[1], 4))
@@ -14,18 +14,21 @@ print(wikipedia.summary(sys.argv[1], 4))
 if not os.path.exists("/tmp/mywiki"):
     os.mkdir("/tmp/mywiki")
 
-if not os.path.isfile("/tmp/mywiki/" + sys.argv[1].lower() + ".jpg") or os.stat("/tmp/mywiki/" + sys.argv[1].lower() + ".jpg").st_size <= 0:
+if (
+    not os.path.isfile("/tmp/mywiki/" + sys.argv[1].lower() + ".jpg")
+    or os.stat("/tmp/mywiki/" + sys.argv[1].lower() + ".jpg").st_size <= 0
+):
     url = wikipedia.page(sys.argv[1]).url
     http = urllib3.PoolManager()
-    respond = http.request('GET', url)
+    respond = http.request("GET", url)
     tree = BeautifulSoup(respond.data)
     respond.release_conn()
 
-    infobox = tree.select('table.infobox.vcard a.image img')
-    img_url = infobox[0]['src'].replace("//", "http://")
-    respond = http.request('GET', img_url)
+    infobox = tree.select("table.infobox.vcard a.image img")
+    img_url = infobox[0]["src"].replace("//", "http://")
+    respond = http.request("GET", img_url)
 
-    img = open("/tmp/mywiki/" + sys.argv[1].lower() + ".jpg", 'wb')
+    img = open("/tmp/mywiki/" + sys.argv[1].lower() + ".jpg", "wb")
     img.write(respond.data)
 
     respond.release_conn()
@@ -38,7 +41,7 @@ if not os.path.isfile("/tmp/mywiki/" + sys.argv[1].lower() + ".jpg") or os.stat(
     width_org, height_org = img_org.size
     width_frac = width_org / width_max
     height_frac = height_org / height_max
-    factor=1
+    factor = 1
     if width_frac > 1 or height_frac > 1:
         if width_frac > height_frac:
             factor = width_max / width_org

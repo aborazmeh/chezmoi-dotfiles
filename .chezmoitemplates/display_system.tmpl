@@ -10,7 +10,7 @@
   {{ if env "XDG_SESSION_TYPE" -}}
     {{ $session_type = env "XDG_SESSION_TYPE" | lower | trim -}}
   {{ end -}}
-  
+
   {{- /* Method 2: Fallback to checking for wayland-display/WAYLAND_DISPLAY */ -}}
   {{ if not $session_type -}}
     {{ if or (env "WAYLAND_DISPLAY") (lstat "/run/user/*/wayland-*") -}}
@@ -19,7 +19,7 @@
       {{ $session_type = "x11" -}}
     {{ end -}}
   {{ end -}}
-  
+
   {{- /* Method 3: Use loginctl (most reliable for systemd-based systems) */ -}}
   {{ if not $session_type -}}
     {{ $whoami := output "whoami" | trim -}}

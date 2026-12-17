@@ -13,7 +13,7 @@
 # you have not typed any commands in <n> seconds. (<n>=0 disables the feature)
 # It will also automatically unmark you away the next time you type a command.
 # Note that using the /away command will disable the autoaway mechanism, as
-# well as the autoreturn. (when you unmark yourself, the autoaway wil
+# well as the autoreturn. (when you unmark yourself, the autoaway will
 # restart again)
 
 # Thanks to Adam Monsen for multiserver and config file fix
@@ -42,21 +42,21 @@ $autoaway_state = 0;
 #
 sub cmd_autoaway {
   my ($data, $server, $channel) = @_;
-  
+
   if (!($data =~ /^[0-9]+$/)) {
     Irssi::print("autoaway: usage: /autoaway <seconds>");
     return 1;
   }
-  
+
   $autoaway_sec = $data;
-  
+
   if ($autoaway_sec) {
     Irssi::settings_set_int("autoaway_timeout", $autoaway_sec);
     Irssi::print("autoaway timeout set to $autoaway_sec seconds");
   } else {
     Irssi::print("autoway disabled");
   }
-  
+
   if (defined($autoaway_to_tag)) {
     Irssi::timeout_remove($autoaway_to_tag);
     $autoaway_to_tag = undef;
@@ -72,7 +72,7 @@ sub cmd_autoaway {
 # away = Set us away or back, within the autoaway system
 sub cmd_away {
   my ($data, $server, $channel) = @_;
-  
+
   if ($data eq "") {
     $autoaway_state = 0;
     # If $autoaway_state is 2, we went away by typing /away, and need
@@ -113,9 +113,9 @@ sub reset_timer {
      foreach my $server (Irssi::servers()) {
          $server->command("/AWAY");
      }
-     
+
      $autoaway_state = 0;
-   } 
+   }
   if ($autoaway_state eq 0) {
     if (defined($autoaway_to_tag)) {
       Irssi::timeout_remove($autoaway_to_tag);

@@ -1,32 +1,33 @@
 # TODO maybe just switch to https://gitlab.com/jjzmajic/qutewal if this becomes
 # an effort to maintain; didn't realize it existed before writing this...
 
-from qutebrowser.config.configfiles import ConfigAPI  # noqa: F401,E501 pylint: disable=unused-import
 from qutebrowser.config.config import ConfigContainer  # noqa: F401,E501 pylint: disable=unused-import
+from qutebrowser.config.configfiles import ConfigAPI  # noqa: F401,E501 pylint: disable=unused-import
+
 config = config  # type: ConfigAPI # noqa: F821 pylint: disable=E0602,C0103
 c = c  # type: ConfigContainer # noqa: F821 pylint: disable=E0602,C0103
 
 # * Color Definition
-background='{background}'
-foreground='{foreground}'
-cursor='{cursor}'
+background = "{background}"
+foreground = "{foreground}"
+cursor = "{cursor}"
 
-color0='{color0}'
-color1='{color1}'
-color2='{color2}'
-color3='{color3}'
-color4='{color4}'
-color5='{color5}'
-color6='{color6}'
-color7='{color7}'
-color8='{color8}'
-color9='{color9}'
-color10='{color10}'
-color11='{color11}'
-color12='{color12}'
-color13='{color13}'
-color14='{color14}'
-color15='{color15}'
+color0 = "{color0}"
+color1 = "{color1}"
+color2 = "{color2}"
+color3 = "{color3}"
+color4 = "{color4}"
+color5 = "{color5}"
+color6 = "{color6}"
+color7 = "{color7}"
+color8 = "{color8}"
+color9 = "{color9}"
+color10 = "{color10}"
+color11 = "{color11}"
+color12 = "{color12}"
+color13 = "{color13}"
+color14 = "{color14}"
+color15 = "{color15}"
 
 black = color0
 red = color1
@@ -53,8 +54,8 @@ c.colors.completion.odd.bg = fg
 c.colors.completion.fg = bg
 
 c.colors.completion.item.selected.bg = green
-c.colors.completion.item.selected.border.bottom = 'transparent'
-c.colors.completion.item.selected.border.top = 'transparent'
+c.colors.completion.item.selected.border.bottom = "transparent"
+c.colors.completion.item.selected.border.top = "transparent"
 
 c.colors.completion.match.fg = red
 
@@ -85,9 +86,9 @@ c.colors.messages.error.bg = red
 c.colors.messages.info.bg = black
 c.colors.messages.warning.bg = yellow
 
-c.colors.messages.error.border = 'transparent'
-c.colors.messages.info.border = 'transparent'
-c.colors.messages.warning.border = 'transparent'
+c.colors.messages.error.border = "transparent"
+c.colors.messages.info.border = "transparent"
+c.colors.messages.warning.border = "transparent"
 
 c.colors.messages.error.fg = fg
 c.colors.messages.info.fg = fg

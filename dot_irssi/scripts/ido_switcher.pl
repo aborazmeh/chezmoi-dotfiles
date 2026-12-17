@@ -4,7 +4,7 @@
 
 ido_switcher.pl
 
-=head1 DESCRIPTION 
+=head1 DESCRIPTION
 
 Search and select windows similar to ido-mode for emacs
 
@@ -58,7 +58,7 @@ search both queries and channels (Default).
 
 =item C<-active>
 
-Lmit search to only window items with activity.
+Limit search to only window items with activity.
 
 =item C<-exact>
 
@@ -161,7 +161,7 @@ Add that character to the current search string.
 
 =over 4
 
-=item * 
+=item *
 
 Using C-e (show actives), followed by repeatedly pressing space will cycle
 through all your currently active windows.
@@ -697,20 +697,20 @@ sub get_all_windows {
         my ($obj, $colour) = @_;
 
         my $field     = $obj->{hilight_field};
-        my $hilighted = { name => $obj->{name}, num => $obj->{num} };
+        my $highlighted = { name => $obj->{name}, num => $obj->{num} };
         my $show_tag  = $obj->{display_net} || 0;
 
         if ($obj->{b_pos} >= 0 && $obj->{e_pos} > $obj->{b_pos}) {
-            substr($hilighted->{$field}, $obj->{e_pos}, 0) = '%_';
-            substr($hilighted->{$field}, $obj->{b_pos}, 0) = '%_';
-            _debug_print "Showing $field as: " . $hilighted->{$field}
+            substr($highlighted->{$field}, $obj->{e_pos}, 0) = '%_';
+            substr($highlighted->{$field}, $obj->{b_pos}, 0) = '%_';
+            _debug_print "Showing $field as: " . $highlighted->{$field}
         }
 
         return sprintf('%s%s:%s%s%%n',
                        $colour,
-                       $hilighted->{num},
+                       $highlighted->{num},
                        $show_tag ? _format_display_tag($obj) : '',
-                       $hilighted->{name});
+                       $highlighted->{name});
     }
 
     sub _format_display_tag {

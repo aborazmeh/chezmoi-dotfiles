@@ -8,7 +8,7 @@ source /etc/rofi-surfraw.conf
 
 # create local copy of custom searchengines
 if [[ ! -d $HOME/.config/rofi-surfraw ]]; then
-    mkdir $HOME/.config/rofi-surfraw/searchengines 
+    mkdir $HOME/.config/rofi-surfraw/searchengines
 fi
 if [[ ! -f $HOME/.config/rofi-surfraw/searchengines ]]; then
     cp /usr/share/doc/rofi-surfraw/searchengines $HOME/.config/rofi-surfraw/searchengines

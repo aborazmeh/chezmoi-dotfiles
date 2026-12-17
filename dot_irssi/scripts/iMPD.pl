@@ -22,29 +22,29 @@
 #
 # iMPD - irssi MPD
 #
-# Requirements: mpc, mpd (http://musicpd.org) 
+# Requirements: mpc, mpd (http://musicpd.org)
 #
 # Please report b00gs to http://www.musicpd.org/forum/viewtopic.php?t=19
-# Get the latest and greatest from pulling the module at musicpd's 
+# Get the latest and greatest from pulling the module at musicpd's
 # SVN (module iMPD).
 #
-# OK, This is the a script for irssi/mpc/mpd for people who want to 
+# OK, This is the a script for irssi/mpc/mpd for people who want to
 # control mpd from irssi. It's very bloated, and featureful, but this
-# is a good thing because it's just a perl script and you really don't 
+# is a good thing because it's just a perl script and you really don't
 # ever need to use anything that's in here that doesn't pertain to you.
-# If you need it (or want it) it's most likely in here. 
+# If you need it (or want it) it's most likely in here.
 #
 # I am up for suggestions, alot of this may not work for you, and
 # I will not fix it unless you tell me about it.
 #
-# I do not believe in backwards compatibility if that means it gets in 
-# the way of development, so this is probably needs the latest and 
+# I do not believe in backwards compatibility if that means it gets in
+# the way of development, so this is probably needs the latest and
 # greatest due to changes in mpc/mpd.
 #
 ########################################################################
 #                           Changes
 ########################################################################
-#          
+#
 #  0.0.0m->0.0.0n
 #
 #  - Added Move / Crossfade
@@ -61,13 +61,13 @@
 #           Buglist / Wishlist / Todo (In no particular order)
 ########################################################################
 #
-# - Have to be able to tell if MPD goes down, so it can gracefully 
+# - Have to be able to tell if MPD goes down, so it can gracefully
 #   shutdown the statusbar, so it doesn't try and access mpc every
-#   5 seconds (gets even worse if mpdbar_refresh is faster than 
+#   5 seconds (gets even worse if mpdbar_refresh is faster than
 #   default). This will more than likely be fixed by the MPD module.
 #   Note to self: Script unloading self leads to _bad_problems ;p
 #
-# - Update issues will go away in 0.11.0 (see musicpd.org) due to 
+# - Update issues will go away in 0.11.0 (see musicpd.org) due to
 #   update being non-blocking from there on out (hopefully ;p)
 #
 ########################################################################
@@ -92,7 +92,7 @@ $VERSION = '0.0.0n';
 
 # Create $SET{'mpc_override'}="/outside/path" if mpc's not in your path
 
-### DO NOT EDIT THESE! Use /set mpd_host /set mpd_port ### 
+### DO NOT EDIT THESE! Use /set mpd_host /set mpd_port ###
 
 $SET{'port'} = "2100";
 $SET{'host'} = "127.0.0.1";
@@ -118,7 +118,7 @@ Irssi::statusbars_recreate_items();
 
 print "For usage information on iMPD type /mhelp";
 
-sub add { 
+sub add {
     if ($_[0]) {
 	&read_settings;
 	my $j;
@@ -127,10 +127,10 @@ sub add {
 	    my @i = split / /, $_[0];
 	    $j = $i[0];
 	    $_[0] =~ s/^(\w+)\s//;
-	} else { 
+	} else {
 	    $j = "filename";
 	}
-	Irssi::command( "$SET{'intrairssi'} search $j \Q$_[0]\E | $SET{'intrashell'} add" );    
+	Irssi::command( "$SET{'intrairssi'} search $j \Q$_[0]\E | $SET{'intrashell'} add" );
 	&set_active;
     } else {
 	print "%W/madd (album|artist|filename|title) {search term} {search term}..%w";
@@ -173,10 +173,10 @@ sub addNext {  # This does not work yet, but doesn't hurt being here until it do
 	    my @i = split / /, $_[0];
 	    $j = $i[0];
 	    $_[0] =~ s/^(\w+)\s//;
-	} else { 
+	} else {
 	    $j = "filename";
 	}
-	Irssi::command( "$SET{'intrairssi'} search $j \Q$_[0]\E | $SET{'intrashell'} add" );    
+	Irssi::command( "$SET{'intrairssi'} search $j \Q$_[0]\E | $SET{'intrashell'} add" );
 	my $new_pos =~ $COUNT{'song'}++;
 	my $playcount =~ $COUNT{'playlist'}++;
 	Irssi::command( "$SET{'intrairssi'} mpc $playcount $new_pos");
@@ -190,7 +190,7 @@ sub addNext {  # This does not work yet, but doesn't hurt being here until it do
     }
 }
 
-sub addPlay { 
+sub addPlay {
     if ($_[0]) {
 	&read_settings;
 	my $j;
@@ -199,7 +199,7 @@ sub addPlay {
 	    my @i = split / /, $_[0];
 	    $j = $i[0];
 	    $_[0] =~ s/^(\w+)\s//;
-	} else { 
+	} else {
 	    $j = "filename";
 	}
 	Irssi::command( "$SET{'intrairssi'} search $j \Q$_[0]\E | $SET{'intrashell'} add && $SET{'intrashell'} play" );
@@ -213,7 +213,7 @@ sub addPlay {
     }
 }
 
-sub addShuffle { 
+sub addShuffle {
     if ($_[0]) {
 	&read_settings;
 	my $j;
@@ -222,7 +222,7 @@ sub addShuffle {
 	    my @i = split / /, $_[0];
 	    $j = $i[0];
 	    $_[0] =~ s/^(\w+)\s//;
-	} else { 
+	} else {
 	    $j = "filename";
 	}
 	Irssi::command( "$SET{'intrairssi'} search $j \Q$_[0]\E | $SET{'intrashell'} add && $SET{'intrashell'} shuffle" );
@@ -235,7 +235,7 @@ sub addShuffle {
     }
 }
 
-sub addShufflePlay { 
+sub addShufflePlay {
     if ($_[0]) {
 	&read_settings;
 	my $j;
@@ -244,7 +244,7 @@ sub addShufflePlay {
 	    my @i = split / /, $_[0];
 	    $j = $i[0];
 	    $_[0] =~ s/^(\w+)\s//;
-	} else { 
+	} else {
 	    $j = "filename";
 	}
 	Irssi::command( "$SET{'intrairssi'} search $j \Q$_[0]\E | $SET{'intrashell'} add && $SET{'intrashell'} shuffle && $SET{'intrashell'} play" );
@@ -269,10 +269,10 @@ sub cleanup {
     }
     Irssi::command( "statusbar mpdbar disable" );
   }
- 
+
 sub clear {
     &read_settings;
-    &current_window;    
+    &current_window;
     Irssi::command( "$SET{'intrairssi'} clear" );
     &mpdbar_refresh; # Impatience
     &set_active;
@@ -294,7 +294,7 @@ sub clearAddAllShufflePlay {
     &set_active;
 }
 
-sub clearAddPlay { 
+sub clearAddPlay {
     if ($_[0]) {
 	&read_settings;
 	my $j;
@@ -303,7 +303,7 @@ sub clearAddPlay {
 	    my @i = split / /, $_[0];
 	    $j = $i[0];
 	    $_[0] =~ s/^(\w+)\s//;
-	} else { 
+	} else {
 	    $j = "filename";
 	}
 	Irssi::command( "$SET{'intrairssi'} clear && $SET{'intrashell'} search $j \Q$_[0]\E | $SET{'intrashell'} add && $SET{'intrashell'} play" );
@@ -317,7 +317,7 @@ sub clearAddPlay {
     }
 }
 
-sub clearAddShufflePlay { 
+sub clearAddShufflePlay {
     if ($_[0]) {
 	&read_settings;
 	my $j;
@@ -326,7 +326,7 @@ sub clearAddShufflePlay {
 	    my @i = split / /, $_[0];
 	    $j = $i[0];
 	    $_[0] =~ s/^(\w+)\s//;
-	} else { 
+	} else {
 	    $j = "filename";
 	}
 	Irssi::command( "$SET{'intrairssi'} clear && $SET{'intrashell'} search $j \Q$_[0]\E | $SET{'intrashell'} add && $SET{'intrashell'} shuffle && $SET{'intrashell'} play" );
@@ -380,14 +380,14 @@ sub current_window {
 sub delete {
     if($_[0]) {
 	my (@i,$j,$k);
-	@i = split / /, $_[0]; 
+	@i = split / /, $_[0];
 	$j = shift(@i);
 
 	&read_settings;
 	&current_window;
 	# You may ask why? This is for the future when del (hopefully) has useful output
 	$k = "$SET{'intrairssi'} playlist | grep \"$j\" | $SET{'intrashell'} del";
-	$_[0] =~ s/^(\w+)\s//; 
+	$_[0] =~ s/^(\w+)\s//;
 	$k = "$k && $SET{'intrashell'} playlist | grep \"$_[0]\" | $SET{'intrashell'} del";
 	Irssi::command( "$k" );
 	&set_active;
@@ -404,11 +404,11 @@ my $mpd_help = <<MPD_HELP;
     %W/mmute                      %w- Mutes/Unmutes the volume
     %W/mnext                      %w- Starts playing next song on playlist
     %W/mpause                     %w- Pauses playing
-    %W/mplay <number>             %w- Starts MPD (with optional number of song 
+    %W/mplay <number>             %w- Starts MPD (with optional number of song
                                               to start on)
     %W/mprev                      %w- Previous Song
-    %W/mstop <minutes> <m|h|d>    %w- Stops the current playlist, 
-                                  options are minutes, hours and days, seconds 
+    %W/mstop <minutes> <m|h|d>    %w- Stops the current playlist,
+                                  options are minutes, hours and days, seconds
                                   are the default
     %W/mupdate                    %w- Update MPD Database
     %W/mvolume <value> (0-100)    %w- Sets the volume on the OSS mixer
@@ -416,11 +416,11 @@ my $mpd_help = <<MPD_HELP;
 
     %r---=[ %WSearch Commands %r]=---%w
     %W/madd (album|artist|filename|title) {search term} {search term} ..%w
-                                %w- Search for {search term} and automagically 
+                                %w- Search for {search term} and automagically
                                     add it to the end of the queue, upto 5 search terms
                                 - If not specified it will use filename by default
     %W/mdel {search term} {search term} ..%w
-                                %w- Search for {search term} and automagically 
+                                %w- Search for {search term} and automagically
                                     delete it from the queue
     %W/msearch (album|artist|filename|title) {search term} {search term}..%w
                                 %w- Search for {search term}
@@ -443,7 +443,7 @@ my $mpd_help = <<MPD_HELP;
                                 %w- Playlist search {search term}
     %W/mseek <num>                %w- Seeks to the spot specified for the current file, in terms of percent time (0-100)
     %W/mshuffle                   %w- Shuffle the MPD playlist
-    %W/mrandom                    %w- Play the playlist randomly 
+    %W/mrandom                    %w- Play the playlist randomly
     %W/mwipe                      %w- Remove all songs but the one currently playing
 
     %r---=[ %WMiscellaneous Commands %r]=---%w
@@ -452,7 +452,7 @@ my $mpd_help = <<MPD_HELP;
     %W/mlouder                    %w- Show everyone in the current window the MPD stats
                                       *use with caution*
     %W/minfo                      %w- Show MPD Status in the status window
-    %W/mrm <num> <num>..          %w- Remove song from the current playlist (by number 
+    %W/mrm <num> <num>..          %w- Remove song from the current playlist (by number
                                 %w- or number range)
  See Also: /mhelpadv
            /mhelpmpdbar
@@ -474,8 +474,8 @@ my $mpd_help_advanced = <<MPD_HELP_ADVANCED;
     %W/mcap {search term} {search term} ..    %w- Clear, Add, Play
     %W/mcaap                                  %w- Clear, Addall, Play
     %W/mcaasp                                 %w- Clear, Addall, Shuffle, Play
-    %W/mcasp {search term} {search term} ..   %w- Clear, Add, Shuffle, Play 
-    %W/mwa {search term} {search term} ..     %w- Wipe, Add, 
+    %W/mcasp {search term} {search term} ..   %w- Clear, Add, Shuffle, Play
+    %W/mwa {search term} {search term} ..     %w- Wipe, Add,
     %W/mwaa                                   %w- Wipe, Addall
     %W/mwaas                                  %w- Wipe, Addall, Shuffle
     %W/mwas {search term} {search term} ..    %w- Wipe, Add, Shuffle
@@ -488,7 +488,7 @@ print $mpd_help_advanced;
 
 sub load_settings {
     my ($file) = Irssi::get_irssi_dir."/iMPD.conf";
-    
+
     open CONF, "< $file";
     while (<CONF>) {
 	my($net,$val) = split;
@@ -509,8 +509,8 @@ sub loud {
 	Irssi::print( "iMPD is not currently playing" );
 	  return;
       }
-    
-    $i = basename $split[0]; 
+
+    $i = basename $split[0];
     $i =~ s/[_]/ /g;
 # Feel free to put your personal PERL regexps here ;p
 # Experiment with these to do some wicked stuff to your loud output.
@@ -521,7 +521,7 @@ sub loud {
 #    $i =~ s/^\p{0,2}//;
 #    $i =~ s/[.]//g;
     $i = substr($i,0,-1);
-    
+
     Irssi::active_win->command( "/me is listening to $i" );
     close Reader;
 }
@@ -571,9 +571,9 @@ sub move {
 
 sub mpdbar_help {
 my $mpdbarhelp = <<MPDBAR_HELP;
- mpdbar was made to be a simple way to get your statusbar up and 
+ mpdbar was made to be a simple way to get your statusbar up and
  to hide it when it's not playing. If you feel that I'm not being
- flexable enough in my choices you're free to setup a statusbar
+ flexible enough in my choices you're free to setup a statusbar
  without these commands or present me with an idea for a new
  mpdbar command. But the current ones are:
 
@@ -581,9 +581,9 @@ my $mpdbarhelp = <<MPDBAR_HELP;
      This command will (obviously) display a mpdbar on the bottom.
 
  /set mpdbar_refresh <num> -
-     This command will set the refresh in seconds, it defaults to 
+     This command will set the refresh in seconds, it defaults to
      5 seconds, you might be able to set it higher although I don't
-     recommend setting it higher if your mpd server is across a 
+     recommend setting it higher if your mpd server is across a
      network (of any kind ;p).
 
  /set mpdbar_top on
@@ -601,17 +601,17 @@ sub mpdbar_get_stats {
 # $SET{'stat_time'}-Time/Percent(change)
 # $SET{'stat_current'}-Status(change)
 # $SET{'songbase'}-basename filename
-    if(Irssi::settings_get_bool('mpdbar_bottom') or 
+    if(Irssi::settings_get_bool('mpdbar_bottom') or
        Irssi::settings_get_bool('mpdbar_top') or
        Irssi::settings_get_bool('mpdbar_window')) {
 	&read_settings;
-		
+
 	($SET{'stat1'},$SET{'stat2'},$SET{'stat3'}) = undef;
 	($SET{'stat1'},$SET{'stat2'},$SET{'stat3'}) = `$SET{'intrashell'}`;
 	chomp($SET{'stat1'},$SET{'stat2'},$SET{'stat3'});
 
 	if ($SET{'stat2'} =~ m/(\d{1,5}\:\d{1,2}\s\(\d{1,3}\%\))/) {
-	    $SET{'stat_time'} = $1;	
+	    $SET{'stat_time'} = $1;
 	}
 	if ($SET{'stat2'} =~ m/\[(\w+)\]/) {
 	    $SET{'stat_current'} = $1;
@@ -623,9 +623,9 @@ sub mpdbar_get_stats {
 	}
     }
 }
-    
-sub mpdbar_refresh {    
-    if(Irssi::settings_get_bool('mpdbar_bottom') or 
+
+sub mpdbar_refresh {
+    if(Irssi::settings_get_bool('mpdbar_bottom') or
        Irssi::settings_get_bool('mpdbar_top') or
        Irssi::settings_get_bool('mpdbar_window')) {
 	&mpdbar_get_stats;
@@ -671,12 +671,12 @@ sub mpdbar_refresh {
 		Irssi::command( "statusbar mpdbar remove mpdbar" );
 		  Irssi::command( "statusbar mpdbar disable" );
 		  $ENABLED{'top'} = 0;
-	      }     
+	      }
 	}
     }
 }
 
-sub mpdbar_setup {	
+sub mpdbar_setup {
     my ($item, $get_size_only) = @_;
     if (! $SET{'stat2'}) { # If it's not on
 	$item->default_handler($get_size_only, undef, "$SET{'stat2'}", 1);
@@ -694,7 +694,7 @@ sub mute {
     my $j;
     # This next conditional is for when the music is not playing
     if (exists $i[2]) {
-	$j = $i[2]; 
+	$j = $i[2];
     } else {
 	$j = $i[0];
     }
@@ -716,7 +716,7 @@ sub mute {
 	print "Sound is muted, to unmute just hit /mmute again";
     } else {
 	`$SET{'intrashell'} volume $SAVE_VARS{'muted'}`;
-	print "Reset the volume back to it's originial position ($SAVE_VARS{'muted'}%)";
+	print "Reset the volume back to it's original position ($SAVE_VARS{'muted'}%)";
 	delete $SAVE_VARS{'muted'};
     }
 }
@@ -755,9 +755,9 @@ sub playlist {
     if ($_[0] =~ m/\d{1,6}\-\d{1,6}/) {
 	my ($head,$tail);
 	my @playlist = `$SET{'intrashell'} playlist`;
-	($head, $tail) = split /-/, $_[0]; 
+	($head, $tail) = split /-/, $_[0];
 
-	# OK, just understand I'm here for you if you're 
+	# OK, just understand I'm here for you if you're
 	# tired enough to let this happen to you.
 	if($head > $tail) {
 	    my $i;
@@ -770,7 +770,7 @@ sub playlist {
 	$tail = $tail - $head;
 	chomp $head;
 	chomp $tail;
-	
+
 	@playlist = splice(@playlist,$head,$tail);
 	my $i = pop(@playlist);
 	chomp $i;
@@ -826,7 +826,7 @@ sub playlistsearch {
     } else {
 	print "%W/pls {search term} {search term}..%w";
 	print " - Search for {search term} and automagically and show the playlist entry";
-    }    
+    }
 }
 
 sub previous {
@@ -844,13 +844,13 @@ sub random{
     &set_active;
 }
 
-sub read_settings {    
+sub read_settings {
     ($SET{'mbar_time'}) && Irssi::timeout_remove($SET{'mbar_time'});
     $SET{'mbar_time'}=Irssi::timeout_add(Irssi::settings_get_int('mpdbar_refresh') * 1000, 'mpdbar_refresh', undef);
 
     $SET{'current'} = Irssi::settings_get_bool('current_window');
     $SET{'output'} = Irssi::settings_get_int('output_window');
-    
+
     if (Irssi::settings_get_int( "mpd_port" )) {
 	$SET{'port'} = Irssi::settings_get_int( "mpd_port" );
 	$SET{'port'} = "MPD_PORT=$SET{'port'}"
@@ -862,7 +862,7 @@ sub read_settings {
     my $MPC_BIN;
     if ( ! -x $SET{'mpc_override'} ) {
 	my @paths = split/:/,$ENV{'PATH'};
-	
+
 	foreach(@paths) {
 	    my $path = $_;
 	    if( -x "$path" . "/" . "mpc" ) {
@@ -876,7 +876,7 @@ sub read_settings {
     if (! $MPC_BIN) {
 	print "mpc was not found in any of the known paths";
 	print "mpc is required to use this script, please download it from http://musicpd.org/files.php";
-    }   
+    }
 
     $SET{'intrashell'} = "$SET{'port'} $SET{'host'} $MPC_BIN";
     $SET{'intrairssi'} = "exec - $SET{'intrashell'}";
@@ -902,7 +902,7 @@ sub remove_song {
     }
 }
 
-sub search { 
+sub search {
     if ($_[0]) {
 	&read_settings;
 	my $j;
@@ -911,7 +911,7 @@ sub search {
 	    my @i = split / /, $_[0];
 	    $j = $i[0];
 	    $_[0] =~ s/^(\w+)\s//;
-	} else { 
+	} else {
 	    $j = "filename";
 	}
 	Irssi::command( "$SET{'intrairssi'} search $j \Q$_[0]\E" );
@@ -935,11 +935,11 @@ sub seek {
     }
 }
 
-sub set_active { 
-    if (! $SET{'current'}) { 
-	$SET{'active'}->set_active; 
+sub set_active {
+    if (! $SET{'current'}) {
+	$SET{'active'}->set_active;
     }
-}    
+}
 
 sub shuffle{
     &read_settings;
@@ -950,16 +950,16 @@ sub shuffle{
 
 sub song_count {
     %COUNT = undef;
-    
+
     my @counts = `$SET{'intrashell'}`;
     chomp(@counts);
 
     if ($counts[1] =~ m/\#(\d{1,6})\//) {
 	$COUNT{'song'} = $1;
     }
-    if ($counts[1] =~ m/\/(\d{1,6})\s/) { 
+    if ($counts[1] =~ m/\/(\d{1,6})\s/) {
 	$COUNT{'playlist'} = $1;
-    } 
+    }
     if ($COUNT{'song'} > 1) {
 	my $i = $COUNT{'song'} - 1;
 	$COUNT{'sr1'} = "1-$i";
@@ -975,7 +975,7 @@ sub stop {
     my ($i,$time);
     if ($_[0]) {
 	my $unit;
-	($time, $unit) = split / /, $_[0]; 
+	($time, $unit) = split / /, $_[0];
 	if ($unit =~ /minute/i or $unit =~ /minutes/i) {
 	    $time = ($time * 60);
 	}
@@ -1016,7 +1016,7 @@ sub volume {
     }
     # This next conditional is for when the music is not playing
     if (exists $i[2]) {
-	$j = $i[2]; 
+	$j = $i[2];
     } else {
 	$j = $i[0];
     }
@@ -1029,7 +1029,7 @@ sub volume {
     if ($_[0]) {
 	Irssi::print( "The volume is at $j%" . "%" );
     } else {
-	$SET{'active'}->print( "The volume is at $j%" . "%" );  
+	$SET{'active'}->print( "The volume is at $j%" . "%" );
       }
     &set_active;
 }
@@ -1055,14 +1055,14 @@ sub wipeAdd{
 	    my @i = split / /, $_[0];
 	    $j = $i[0];
 	    $_[0] =~ s/^(\w+)\s//;
-	} else { 
+	} else {
 	    $j = "filename";
 	}
 	&current_window;
 	if($COUNT{'sr1'} or $COUNT{'sr2'}) {
 	    Irssi::command( "$SET{'intrairssi'} del $COUNT{'sr1'} $COUNT{'sr2'} && $SET{'intrashell'} search $j \Q$_[0]\E | $SET{'intrashell'} add" );
 	  } else { # Do the thinking for the person
-	      Irssi::command( "$SET{'intrairssi'} search $j \Q$_[0]\E | $SET{'intrashell'} add" );    
+	      Irssi::command( "$SET{'intrairssi'} search $j \Q$_[0]\E | $SET{'intrashell'} add" );
 	    }
 	&set_active;
     } else {
@@ -1081,7 +1081,7 @@ sub wipeAddall{
 	Irssi::command( "$SET{'intrairssi'} del $COUNT{'sr1'} $COUNT{'sr2'} && $SET{'intrashell'} add \"\"" );
       } else {
 	  Irssi::command( "$SET{'intrairssi'} add \"\"" );
-	}	  
+	}
     &set_active;
 }
 
@@ -1105,7 +1105,7 @@ sub wipeAddShuffle{
 	    my @i = split / /, $_[0];
 	    $j = $i[0];
 	    $_[0] =~ s/^(\w+)\s//;
-	} else { 
+	} else {
 	    $j = "filename";
 	}
 	&song_count;

@@ -24,11 +24,7 @@
   "buffer_font_family": "FiraCode Nerd Font",
   "auto_indent_on_paste": true,
   "show_whitespaces": "all",
-  "wrap_guides": [
-    72,
-    80,
-    120
-  ],
+  "wrap_guides": [72, 80, 120],
   "tab_size": 2,
   "base_keymap": "VSCode",
   "cli_default_open_behavior": "existing_window",
@@ -37,6 +33,6 @@
   "theme": {
     "mode": "system",
     "light": "One Light",
-    "dark": "One Dark",
-  },
+    "dark": "One Dark"
+  }
 }

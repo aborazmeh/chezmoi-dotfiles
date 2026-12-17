@@ -8,15 +8,15 @@
  * <Заглавие> е какъв да е низ, който ще се използва като название на
  * съответния елемент от менюто. Ако включва интервали, трябва да се
  * огради с ".
- * 
+ *
  * SHORTCUT определя клавишна комбинация ("бърз клавиш") за този
  * елемент на менюто. <комбинация> има същия синтаксис, както клавишните
  * комбинации във файла $HOME/GNUstep/Defaults/WindowMaker,
  * напр. RootMenuKey или MiniaturizeKey.
  *
  * Не може да се посочва клавишна комбинация за MENU и OPEN_MENU.
- * 
- * <Command> може да бъде: 
+ *
+ * <Command> може да бъде:
  *	MENU - започва дефиниция на (под)меню
  *	END  - завършва дефиницията на (под)меню
  *	OPEN_MENU - чете менюто от файл, програмен канал или
@@ -47,7 +47,7 @@
  *                     конфигурационната база-данни на Window Maker,
  *                     то при всяко излизане от WindowMaker
  *                     състоянието на сесията автоматично ще бъде
- *                     запазено. 
+ *                     запазено.
  *	CLEAR_SESSION - изтрива данните за по-рано запазена
  *                      сесия. Това няма никакъв ефект, ако
  *                      SaveSessionOnExit = Yes.
@@ -65,7 +65,7 @@
  *   3. Меню от директория:
  *	// Отваря едната или повече директории и прави сортирано
  *      // азбучно меню за всички изпълними файлове и поддиректории в
- *      // тях. 
+ *      // тях.
  *	OPEN_MENU директория1 [директория2 ...]
  *   4. Меню от директория с команда
  *	// Отваря едната или повече директории и прави сортирано
@@ -85,7 +85,7 @@
  *                      замества с въведеното.
  * %w - замества се с XID (номера) на прозореца с фокус.
  * %W - замества се с номера на текущото работно място.
- * 
+ *
  * Преди специалните символи (като % и ") може да поставяте \ за да
  * загубят специалното си значение:
  * пример: xterm -T "\"Hello World\""
@@ -121,7 +121,7 @@
 		"Ръководства" EXEC xman
 	"Инфо" END
 	"Стартирай..." SHEXEC %a(Run,Въведете команда, която да се стартира:)
-	"XTerm" EXEC xterm -sb 
+	"XTerm" EXEC xterm -sb
 	"Rxvt" EXEC rxvt -bg black -fg white -fn fixed
 	"Работни места" WORKSPACE_MENU
 	"Приложения" MENU
@@ -134,7 +134,7 @@
 		"X File Manager" EXEC xfm
 		"OffiX Files" EXEC files
 		"LyX" EXEC lyx
-		"Netscape" EXEC netscape 
+		"Netscape" EXEC netscape
   		"Ghostview" EXEC ghostview %a(GhostView,Enter file to view)
 		"Acrobat" EXEC /usr/local/Acrobat3/bin/acroread %a(Acrobar,Enter PDF to view)
   		"TkDesk" EXEC tkdesk
@@ -142,7 +142,7 @@
 	"Редактори" MENU
 		"XFte" EXEC xfte
 		"XEmacs" SHEXEC xemacs || emacs
-		"XJed" EXEC xjed 
+		"XJed" EXEC xjed
 		"NEdit" EXEC nedit
 		"Xedit" EXEC xedit
 		"VI" EXEC xterm -e vi

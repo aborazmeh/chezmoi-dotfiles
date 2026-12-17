@@ -257,13 +257,13 @@ eval {
 		$pass .= chr(rand(256)) while length($pass) % 8;
 
 		my $cipher = Crypt::Blowfish->new($secret);
-		my $crypted = '';
+		my $encrypted = '';
 		while(length $pass) {
 			my $clear = substr($pass, 0, 8, '');
-			$crypted .= $cipher->encrypt($clear);
+			$encrypted .= $cipher->encrypt($clear);
 		}
 
-		pack("n/a*Z*a*", $pubkey, $u, $crypted);
+		pack("n/a*Z*a*", $pubkey, $u, $encrypted);
 	};
 };
 

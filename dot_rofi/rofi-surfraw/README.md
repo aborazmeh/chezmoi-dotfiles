@@ -3,7 +3,7 @@
 
 this script shows a list of all "elvis". The list can be filtered and
 elvis completed with Ctrl+Space. Everything typed after an elvis
-is considered a searchterm and a browser will open with the appropriate seach results.
+is considered a searchterm and a browser will open with the appropriate search results.
 If you don't know what surfraw is or what elvis means, have a look on the [surfraw homepage](https://surfraw.alioth.debian.org/)
 
 In addition to elvis it's possible to add your own.
@@ -16,9 +16,9 @@ like this:
 ```
 
 There are 2 kind of searchengines: surfraw and custom.
-* surfraw  
+* surfraw
   simply uses one of the elvi and adds parameters to it. The examples shows an image search using duckduckgo's [!bangs](https://duckduckgo.com/bang).
-* custom  
+* custom
   simply uses the actual query URL used by the searchengine and opens it directly in browser.
 
 Each custom search engine has a bang defined. (Starting with !).

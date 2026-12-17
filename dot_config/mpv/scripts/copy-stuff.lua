@@ -164,4 +164,3 @@ mp.add_key_binding("Ctrl+p", "copyFullPath", copyFullPath)
 mp.add_key_binding("Ctrl+s", "copySubtitle", copySubtitle)
 mp.add_key_binding("Ctrl+d", "copyDuration", copyDuration)
 mp.add_key_binding("Ctrl+m", "copyMetadata", copyMetadata)
-

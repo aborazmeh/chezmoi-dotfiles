@@ -55,7 +55,7 @@ def read_feeds() -> list[dict]:
                     {
                         "section": section,
                         "url": line[0],
-                        # title is the tag which starts with tilda
+                        # title is the tag which starts with tilde
                         "title": read_feed_title(line),
                         "tags": [x for x in line[1:] if not x.startswith("~")],
                     }

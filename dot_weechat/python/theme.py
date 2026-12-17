@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (C) 2011 Sebastien Helleu <flashcode@flashtux.org>
 #
@@ -88,7 +87,7 @@ def theme_config_init():
                                            'theme_config_reload_cb', '')
     if not theme_config_file:
         return
-    
+
     # section "color"
     section_color = weechat.config_new_section(
         theme_config_file, 'color', 0, 0, '', '', '', '', '', '', '', '', '', '')
@@ -119,7 +118,7 @@ def theme_config_init():
         theme_config_file, section_color,
         'language', 'color', 'Color for language names', '', 0, 0,
         'lightblue', 'lightblue', 0, '', '', '', '', '', '')
-    
+
     # section "themes"
     section_themes = weechat.config_new_section(
         theme_config_file, 'themes', 0, 0, '', '', '', '', '', '', '', '', '', '')
@@ -292,7 +291,7 @@ class Theme:
             value = re.compile(r'\$\{[^\}]+\}').sub(self._replace_color_alias, self.options[option])
             if value:
                 self.options[option] = value
-        # build dict with nick prefixes (and replace alisases)
+        # build dict with nick prefixes (and replace aliases)
         prefixes = []
         option = 'irc.color.nick_prefixes'
         for prefix in self.options.get(option, '').split(';'):

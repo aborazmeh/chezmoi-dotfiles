@@ -150,9 +150,9 @@
   (setup-tab-width 2) ; indent 2 spaces width
 
   ;; Fira Code Font
-  ;; 
+  ;;
   ;; Fira code symbols in emacs. You need to grab the Fira Code Symbol font for this to work.
-  ;; https://github.com/tonsky/FiraCode/files/412440/FiraCode-Regular-Symbol.zip 
+  ;; https://github.com/tonsky/FiraCode/files/412440/FiraCode-Regular-Symbol.zip
 
   ;; This works when using emacs --daemon + emacsclient
   (add-hook 'after-make-frame-functions (lambda (frame) (set-fontset-font t '(#Xe100 . #Xe16f) "Fira Code Symbol")))
@@ -266,7 +266,7 @@
          ("\\(<<<\\)"                   #Xe15f)
          ("\\(<~\\)"                    #Xe160)
          ("\\(<~~\\)"                   #Xe161)
-    
+
          ("\\(</>\\)"                   #Xe163)
          ("\\(~@\\)"                    #Xe164)
          ("\\(~-\\)"                    #Xe165)
@@ -399,7 +399,7 @@
         (setenv "PERLTIDY" old-perltidy-env))
       (delete-region start end)
       (insert-buffer buffer)
-      (kill-buffer buffer)    
+      (kill-buffer buffer)
       (goto-char (min old-point (point-max)))
       (if old-mark (push-mark (min old-mark (point-max)) t))
       (set-window-configuration currconf)))
@@ -527,7 +527,7 @@
     "=" 'format-all-buffer
     )
 
-  ;; TODO 
+  ;; TODO
   (bind-key "C-S-c C-S-c" 'mc/edit-lines)
   (bind-key "C->" 'mc/mark-next-like-this)
   (bind-key "C-<" 'mc/mark-previous-like-this)

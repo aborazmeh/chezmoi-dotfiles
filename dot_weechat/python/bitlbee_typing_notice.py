@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (c) 2010 by Alexander Schremmer <alex@alexanderweb.de>
 # Copyright (c) 2013,2020 by Corey Halpin <chalpin@cs.wisc.edu>
@@ -66,8 +65,9 @@
 # /python reload works for this.
 
 
-import weechat as w
 import re
+
+import weechat as w
 
 SCRIPT_NAME = "bitlbee_typing_notice"
 SCRIPT_AUTHOR = "Alexander Schremmer <alex@alexanderweb.de>"
@@ -88,7 +88,7 @@ sending_typing = {}
 
 
 def channel_has_nick(server, channel, nick):
-    buffer = w.buffer_search("", "%s.%s" % (server, channel))
+    buffer = w.buffer_search("", f"{server}.{channel}")
     return bool(w.nicklist_search_nick(buffer, "", nick))
 
 
@@ -97,11 +97,10 @@ def channel_has_nick(server, channel, nick):
 def ctcp_cb(data, modifier, modifier_data, string):
     if modifier_data != w.config_get_plugin("server"):
         return string
-    msg_hash = w.info_get_hashtable(
-        "irc_message_parse", {"message": string})
+    msg_hash = w.info_get_hashtable("irc_message_parse", {"message": string})
     if msg_hash["command"] != "PRIVMSG":
         return string
-    match = re.search('\001TYPING ([0-9])\001', msg_hash["arguments"])
+    match = re.search("\001TYPING ([0-9])\001", msg_hash["arguments"])
     if match:
         nick = msg_hash["nick"]
         typing_level = int(match.groups()[0])
@@ -116,8 +115,7 @@ def ctcp_cb(data, modifier, modifier_data, string):
 
 
 def stop_typing(data, signal, signal_data):
-    msg_hash = w.info_get_hashtable(
-        "irc_message_parse", {"message": signal_data})
+    msg_hash = w.info_get_hashtable("irc_message_parse", {"message": signal_data})
     if msg_hash["nick"] in typing:
         del typing[msg_hash["nick"]]
     w.bar_item_update("bitlbee_typing_notice")
@@ -126,10 +124,10 @@ def stop_typing(data, signal, signal_data):
 
 def typed_char(data, signal, signal_data):
     buffer = w.current_buffer()
-    input_s = w.buffer_get_string(buffer, 'input')
-    server = w.buffer_get_string(buffer, 'localvar_server')
-    channel = w.buffer_get_string(buffer, 'localvar_channel')
-    buffer_type = w.buffer_get_string(buffer, 'localvar_type')
+    input_s = w.buffer_get_string(buffer, "input")
+    server = w.buffer_get_string(buffer, "localvar_server")
+    channel = w.buffer_get_string(buffer, "localvar_channel")
+    buffer_type = w.buffer_get_string(buffer, "localvar_type")
 
     if server != w.config_get_plugin("server") or input_s.startswith("/"):
         return w.WEECHAT_RC_OK
@@ -157,14 +155,14 @@ def typing_disable_timer(data, remaining_calls):
 
 
 def send_typing_ctcp(nick, level):
-    if not channel_has_nick(w.config_get_plugin("server"),
-                            w.config_get_plugin("channel"), nick):
+    if not channel_has_nick(
+        w.config_get_plugin("server"), w.config_get_plugin("channel"), nick
+    ):
         return
 
     server = w.config_get_plugin("server")
     channel = w.config_get_plugin("channel")
-    buffer = w.buffer_search(
-      "irc", "%s.%s" % (server, channel))
+    buffer = w.buffer_search("irc", f"{server}.{channel}")
     w.command(buffer, "/mute -all /ctcp %s TYPING %i" % (nick, level))
 
 
@@ -177,9 +175,8 @@ def send_typing(nick, level):
             send_typing_ctcp(nick, level)
         cookie = sending_typing.get(nick, 0) + 1
         sending_typing[nick] = cookie
-        timeout = int(1000 * float(w.config_get_plugin('timeout')))
-        w.hook_timer(
-          timeout, 0, 1, "typing_disable_timer", "%s:%i" % (nick, cookie))
+        timeout = int(1000 * float(w.config_get_plugin("timeout")))
+        w.hook_timer(timeout, 0, 1, "typing_disable_timer", "%s:%i" % (nick, cookie))
 
 
 def typing_notice_item_cb(data, buffer, args):
@@ -196,20 +193,20 @@ def typing_notice_item_cb(data, buffer, args):
 
 # Main
 if __name__ == "__main__":
-    if w.register(SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION, SCRIPT_LICENSE,
-                  SCRIPT_DESC, "", ""):
-
-        if not w.config_get_plugin('channel'):
-            w.config_set_plugin('channel', "&bitlbee")
-        if not w.config_get_plugin('server'):
-            w.config_set_plugin('server', "bitlbee")
-        if not w.config_get_plugin('timeout'):
-            w.config_set_plugin('timeout', "4")
+    if w.register(
+        SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION, SCRIPT_LICENSE, SCRIPT_DESC, "", ""
+    ):
+        if not w.config_get_plugin("channel"):
+            w.config_set_plugin("channel", "&bitlbee")
+        if not w.config_get_plugin("server"):
+            w.config_set_plugin("server", "bitlbee")
+        if not w.config_get_plugin("timeout"):
+            w.config_set_plugin("timeout", "4")
 
         server = w.config_get_plugin("server")
 
         w.hook_signal("input_text_changed", "typed_char", "")
-        w.hook_signal(server+",irc_in_quit", "stop_typing", "")
-        w.hook_signal(server+",irc_in_privmsg", "stop_typing", "")
-        w.bar_item_new('bitlbee_typing_notice', 'typing_notice_item_cb', '')
+        w.hook_signal(server + ",irc_in_quit", "stop_typing", "")
+        w.hook_signal(server + ",irc_in_privmsg", "stop_typing", "")
+        w.bar_item_new("bitlbee_typing_notice", "typing_notice_item_cb", "")
         w.hook_modifier("irc_in_privmsg", "ctcp_cb", "")

@@ -9,7 +9,7 @@ done
 
 pending_count=$(task count status:pending)
 overdue_count=$(task +TODAY or +OVERDUE count)
-top_ten="$(task rc-verbose:nothin notify limit:10)"
+top_ten="$(task rc-verbose:nothing notify limit:10)"
 
 if [[ $overdue_count -gt 0 ]]; then
   if [[ $FRONTEND == "i3blocks" ]]; then

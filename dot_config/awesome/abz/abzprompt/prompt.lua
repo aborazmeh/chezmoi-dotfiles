@@ -256,7 +256,7 @@ function prompt.run(args, textbox, exe_callback, completion_callback, history_pa
         -- second and third results as a new command and new prompt
         -- to be set (if provided)
         if keypressed_callback then
-            local user_catched, new_command, new_prompt =
+            local user_caught, new_command, new_prompt =
                 keypressed_callback(mod, key, command)
             if new_command or new_prompt then
                 if new_command then
@@ -267,7 +267,7 @@ function prompt.run(args, textbox, exe_callback, completion_callback, history_pa
                 end
                 update()
             end
-            if user_catched then
+            if user_caught then
                 if changed_callback then
                     changed_callback(command)
                 end
@@ -430,7 +430,7 @@ function prompt.run(args, textbox, exe_callback, completion_callback, history_pa
                 end
             end
 
-            -- Typin cases
+            -- Typing cases
             if mod.Shift and key == "Insert" then
                 local selection = capi.selection()
                 if selection then

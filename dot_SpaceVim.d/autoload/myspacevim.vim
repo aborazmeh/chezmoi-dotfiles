@@ -303,7 +303,7 @@ function! myspacevim#after() abort
  nnoremap <leader><tab> :b#<CR>
  nnoremap <leader># :b#<CR>
 
- " Paste in a new line after or befor the current line
+ " Paste in a new line after or before the current line
  nnoremap <leader>p :[line]pu[t]<CR>
  nnoremap <leader>P :[line]pu[t]!<CR>
 

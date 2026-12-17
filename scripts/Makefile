@@ -1,5 +1,7 @@
 MODULES= date kbd_layouts_i3ipc exchange music
 
+.PHONY: all clean install test uninstall
+
 all:
 	@rustup default stable
 	$(foreach module,$(MODULES),cargo build --release --package=$(module);)
@@ -10,6 +12,9 @@ install:
 
 uninstall:
 	@rm -rf bar
+
+test:
+	cargo test --workspace
 
 clean:
 	@rm -rf target

@@ -2,7 +2,7 @@
 [themes.ghostty]
 arch = "Nord"
 debian = "Xcode WWDC"
-ubutnu = "Ubuntu"
+ubuntu = "Ubuntu"
 kali = "Zenburn"
 slackware = "Twilight"
 opensuse = "The Hulk"
@@ -11,7 +11,7 @@ fedora = "Tomorrow Night Blue"
 [themes.tmux_powerkit]
 arch = "nord dark"
 debian = "catppuccin frappe"
-ubutnu = "starlight dark"
+ubuntu = "starlight dark"
 kali = "spacegray dark"
 slackware = "kanagawa dragon"
 opensuse = "miasma default"
@@ -19,9 +19,9 @@ fedora = "material default"
 
 [themes.nvim]
 arch = "nordfox"
-debian = "duskfox" # catppuccin-frappe
-ubutnu = "gruvbox" # rose-pine-moon
-kali = "habamax"   # terafox
+debian = "duskfox"            # catppuccin-frappe
+ubuntu = "gruvbox"            # rose-pine-moon
+kali = "habamax"              # terafox
 slackware = "kanagawa-dragon"
 opensuse = "miasma"
 fedora = "nightfox"

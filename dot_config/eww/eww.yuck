@@ -7,7 +7,7 @@
     :onrightclick onrightclick
     :onmiddleclick onmiddleclick
     :onscroll onscroll
-    :class "mertic-eventbox ${class}"
+    :class "metric-eventbox ${class}"
     :tooltip tooltip
     (box
       :class "metric ${class}"
@@ -81,7 +81,7 @@
   :interval "1s"
   `$HOME/scripts/i3blocks/qbittorrent -j`)
 
-(defwidget qbittorrent [] 
+(defwidget qbittorrent []
   (eventbox
     :class `qbittorrent ${qbittorrent.class}`
     :onclick `xdg-open http://localhost:7012/`
@@ -96,7 +96,7 @@
   :interval "1s"
   `$HOME/scripts/bar/music -f sway`)
 
-(defwidget music [] 
+(defwidget music []
   (eventbox
     :class `music ${music.class}`
     :onclick `$HOME/scripts/bar/music -f sway toggle`
