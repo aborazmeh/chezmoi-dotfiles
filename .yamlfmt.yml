@@ -9,3 +9,6 @@ formatter:
   indentless_arrays: false
   trim_trailing_whitespace: true
   eof_newline: true
+exclude:
+  - node_modules/**
+  - pnpm-lock.yaml

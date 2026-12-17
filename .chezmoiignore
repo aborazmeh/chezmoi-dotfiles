@@ -7,6 +7,7 @@ node_modules
 .yamlfmt.yml
 package.json
 pnpm-lock.yaml
+pyproject.toml
 .vscode
 slapt-getrc
 packages
