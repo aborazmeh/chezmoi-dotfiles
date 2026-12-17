@@ -7,6 +7,20 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"dot_weechat/python/*.py" = [
+  "E402",
+  "E501",
+  "E711",
+  "E721",
+  "E722",
+  "E731",
+  "E741",
+  "F401",
+  "F821",
+  "F841",
+  "UP031",
+  "UP036",
+]
 "dot_config/private_qutebrowser/*.py" = ["E501", "F821"]
 "dot_config/mpv/scripts/movie-info/*.py" = ["E501", "E722"]
 "scripts/music/src/music.py" = ["E501", "E722", "F821"]
