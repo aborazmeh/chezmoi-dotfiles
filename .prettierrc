@@ -7,6 +7,25 @@
   "trailingComma": "es5",
   "bracketSpacing": true,
   "goTemplateBracketSpacing": true,
+
+  "tomlVersion": "v1.1.0",
+  "commentStyle": "preserve",
+  "dateTimeDelimiter": "preserve",
+  "groupBlankLinesLimit": 2,
+  "indentSubTables": false,
+  "indentTableKeyValuePairs": false,
+  "keyValueEqualsSignAlignment": false,
+  "keyQuoteStyle": "preserve",
+  "stringQuoteStyle": "double",
+  "trailingCommentAlignment": true,
+  "keyValueEqualsSignSpaceWidth": 1,
+  "tableBlankLines": 1,
+  "trailingCommentSpaceWidth": 1,
+  "arrayBracketSpaceWidth": 0,
+  "arrayCommaSpaceWidth": 1,
+  "inlineTableBraceSpaceWidth": 1,
+  "inlineTableCommaSpaceWidth": 1,
+
   "overrides": [
     {
       "files": ["*.tmpl"],

@@ -1,6 +1,28 @@
+[default.extend-words]
+konversation = "konversation"
+archivement = "Archivement"
+hilight = "hilight"
+dout = "dout"
+noice = "noice"
+
 [files]
 extend-exclude = [
+  "*.asc",
+  ".prettierrc",
+  "dot_jshintrc",
+  "smplayer",
+  "scripts/executable_forvo.py.tmpl",
+  "scripts/executable_trans.py",
   "dot_config/private_filezilla/filezilla.xml.tmpl",
   "dot_config/sway/config.tmpl",
   "dot_config/nvim/lazy-lock.json",
+  "dot_config/kitty/kitty.conf",
+  "dot_irssi/scripts/longify-urls.list",
+  "dot_config/mpv/script-opts/uosc.conf",
+  "dot_config/mpv/scripts/autosub/languages.lua",
+  "dot_weechat/python/urlserver.py",
+  "GNUstep/Library/WindowMaker/menu.*",
+  "GNUstep/Library/WindowMaker/plmenu.*",
+  "GNUstep/Defaults/WMWindowAttributes.tmpl",
+  "packages/rofi-calc_2.5.1-1_amd64.buildinfo",
 ]
