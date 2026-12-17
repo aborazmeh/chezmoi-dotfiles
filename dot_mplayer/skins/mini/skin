@@ -15,7 +15,7 @@ section = movieplayer
   button = play,     17, 2, 16, 10, evPlaySwitchToPause
   button = pause,    18, 2, 16, 10, evPauseSwitchToPlay
   button = stop,      4, 2, 12, 10, evStop
-  
+
   ; hpotmeter=buttonbitmaps,sx,sy,phasebitmaps,phases,default value,x,y,sx,sy,msg
   hpotmeter=pos, 14, 9, NULL, 100,  0, 35, 5, 153, 9, evSetMoviePosition
 

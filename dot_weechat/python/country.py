@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 ###
 # Copyright (c) 2009-2011 by Elián Hanisch <lambdae2@gmail.com>
 # Copyright (c) 2013 by Filip H.F. "FiXato" Slagter <fixato+weechat@gmail.com>
@@ -39,7 +38,7 @@
 #     If 'off' /whois or /whowas replies won't contain country information.
 #     Valid values: on, off
 #   * plugins.var.python.country.show_localtime:
-#     If 'off' timezone and local time infomation won't be looked for.
+#     If 'off' timezone and local time information won't be looked for.
 #     Valid values: on, off
 #
 #
@@ -86,16 +85,17 @@
 #
 ###
 
-SCRIPT_NAME    = "country"
-SCRIPT_AUTHOR  = "Elián Hanisch <lambdae2@gmail.com>"
+SCRIPT_NAME = "country"
+SCRIPT_AUTHOR = "Elián Hanisch <lambdae2@gmail.com>"
 SCRIPT_VERSION = "0.6.1"
 SCRIPT_LICENSE = "GPL3"
-SCRIPT_DESC    = "Prints user's country and local time in whois replies"
+SCRIPT_DESC = "Prints user's country and local time in whois replies"
 SCRIPT_COMMAND = "country"
 
 try:
     import weechat
     from weechat import WEECHAT_RC_OK, prnt
+
     import_ok = True
 except ImportError:
     print("This script must be run under WeeChat.")
@@ -103,98 +103,107 @@ except ImportError:
     import_ok = False
 
 try:
-    import pytz, datetime
+    import datetime
+
+    import pytz
+
     pytz_module = True
 except:
     pytz_module = False
 
-import os, re, socket
+import os
+import re
+import socket
 
 ### ip database
-database_url = 'http://geolite.maxmind.com/download/geoip/database/GeoIPCountryCSV.zip'
-database_file = 'GeoIPCountryWhois.csv'
+database_url = "http://geolite.maxmind.com/download/geoip/database/GeoIPCountryCSV.zip"
+database_file = "GeoIPCountryWhois.csv"
 
 ### config
-settings = {
-        'time_format': '%x %X %Z',
-        'show_in_whois': 'on',
-        'show_localtime': 'on'
-        }
+settings = {"time_format": "%x %X %Z", "show_in_whois": "on", "show_localtime": "on"}
 
-boolDict = {'on':True, 'off':False}
+boolDict = {"on": True, "off": False}
+
+
 def get_config_boolean(config):
     value = weechat.config_get_plugin(config)
     try:
         return boolDict[value]
     except KeyError:
         default = settings[config]
-        error("Error while fetching config '%s'. Using default value '%s'." %(config, default))
-        error("'%s' is invalid, allowed: 'on', 'off'" %value)
+        error(
+            "Error while fetching config '%s'. Using default value '%s'."
+            % (config, default)
+        )
+        error("'%s' is invalid, allowed: 'on', 'off'" % value)
         return boolDict[default]
+
 
 ### messages
 
 script_nick = SCRIPT_NAME
-def error(s, buffer=''):
+
+
+def error(s, buffer=""):
     """Error msg"""
-    prnt(buffer, '%s%s %s' % (weechat.prefix('error'), script_nick, s))
-    if weechat.config_get_plugin('debug'):
+    prnt(buffer, "{}{} {}".format(weechat.prefix("error"), script_nick, s))
+    if weechat.config_get_plugin("debug"):
         import traceback
+
         if traceback.sys.exc_type:
             trace = traceback.format_exc()
-            prnt('', trace)
+            prnt("", trace)
 
-def say(s, buffer=''):
+
+def say(s, buffer=""):
     """normal msg"""
-    prnt(buffer, '%s\t%s' % (script_nick, s))
+    prnt(buffer, f"{script_nick}\t{s}")
 
-def whois(nick, string, buffer=''):
+
+def whois(nick, string, buffer=""):
     """Message formatted like a whois reply."""
-    prefix_network = weechat.prefix('network')
-    color_delimiter = weechat.color('chat_delimiters')
-    color_nick = weechat.color('chat_nick')
-    prnt(buffer, '%s%s[%s%s%s] %s' % (prefix_network,
-                                      color_delimiter,
-                                      color_nick,
-                                      nick,
-                                      color_delimiter,
-                                      string))
+    prefix_network = weechat.prefix("network")
+    color_delimiter = weechat.color("chat_delimiters")
+    color_nick = weechat.color("chat_nick")
+    prnt(
+        buffer,
+        f"{prefix_network}{color_delimiter}[{color_nick}{nick}{color_delimiter}] {string}",
+    )
+
 
 def string_country(country, code):
     """Format for country info string."""
-    color_delimiter = weechat.color('chat_delimiters')
-    color_chat = weechat.color('chat')
-    return '%s%s %s(%s%s%s)' % (color_chat,
-                                country,
-                                color_delimiter,
-                                color_chat,
-                                code,
-                                color_delimiter)
+    color_delimiter = weechat.color("chat_delimiters")
+    color_chat = weechat.color("chat")
+    return (
+        f"{color_chat}{country} {color_delimiter}({color_chat}{code}{color_delimiter})"
+    )
+
 
 def string_time(dt):
     """Format for local time info string."""
-    if not dt: return '--'
-    color_delimiter = weechat.color('chat_delimiters')
-    color_chat = weechat.color('chat')
+    if not dt:
+        return "--"
+    color_delimiter = weechat.color("chat_delimiters")
+    color_chat = weechat.color("chat")
     date = dt.strftime(weechat.config_get_plugin("time_format"))
-    tz = dt.strftime('UTC%z')
-    return '%s%s %s(%s%s%s)' % (color_chat,
-                                date,
-                                color_delimiter,
-                                color_chat,
-                                tz,
-                                color_delimiter)
+    tz = dt.strftime("UTC%z")
+    return f"{color_chat}{date} {color_delimiter}({color_chat}{tz}{color_delimiter})"
+
 
 ### functions
 def get_script_dir():
     """Returns script's dir, creates it if needed."""
-    script_dir = weechat.info_get('weechat_dir', '')
-    script_dir = os.path.join(script_dir, 'country')
+    script_dir = weechat.info_get("weechat_dir", "")
+    script_dir = os.path.join(script_dir, "country")
     if not os.path.isdir(script_dir):
         os.makedirs(script_dir)
     return script_dir
 
-ip_database = ''
+
+ip_database = ""
+
+
 def check_database():
     """Check if there's a database already installed."""
     global ip_database
@@ -202,8 +211,11 @@ def check_database():
         ip_database = os.path.join(get_script_dir(), database_file)
     return os.path.isfile(ip_database)
 
-timeout = 1000*60*10
-hook_download = ''
+
+timeout = 1000 * 60 * 10
+hook_download = ""
+
+
 def update_database():
     """Downloads and uncompress the database."""
     global hook_download, ip_database
@@ -211,46 +223,54 @@ def update_database():
         check_database()
     if hook_download:
         weechat.unhook(hook_download)
-        hook_download = ''
+        hook_download = ""
     script_dir = get_script_dir()
     say("Downloading IP database...")
-    python_bin = weechat.info_get('python2_bin', '') or 'python'
+    python_bin = weechat.info_get("python2_bin", "") or "python"
     hook_download = weechat.hook_process(
-            python_bin + " -c \"\n"
-            "import urllib2, zipfile, os, sys\n"
-            "try:\n"
-            "   temp = os.path.join('%(script_dir)s', 'temp.zip')\n"
-            "   try:\n"
-            "       zip = urllib2.urlopen('%(url)s', timeout=10)\n"
-            "   except TypeError: # python2.5\n"
-            "       import socket\n"
-            "       socket.setdefaulttimeout(10)\n"
-            "       zip = urllib2.urlopen('%(url)s')\n"
-            "   fd = open(temp, 'w')\n"
-            "   fd.write(zip.read())\n"
-            "   fd.close()\n"
-            "   print('Download complete, uncompressing...')\n"
-            "   zip = zipfile.ZipFile(temp)\n"
-            "   try:\n"
-            "       zip.extractall(path='%(script_dir)s')\n"
-            "   except AttributeError: # python2.5\n"
-            "       fd = open('%(ip_database)s', 'w')\n"
-            "       fd.write(zip.read('%(database_file)s'))\n"
-            "       fd.close()\n"
-            "   os.remove(temp)\n"
-            "except Exception as e:\n"
-            "   print(e, file=sys.stderr)\n\"" % {'url':database_url,
-                                              'script_dir':script_dir,
-                                              'ip_database':ip_database,
-                                              'database_file':database_file
-                                              },
-            timeout, 'update_database_cb', '')
+        python_bin + ' -c "\n'
+        "import urllib2, zipfile, os, sys\n"
+        "try:\n"
+        "   temp = os.path.join('%(script_dir)s', 'temp.zip')\n"
+        "   try:\n"
+        "       zip = urllib2.urlopen('%(url)s', timeout=10)\n"
+        "   except TypeError: # python2.5\n"
+        "       import socket\n"
+        "       socket.setdefaulttimeout(10)\n"
+        "       zip = urllib2.urlopen('%(url)s')\n"
+        "   fd = open(temp, 'w')\n"
+        "   fd.write(zip.read())\n"
+        "   fd.close()\n"
+        "   print('Download complete, uncompressing...')\n"
+        "   zip = zipfile.ZipFile(temp)\n"
+        "   try:\n"
+        "       zip.extractall(path='%(script_dir)s')\n"
+        "   except AttributeError: # python2.5\n"
+        "       fd = open('%(ip_database)s', 'w')\n"
+        "       fd.write(zip.read('%(database_file)s'))\n"
+        "       fd.close()\n"
+        "   os.remove(temp)\n"
+        "except Exception as e:\n"
+        '   print(e, file=sys.stderr)\n"'
+        % {
+            "url": database_url,
+            "script_dir": script_dir,
+            "ip_database": ip_database,
+            "database_file": database_file,
+        },
+        timeout,
+        "update_database_cb",
+        "",
+    )
 
-process_stderr = ''
+
+process_stderr = ""
+
+
 def update_database_cb(data, command, rc, stdout, stderr):
     """callback for our database download."""
     global hook_download, process_stderr
-    #debug("%s @ stderr: '%s', stdout: '%s'" %(rc, stderr.strip('\n'), stdout.strip('\n')))
+    # debug("%s @ stderr: '%s', stdout: '%s'" %(rc, stderr.strip('\n'), stdout.strip('\n')))
     if stdout:
         say(stdout)
     if stderr:
@@ -258,35 +278,42 @@ def update_database_cb(data, command, rc, stdout, stderr):
     if int(rc) >= 0:
         if process_stderr:
             error(process_stderr)
-            process_stderr = ''
+            process_stderr = ""
         else:
-            say('Success.')
-        hook_download = ''
+            say("Success.")
+        hook_download = ""
     return WEECHAT_RC_OK
 
-hook_get_ip = ''
+
+hook_get_ip = ""
+
+
 def get_ip_process(host):
     """Resolves host to ip."""
     # because getting the ip might take a while, we must hook a process so weechat doesn't hang.
     global hook_get_ip
     if hook_get_ip:
         weechat.unhook(hook_get_ip)
-        hook_get_ip = ''
-    python_bin = weechat.info_get('python2_bin', '') or 'python'
+        hook_get_ip = ""
+    python_bin = weechat.info_get("python2_bin", "") or "python"
     hook_get_ip = weechat.hook_process(
-            python_bin + " -c \"\n"
-            "import socket, sys\n"
-            "try:\n"
-            "   ip = socket.gethostbyname('%(host)s')\n"
-            "   print(ip)\n"
-            "except Exception as e:\n"
-            "   print(e, file=sys.stderr)\n\"" %{'host':host},
-            timeout, 'get_ip_process_cb', '')
+        python_bin + ' -c "\n'
+        "import socket, sys\n"
+        "try:\n"
+        "   ip = socket.gethostbyname('%(host)s')\n"
+        "   print(ip)\n"
+        "except Exception as e:\n"
+        '   print(e, file=sys.stderr)\n"' % {"host": host},
+        timeout,
+        "get_ip_process_cb",
+        "",
+    )
+
 
 def get_ip_process_cb(data, command, rc, stdout, stderr):
     """Called when uri resolve finished."""
     global hook_get_ip, reply_wrapper
-    #debug("%s @ stderr: '%s', stdout: '%s'" %(rc, stderr.strip('\n'), stdout.strip('\n')))
+    # debug("%s @ stderr: '%s', stdout: '%s'" %(rc, stderr.strip('\n'), stdout.strip('\n')))
     if stdout and reply_wrapper:
         code, country = search_in_database(stdout[:-1])
         reply_wrapper(code, country)
@@ -295,56 +322,62 @@ def get_ip_process_cb(data, command, rc, stdout, stderr):
         reply_wrapper(*unknown)
         reply_wrapper = None
     if int(rc) >= 0:
-        hook_get_ip = ''
+        hook_get_ip = ""
     return WEECHAT_RC_OK
+
 
 def is_ip(s):
     """Returns whether or not a given string is an IPV4 address."""
     try:
         return bool(socket.inet_aton(s))
-    except socket.error:
+    except OSError:
         return False
 
-_valid_label = re.compile(r'^([\da-z]|[\da-z][-\da-z]*[\da-z])$', re.I)
+
+_valid_label = re.compile(r"^([\da-z]|[\da-z][-\da-z]*[\da-z])$", re.I)
+
+
 def is_domain(s):
     """
     Checks if 's' is a valid domain."""
     if not s or len(s) > 255:
         return False
-    labels = s.split('.')
+    labels = s.split(".")
     if len(labels) < 2:
         return False
     for label in labels:
-        if not label or len(label) > 63 \
-                or not _valid_label.match(label):
+        if not label or len(label) > 63 or not _valid_label.match(label):
             return False
     return True
+
 
 def hex_to_ip(s):
     """
     '7f000001' => '127.0.0.1'"""
     try:
-        ip = map(lambda n: s[n:n+2], range(0, len(s), 2))
+        ip = map(lambda n: s[n : n + 2], range(0, len(s), 2))
         ip = map(lambda n: int(n, 16), ip)
-        return '.'.join(map(str, ip))
+        return ".".join(map(str, ip))
     except:
-        return ''
+        return ""
+
 
 def get_userhost_from_nick(buffer, nick):
     """Return host of a given nick in buffer."""
-    channel = weechat.buffer_get_string(buffer, 'localvar_channel')
-    server = weechat.buffer_get_string(buffer, 'localvar_server')
+    channel = weechat.buffer_get_string(buffer, "localvar_channel")
+    server = weechat.buffer_get_string(buffer, "localvar_server")
     if channel and server:
-        infolist = weechat.infolist_get('irc_nick', '', '%s,%s' %(server, channel))
+        infolist = weechat.infolist_get("irc_nick", "", f"{server},{channel}")
         if infolist:
             try:
                 while weechat.infolist_next(infolist):
-                    name = weechat.infolist_string(infolist, 'name')
+                    name = weechat.infolist_string(infolist, "name")
                     if nick == name:
-                        return weechat.infolist_string(infolist, 'host')
+                        return weechat.infolist_string(infolist, "host")
             finally:
                 weechat.infolist_free(infolist)
-    return ''
+    return ""
+
 
 def get_ip_from_userhost(user, host):
     ip = get_ip_from_host(host)
@@ -355,33 +388,40 @@ def get_ip_from_userhost(user, host):
         return ip
     return host
 
+
 def get_ip_from_host(host):
     if is_domain(host):
         return host
     else:
-        if host.startswith('gateway/web/freenode/ip.'):
-            ip = host.split('.', 1)[1]
+        if host.startswith("gateway/web/freenode/ip."):
+            ip = host.split(".", 1)[1]
             return ip
 
+
 def get_ip_from_user(user):
-    user = user[-8:] # only interested in the last 8 chars
+    user = user[-8:]  # only interested in the last 8 chars
     if len(user) == 8:
         ip = hex_to_ip(user)
         if ip and is_ip(ip):
             return ip
 
+
 def sum_ip(ip):
     """Converts the ip number from dot-decimal notation to decimal."""
-    L = list(map(int, ip.split('.')))
-    return L[0]*16777216 + L[1]*65536 + L[2]*256 + L[3]
+    L = list(map(int, ip.split(".")))
+    return L[0] * 16777216 + L[1] * 65536 + L[2] * 256 + L[3]
 
-unknown = ('--', 'unknown')
+
+unknown = ("--", "unknown")
+
+
 def search_in_database(ip):
     """
     search_in_database(ip_number) => (code, country)
     returns ('--', 'unknown') if nothing found
     """
     import csv
+
     global ip_database
     if not ip or not ip_database:
         return unknown
@@ -393,9 +433,9 @@ def search_in_database(ip):
         max = os.path.getsize(ip_database)
         last_high = last_low = min = 0
         while True:
-            mid = (max + min)/2
+            mid = (max + min) / 2
             fd.seek(mid)
-            fd.readline() # move cursor to next line
+            fd.readline()  # move cursor to next line
             _, _, low, high, code, country = next(reader)
             if low == last_low and high == last_high:
                 break
@@ -412,22 +452,24 @@ def search_in_database(ip):
         pass
     return unknown
 
-def print_country(host, buffer, quiet=False, broken=False, nick=''):
+
+def print_country(host, buffer, quiet=False, broken=False, nick=""):
     """
     Prints country and local time for a given host, if quiet is True prints only if there's a match,
     if broken is True reply will be split in two messages.
     """
-    #debug('host: ' + host)
+
+    # debug('host: ' + host)
     def reply_country(code, country):
-        if quiet and code == '--':
+        if quiet and code == "--":
             return
-        if pytz_module and get_config_boolean('show_localtime') and code != '--':
+        if pytz_module and get_config_boolean("show_localtime") and code != "--":
             dt = get_country_datetime(code)
             if broken:
                 whois(nick or host, string_country(country, code), buffer)
                 whois(nick or host, string_time(dt), buffer)
             else:
-                s = '%s - %s' %(string_country(country, code), string_time(dt))
+                s = f"{string_country(country, code)} - {string_time(dt)}"
                 whois(nick or host, s, buffer)
         else:
             whois(nick or host, string_country(country, code), buffer)
@@ -446,6 +488,7 @@ def print_country(host, buffer, quiet=False, broken=False, nick=''):
         code, country = unknown
     reply_country(code, country)
 
+
 ### timezone
 def get_country_datetime(code):
     """Get datetime object with country's timezone."""
@@ -456,45 +499,56 @@ def get_country_datetime(code):
     except:
         return None
 
+
 ### commands
 def cmd_country(data, buffer, args):
     """Shows country and local time for a given ip, uri or nick."""
     if not args:
-        weechat.command('', '/HELP %s' %SCRIPT_COMMAND)
+        weechat.command("", "/HELP %s" % SCRIPT_COMMAND)
         return WEECHAT_RC_OK
-    if ' ' in args:
+    if " " in args:
         # picks the first argument only
-        args = args[:args.find(' ')]
-    if args == 'update':
+        args = args[: args.find(" ")]
+    if args == "update":
         update_database()
     else:
         if not check_database():
-            error("IP database not found. You must download a database with '/country update' before "
-                    "using this script.", buffer)
+            error(
+                "IP database not found. You must download a database with '/country update' before "
+                "using this script.",
+                buffer,
+            )
             return WEECHAT_RC_OK
-        #check if is a nick
+        # check if is a nick
         userhost = get_userhost_from_nick(buffer, args)
         if userhost:
-            host = get_ip_from_userhost(*userhost.split('@'))
+            host = get_ip_from_userhost(*userhost.split("@"))
         else:
             host = get_ip_from_userhost(args, args)
         print_country(host, buffer)
     return WEECHAT_RC_OK
 
-def find_buffer(server, nick, message_type='whois'):
+
+def find_buffer(server, nick, message_type="whois"):
     # See if there is a target msgbuffer set for this server
-    msgbuffer = weechat.config_string(weechat.config_get('irc.msgbuffer.%s.%s' % (server, message_type)))
+    msgbuffer = weechat.config_string(
+        weechat.config_get(f"irc.msgbuffer.{server}.{message_type}")
+    )
     # No whois msgbuffer for this server; use the global setting
-    if msgbuffer == '':
-        msgbuffer = weechat.config_string(weechat.config_get('irc.msgbuffer.%s' % message_type))
+    if msgbuffer == "":
+        msgbuffer = weechat.config_string(
+            weechat.config_get("irc.msgbuffer.%s" % message_type)
+        )
 
     # Use the fallback msgbuffer setting if private buffer doesn't exist
-    if msgbuffer == 'private':
-        buffer = weechat.buffer_search('irc', '%s.%s' %(server, nick))
-        if buffer != '':
+    if msgbuffer == "private":
+        buffer = weechat.buffer_search("irc", f"{server}.{nick}")
+        if buffer != "":
             return buffer
         else:
-            msgbuffer = weechat.config_string(weechat.config_get('irc.look.msgbuffer_fallback'))
+            msgbuffer = weechat.config_string(
+                weechat.config_get("irc.look.msgbuffer_fallback")
+            )
 
     # Find the appropriate buffer
     if msgbuffer == "current":
@@ -502,42 +556,46 @@ def find_buffer(server, nick, message_type='whois'):
     elif msgbuffer == "weechat":
         return weechat.buffer_search_main()
     else:
-        return weechat.buffer_search('irc', 'server.%s' % server)
+        return weechat.buffer_search("irc", "server.%s" % server)
+
 
 ### signal callbacks
 def whois_cb(data, signal, signal_data):
     """function for /WHOIS"""
-    if not get_config_boolean('show_in_whois') or not check_database():
+    if not get_config_boolean("show_in_whois") or not check_database():
         return WEECHAT_RC_OK
     nick, user, host = signal_data.split()[3:6]
-    server = signal[:signal.find(',')]
-    #debug('%s | %s | %s' %(data, signal, signal_data))
+    server = signal[: signal.find(",")]
+    # debug('%s | %s | %s' %(data, signal, signal_data))
     host = get_ip_from_userhost(user, host)
     print_country(host, find_buffer(server, nick), quiet=True, broken=True, nick=nick)
     return WEECHAT_RC_OK
 
-### main
-if import_ok and weechat.register(SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION, SCRIPT_LICENSE,
-        SCRIPT_DESC, '', ''):
 
+### main
+if import_ok and weechat.register(
+    SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION, SCRIPT_LICENSE, SCRIPT_DESC, "", ""
+):
     # colors
-    color_delimiter = weechat.color('chat_delimiters')
-    color_chat_nick = weechat.color('chat_nick')
-    color_reset     = weechat.color('reset')
+    color_delimiter = weechat.color("chat_delimiters")
+    color_chat_nick = weechat.color("chat_nick")
+    color_reset = weechat.color("reset")
 
     # pretty [SCRIPT_NAME]
-    script_nick = '%s[%s%s%s]%s' % (color_delimiter,
-                                    color_chat_nick,
-                                    SCRIPT_NAME,
-                                    color_delimiter,
-                                    color_reset)
+    script_nick = f"{color_delimiter}[{color_chat_nick}{SCRIPT_NAME}{color_delimiter}]{color_reset}"
 
-    weechat.hook_signal('*,irc_in2_311', 'whois_cb', '') # /whois
-    weechat.hook_signal('*,irc_in2_314', 'whois_cb', '') # /whowas
-    weechat.hook_command('country', cmd_country.__doc__, 'update | (nick|ip|uri)',
-            "       update: Downloads/updates ip database with country codes.\n"
-            "nick, ip, uri: Gets country and local time for a given ip, domain or nick.",
-            'update||%(nick)', 'cmd_country', '')
+    weechat.hook_signal("*,irc_in2_311", "whois_cb", "")  # /whois
+    weechat.hook_signal("*,irc_in2_314", "whois_cb", "")  # /whowas
+    weechat.hook_command(
+        "country",
+        cmd_country.__doc__,
+        "update | (nick|ip|uri)",
+        "       update: Downloads/updates ip database with country codes.\n"
+        "nick, ip, uri: Gets country and local time for a given ip, domain or nick.",
+        "update||%(nick)",
+        "cmd_country",
+        "",
+    )
 
     # settings
     for opt, val in settings.items():
@@ -545,32 +603,38 @@ if import_ok and weechat.register(SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION, SC
             weechat.config_set_plugin(opt, val)
 
     if not check_database():
-        say("IP database not found. You must download a database with '/country update' before "
-                "using this script.")
+        say(
+            "IP database not found. You must download a database with '/country update' before "
+            "using this script."
+        )
 
-    if not pytz_module and get_config_boolean('show_localtime'):
+    if not pytz_module and get_config_boolean("show_localtime"):
         error(
             "pytz module isn't installed, local time information is DISABLED. "
             "Get it from http://pytz.sourceforge.net or from your distro packages "
-            "(python-tz in Ubuntu/Debian).")
-        weechat.config_set_plugin('show_localtime', 'off')
+            "(python-tz in Ubuntu/Debian)."
+        )
+        weechat.config_set_plugin("show_localtime", "off")
 
     # -------------------------------------------------------------------------
     # Debug
 
-    if weechat.config_get_plugin('debug'):
+    if weechat.config_get_plugin("debug"):
         try:
             # custom debug module I use, allows me to inspect script's objects.
             import pybuffer
-            debug = pybuffer.debugBuffer(globals(), '%s_debug' % SCRIPT_NAME)
+
+            debug = pybuffer.debugBuffer(globals(), "%s_debug" % SCRIPT_NAME)
         except:
+
             def debug(s, *args):
                 if not isinstance(s, basestring):
                     s = str(s)
                 if args:
-                    s = s %args
-                prnt('', '%s\t%s' % (script_nick, s))
+                    s = s % args
+                prnt("", f"{script_nick}\t{s}")
     else:
+
         def debug(*args):
             pass
 

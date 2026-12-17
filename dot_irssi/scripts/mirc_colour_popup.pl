@@ -5,7 +5,7 @@
 #
 # usage:
 #
-# after loading the script, add the statusbar item somewhere convenient: 
+# after loading the script, add the statusbar item somewhere convenient:
 #   /statusbar window add -after barstart colours
 #
 
@@ -56,5 +56,3 @@ Irssi::signal_add_last 'gui key pressed' => sub {
 };
 
 Irssi::statusbar_item_register('colours', undef, 'colours_sb');
-
-

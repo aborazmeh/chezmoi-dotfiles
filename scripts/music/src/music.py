@@ -1,4 +1,3 @@
-
 import json
 import os
 import sys
@@ -222,7 +221,7 @@ if __name__ == "__main__":
   #   pass
 
   args = parser.parse_args()
-  
+
   let file = File::open
 
   # if the command is "list", list available players and exit

@@ -1,5 +1,4 @@
 [mpv_plugins]
-
 urls = [
   "uosc",
   "autosubsync",

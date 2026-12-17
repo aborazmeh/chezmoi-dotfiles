@@ -42,7 +42,7 @@ linux = [
   "gping",
   "mpv",
   "mpv-mpris",
-  "geoclue-2.0",  # for darkman
+  "geoclue-2.0",           # for darkman
 ]
 
 arch = [

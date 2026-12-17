@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (C) 2013-2017 Maarten de Vries <maarten@de-vri.es>
 #
@@ -47,7 +46,7 @@
 #   * Fix the /autosort debug command for unicode.
 #   * Update the default rules to work better with Slack.
 # 3.2:
-#   * Fix python3 compatiblity.
+#   * Fix python3 compatibility.
 # 3.1:
 #   * Use colors to format the help text.
 # 3.0:
@@ -82,806 +81,1040 @@
 
 import json
 import math
-import re
-import sys
 import time
+
 import weechat
 
-SCRIPT_NAME     = 'autosort'
-SCRIPT_AUTHOR   = 'Maarten de Vries <maarten@de-vri.es>'
-SCRIPT_VERSION  = '3.10'
-SCRIPT_LICENSE  = 'GPL3'
-SCRIPT_DESC     = 'Flexible automatic (or manual) buffer sorting based on eval expressions.'
+SCRIPT_NAME = "autosort"
+SCRIPT_AUTHOR = "Maarten de Vries <maarten@de-vri.es>"
+SCRIPT_VERSION = "3.10"
+SCRIPT_LICENSE = "GPL3"
+SCRIPT_DESC = "Flexible automatic (or manual) buffer sorting based on eval expressions."
 
 
-config             = None
-hooks              = []
+config = None
+hooks = []
 signal_delay_timer = None
-sort_limit_timer   = None
-sort_queued        = False
+sort_limit_timer = None
+sort_queued = False
 
 
 # Make sure that unicode, bytes and str are always available in python2 and 3.
 # For python 2, str == bytes
 # For python 3, str == unicode
-if sys.version_info[0] >= 3:
-	unicode = str
+unicode = str
+
 
 def ensure_str(input):
-	'''
-	Make sure the given type if the correct string type for the current python version.
-	That means bytes for python2 and unicode for python3.
-	'''
-	if not isinstance(input, str):
-		if isinstance(input, bytes):
-			return input.encode('utf-8')
-		if isinstance(input, unicode):
-			return input.decode('utf-8')
-	return input
+    """
+    Make sure the given type if the correct string type for the current python version.
+    That means bytes for python2 and unicode for python3.
+    """
+    if not isinstance(input, str):
+        if isinstance(input, bytes):
+            return input.encode("utf-8")
+        if isinstance(input, unicode):
+            return input.decode("utf-8")
+    return input
 
 
-if hasattr(time, 'perf_counter'):
-	perf_counter = time.perf_counter
+if hasattr(time, "perf_counter"):
+    perf_counter = time.perf_counter
 else:
-	perf_counter = time.clock
+    perf_counter = time.clock
+
 
 def casefold(string):
-	if hasattr(string, 'casefold'): return string.casefold()
-	# Fall back to lowercasing for python2.
-	return string.lower()
+    if hasattr(string, "casefold"):
+        return string.casefold()
+    # Fall back to lowercasing for python2.
+    return string.lower()
+
 
 def list_swap(values, a, b):
-	values[a], values[b] = values[b], values[a]
+    values[a], values[b] = values[b], values[a]
+
 
 def list_move(values, old_index, new_index):
-	values.insert(new_index, values.pop(old_index))
+    values.insert(new_index, values.pop(old_index))
+
 
 def list_find(collection, value):
-	for i, elem in enumerate(collection):
-		if elem == value: return i
-	return None
+    for i, elem in enumerate(collection):
+        if elem == value:
+            return i
+    return None
+
 
 class HumanReadableError(Exception):
-	pass
+    pass
 
-def parse_int(arg, arg_name = 'argument'):
-	''' Parse an integer and provide a more human readable error. '''
-	arg = arg.strip()
-	try:
-		return int(arg)
-	except ValueError:
-		raise HumanReadableError('Invalid {0}: expected integer, got "{1}".'.format(arg_name, arg))
+
+def parse_int(arg, arg_name="argument"):
+    """Parse an integer and provide a more human readable error."""
+    arg = arg.strip()
+    try:
+        return int(arg)
+    except ValueError:
+        raise HumanReadableError(f'Invalid {arg_name}: expected integer, got "{arg}".')
+
 
 def decode_rules(blob):
-	parsed = json.loads(blob)
-	if not isinstance(parsed, list):
-		log('Malformed rules, expected a JSON encoded list of strings, but got a {0}. No rules have been loaded. Please fix the setting manually.'.format(type(parsed)))
-		return []
+    parsed = json.loads(blob)
+    if not isinstance(parsed, list):
+        log(
+            f"Malformed rules, expected a JSON encoded list of strings, but got a {type(parsed)}. No rules have been loaded. Please fix the setting manually."
+        )
+        return []
 
-	for i, entry in enumerate(parsed):
-		if not isinstance(entry, (str, unicode)):
-			log('Rule #{0} is not a string but a {1}. No rules have been loaded. Please fix the setting manually.'.format(i, type(entry)))
-			return []
+    for i, entry in enumerate(parsed):
+        if not isinstance(entry, (str, unicode)):
+            log(
+                f"Rule #{i} is not a string but a {type(entry)}. No rules have been loaded. Please fix the setting manually."
+            )
+            return []
 
-	return parsed
+    return parsed
+
 
 def decode_helpers(blob):
-	parsed = json.loads(blob)
-	if not isinstance(parsed, dict):
-		log('Malformed helpers, expected a JSON encoded dictionary but got a {0}. No helpers have been loaded. Please fix the setting manually.'.format(type(parsed)))
-		return {}
+    parsed = json.loads(blob)
+    if not isinstance(parsed, dict):
+        log(
+            f"Malformed helpers, expected a JSON encoded dictionary but got a {type(parsed)}. No helpers have been loaded. Please fix the setting manually."
+        )
+        return {}
 
-	for key, value in parsed.items():
-		if not isinstance(value, (str, unicode)):
-			log('Helper "{0}" is not a string but a {1}. No helpers have been loaded. Please fix setting manually.'.format(key, type(value)))
-			return {}
-	return parsed
+    for key, value in parsed.items():
+        if not isinstance(value, (str, unicode)):
+            log(
+                f'Helper "{key}" is not a string but a {type(value)}. No helpers have been loaded. Please fix setting manually.'
+            )
+            return {}
+    return parsed
+
 
 class Config:
-	''' The autosort configuration. '''
+    """The autosort configuration."""
 
-	default_rules = json.dumps([
-		'${core_first}',
-		'${info:autosort_order,${info:autosort_escape,${script_or_plugin}},core,*,irc,bitlbee,matrix,slack}',
-		'${script_or_plugin}',
-		'${irc_raw_first}',
-		'${server}',
-		'${info:autosort_order,${type},server,*,channel,private}',
-		'${hashless_name}',
-		'${buffer.full_name}',
-	])
+    default_rules = json.dumps(
+        [
+            "${core_first}",
+            "${info:autosort_order,${info:autosort_escape,${script_or_plugin}},core,*,irc,bitlbee,matrix,slack}",
+            "${script_or_plugin}",
+            "${irc_raw_first}",
+            "${server}",
+            "${info:autosort_order,${type},server,*,channel,private}",
+            "${hashless_name}",
+            "${buffer.full_name}",
+        ]
+    )
 
-	default_helpers = json.dumps({
-		'core_first':       '${if:${buffer.full_name}!=core.weechat}',
-		'irc_raw_first':    '${if:${buffer.full_name}!=irc.irc_raw}',
-		'irc_raw_last':     '${if:${buffer.full_name}==irc.irc_raw}',
-		'hashless_name':    '${info:autosort_replace,#,,${info:autosort_escape,${buffer.name}}}',
-		'script_or_plugin': '${if:${script_name}?${script_name}:${plugin}}',
-	})
+    default_helpers = json.dumps(
+        {
+            "core_first": "${if:${buffer.full_name}!=core.weechat}",
+            "irc_raw_first": "${if:${buffer.full_name}!=irc.irc_raw}",
+            "irc_raw_last": "${if:${buffer.full_name}==irc.irc_raw}",
+            "hashless_name": "${info:autosort_replace,#,,${info:autosort_escape,${buffer.name}}}",
+            "script_or_plugin": "${if:${script_name}?${script_name}:${plugin}}",
+        }
+    )
 
-	default_signal_delay = 5
-	default_sort_limit   = 100
+    default_signal_delay = 5
+    default_sort_limit = 100
 
-	default_signals = 'buffer_opened buffer_merged buffer_unmerged buffer_renamed'
+    default_signals = "buffer_opened buffer_merged buffer_unmerged buffer_renamed"
 
-	def __init__(self, filename):
-		''' Initialize the configuration. '''
+    def __init__(self, filename):
+        """Initialize the configuration."""
 
-		self.filename         = filename
-		self.config_file      = weechat.config_new(self.filename, '', '')
-		self.sorting_section  = None
-		self.v3_section       = None
+        self.filename = filename
+        self.config_file = weechat.config_new(self.filename, "", "")
+        self.sorting_section = None
+        self.v3_section = None
 
-		self.case_sensitive   = False
-		self.rules            = []
-		self.helpers          = {}
-		self.signals          = []
-		self.signal_delay     = Config.default_signal_delay,
-		self.sort_limit       = Config.default_sort_limit,
-		self.sort_on_config   = True
-		self.debug_log        = False
+        self.case_sensitive = False
+        self.rules = []
+        self.helpers = {}
+        self.signals = []
+        self.signal_delay = (Config.default_signal_delay,)
+        self.sort_limit = (Config.default_sort_limit,)
+        self.sort_on_config = True
+        self.debug_log = False
 
-		self.__case_sensitive = None
-		self.__rules          = None
-		self.__helpers        = None
-		self.__signals        = None
-		self.__signal_delay   = None
-		self.__sort_limit     = None
-		self.__sort_on_config = None
-		self.__debug_log      = None
+        self.__case_sensitive = None
+        self.__rules = None
+        self.__helpers = None
+        self.__signals = None
+        self.__signal_delay = None
+        self.__sort_limit = None
+        self.__sort_on_config = None
+        self.__debug_log = None
 
-		if not self.config_file:
-			log('Failed to initialize configuration file "{0}".'.format(self.filename))
-			return
+        if not self.config_file:
+            log(f'Failed to initialize configuration file "{self.filename}".')
+            return
 
-		self.sorting_section = weechat.config_new_section(self.config_file, 'sorting', False, False, '', '', '', '', '', '', '', '', '', '')
-		self.v3_section      = weechat.config_new_section(self.config_file, 'v3',      False, False, '', '', '', '', '', '', '', '', '', '')
+        self.sorting_section = weechat.config_new_section(
+            self.config_file,
+            "sorting",
+            False,
+            False,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        )
+        self.v3_section = weechat.config_new_section(
+            self.config_file, "v3", False, False, "", "", "", "", "", "", "", "", "", ""
+        )
 
-		if not self.sorting_section:
-			log('Failed to initialize section "sorting" of configuration file.')
-			weechat.config_free(self.config_file)
-			return
+        if not self.sorting_section:
+            log('Failed to initialize section "sorting" of configuration file.')
+            weechat.config_free(self.config_file)
+            return
 
-		self.__case_sensitive = weechat.config_new_option(
-			self.config_file, self.sorting_section,
-			'case_sensitive', 'boolean',
-			'If this option is on, sorting is case sensitive.',
-			'', 0, 0, 'off', 'off', 0,
-			'', '', '', '', '', ''
-		)
+        self.__case_sensitive = weechat.config_new_option(
+            self.config_file,
+            self.sorting_section,
+            "case_sensitive",
+            "boolean",
+            "If this option is on, sorting is case sensitive.",
+            "",
+            0,
+            0,
+            "off",
+            "off",
+            0,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        )
 
-		weechat.config_new_option(
-			self.config_file, self.sorting_section,
-			'rules', 'string',
-			'Sort rules used by autosort v2.x and below. Not used by autosort anymore.',
-			'', 0, 0, '', '', 0,
-			'', '', '', '', '', ''
-		)
+        weechat.config_new_option(
+            self.config_file,
+            self.sorting_section,
+            "rules",
+            "string",
+            "Sort rules used by autosort v2.x and below. Not used by autosort anymore.",
+            "",
+            0,
+            0,
+            "",
+            "",
+            0,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        )
 
-		weechat.config_new_option(
-			self.config_file, self.sorting_section,
-			'replacements', 'string',
-			'Replacement patterns used by autosort v2.x and below. Not used by autosort anymore.',
-			'', 0, 0, '', '', 0,
-			'', '', '', '', '', ''
-		)
+        weechat.config_new_option(
+            self.config_file,
+            self.sorting_section,
+            "replacements",
+            "string",
+            "Replacement patterns used by autosort v2.x and below. Not used by autosort anymore.",
+            "",
+            0,
+            0,
+            "",
+            "",
+            0,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        )
 
-		self.__rules = weechat.config_new_option(
-			self.config_file, self.v3_section,
-			'rules', 'string',
-			'An ordered list of sorting rules encoded as JSON. See /help autosort for commands to manipulate these rules.',
-			'', 0, 0, Config.default_rules, Config.default_rules, 0,
-			'', '', '', '', '', ''
-		)
+        self.__rules = weechat.config_new_option(
+            self.config_file,
+            self.v3_section,
+            "rules",
+            "string",
+            "An ordered list of sorting rules encoded as JSON. See /help autosort for commands to manipulate these rules.",
+            "",
+            0,
+            0,
+            Config.default_rules,
+            Config.default_rules,
+            0,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        )
 
-		self.__helpers = weechat.config_new_option(
-			self.config_file, self.v3_section,
-			'helpers', 'string',
-			'A dictionary helper variables to use in the sorting rules, encoded as JSON. See /help autosort for commands to manipulate these helpers.',
-			'', 0, 0, Config.default_helpers, Config.default_helpers, 0,
-			'', '', '', '', '', ''
-		)
+        self.__helpers = weechat.config_new_option(
+            self.config_file,
+            self.v3_section,
+            "helpers",
+            "string",
+            "A dictionary helper variables to use in the sorting rules, encoded as JSON. See /help autosort for commands to manipulate these helpers.",
+            "",
+            0,
+            0,
+            Config.default_helpers,
+            Config.default_helpers,
+            0,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        )
 
-		self.__signals = weechat.config_new_option(
-			self.config_file, self.sorting_section,
-			'signals', 'string',
-			'A space separated list of signals that will cause autosort to resort your buffer list.',
-			'', 0, 0, Config.default_signals, Config.default_signals, 0,
-			'', '', '', '', '', ''
-		)
+        self.__signals = weechat.config_new_option(
+            self.config_file,
+            self.sorting_section,
+            "signals",
+            "string",
+            "A space separated list of signals that will cause autosort to resort your buffer list.",
+            "",
+            0,
+            0,
+            Config.default_signals,
+            Config.default_signals,
+            0,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        )
 
-		self.__signal_delay = weechat.config_new_option(
-			self.config_file, self.sorting_section,
-			'signal_delay', 'integer',
-			'Delay in milliseconds to wait after a signal before sorting the buffer list. This prevents triggering many times if multiple signals arrive in a short time. It can also be needed to wait for buffer localvars to be available.',
-			'', 0, 1000, str(Config.default_signal_delay), str(Config.default_signal_delay), 0,
-			'', '', '', '', '', ''
-		)
+        self.__signal_delay = weechat.config_new_option(
+            self.config_file,
+            self.sorting_section,
+            "signal_delay",
+            "integer",
+            "Delay in milliseconds to wait after a signal before sorting the buffer list. This prevents triggering many times if multiple signals arrive in a short time. It can also be needed to wait for buffer localvars to be available.",
+            "",
+            0,
+            1000,
+            str(Config.default_signal_delay),
+            str(Config.default_signal_delay),
+            0,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        )
 
-		self.__sort_limit = weechat.config_new_option(
-			self.config_file, self.sorting_section,
-			'sort_limit', 'integer',
-			'Minimum delay in milliseconds to wait after sorting before signals can trigger a sort again. This is effectively a rate limit on sorting. Keeping signal_delay low while setting this higher can reduce excessive sorting without a long initial delay.',
-			'', 0, 1000, str(Config.default_sort_limit), str(Config.default_sort_limit), 0,
-			'', '', '', '', '', ''
-		)
+        self.__sort_limit = weechat.config_new_option(
+            self.config_file,
+            self.sorting_section,
+            "sort_limit",
+            "integer",
+            "Minimum delay in milliseconds to wait after sorting before signals can trigger a sort again. This is effectively a rate limit on sorting. Keeping signal_delay low while setting this higher can reduce excessive sorting without a long initial delay.",
+            "",
+            0,
+            1000,
+            str(Config.default_sort_limit),
+            str(Config.default_sort_limit),
+            0,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        )
 
-		self.__sort_on_config = weechat.config_new_option(
-			self.config_file, self.sorting_section,
-			'sort_on_config_change', 'boolean',
-			'Decides if the buffer list should be sorted when autosort configuration changes.',
-			'', 0, 0, 'on', 'on', 0,
-			'', '', '', '', '', ''
-		)
+        self.__sort_on_config = weechat.config_new_option(
+            self.config_file,
+            self.sorting_section,
+            "sort_on_config_change",
+            "boolean",
+            "Decides if the buffer list should be sorted when autosort configuration changes.",
+            "",
+            0,
+            0,
+            "on",
+            "on",
+            0,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        )
 
-		self.__debug_log = weechat.config_new_option(
-			self.config_file, self.sorting_section,
-			'debug_log', 'boolean',
-			'If enabled, print more debug messages. Not recommended for normal usage.',
-			'', 0, 0, 'off', 'off', 0,
-			'', '', '', '', '', ''
-		)
+        self.__debug_log = weechat.config_new_option(
+            self.config_file,
+            self.sorting_section,
+            "debug_log",
+            "boolean",
+            "If enabled, print more debug messages. Not recommended for normal usage.",
+            "",
+            0,
+            0,
+            "off",
+            "off",
+            0,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        )
 
-		if weechat.config_read(self.config_file) != weechat.WEECHAT_RC_OK:
-			log('Failed to load configuration file.')
+        if weechat.config_read(self.config_file) != weechat.WEECHAT_RC_OK:
+            log("Failed to load configuration file.")
 
-		if weechat.config_write(self.config_file) != weechat.WEECHAT_RC_OK:
-			log('Failed to write configuration file.')
+        if weechat.config_write(self.config_file) != weechat.WEECHAT_RC_OK:
+            log("Failed to write configuration file.")
 
-		self.reload()
+        self.reload()
 
-	def reload(self):
-		''' Load configuration variables. '''
+    def reload(self):
+        """Load configuration variables."""
 
-		self.case_sensitive = weechat.config_boolean(self.__case_sensitive)
+        self.case_sensitive = weechat.config_boolean(self.__case_sensitive)
 
-		rules_blob    = weechat.config_string(self.__rules)
-		helpers_blob  = weechat.config_string(self.__helpers)
-		signals_blob  = weechat.config_string(self.__signals)
+        rules_blob = weechat.config_string(self.__rules)
+        helpers_blob = weechat.config_string(self.__helpers)
+        signals_blob = weechat.config_string(self.__signals)
 
-		self.rules          = decode_rules(rules_blob)
-		self.helpers        = decode_helpers(helpers_blob)
-		self.signals        = signals_blob.split()
-		self.signal_delay   = weechat.config_integer(self.__signal_delay)
-		self.sort_limit     = weechat.config_integer(self.__sort_limit)
-		self.sort_on_config = weechat.config_boolean(self.__sort_on_config)
-		self.debug_log      = weechat.config_boolean(self.__debug_log)
+        self.rules = decode_rules(rules_blob)
+        self.helpers = decode_helpers(helpers_blob)
+        self.signals = signals_blob.split()
+        self.signal_delay = weechat.config_integer(self.__signal_delay)
+        self.sort_limit = weechat.config_integer(self.__sort_limit)
+        self.sort_on_config = weechat.config_boolean(self.__sort_on_config)
+        self.debug_log = weechat.config_boolean(self.__debug_log)
 
-	def save_rules(self, run_callback = True):
-		''' Save the current rules to the configuration. '''
-		weechat.config_option_set(self.__rules, json.dumps(self.rules), run_callback)
+    def save_rules(self, run_callback=True):
+        """Save the current rules to the configuration."""
+        weechat.config_option_set(self.__rules, json.dumps(self.rules), run_callback)
 
-	def save_helpers(self, run_callback = True):
-		''' Save the current helpers to the configuration. '''
-		weechat.config_option_set(self.__helpers, json.dumps(self.helpers), run_callback)
+    def save_helpers(self, run_callback=True):
+        """Save the current helpers to the configuration."""
+        weechat.config_option_set(
+            self.__helpers, json.dumps(self.helpers), run_callback
+        )
 
 
-def pad(sequence, length, padding = None):
-	''' Pad a list until is has a certain length. '''
-	return sequence + [padding] * max(0, (length - len(sequence)))
+def pad(sequence, length, padding=None):
+    """Pad a list until is has a certain length."""
+    return sequence + [padding] * max(0, (length - len(sequence)))
 
-def log(message, buffer = 'NULL'):
-	weechat.prnt(buffer, 'autosort: {0}'.format(message))
 
-def debug(message, buffer = 'NULL'):
-	if config.debug_log:
-		weechat.prnt(buffer, 'autosort: debug: {0}'.format(message))
+def log(message, buffer="NULL"):
+    weechat.prnt(buffer, f"autosort: {message}")
+
+
+def debug(message, buffer="NULL"):
+    if config.debug_log:
+        weechat.prnt(buffer, f"autosort: debug: {message}")
+
 
 def get_buffers():
-	''' Get a list of all the buffers in weechat. '''
-	hdata  = weechat.hdata_get('buffer')
-	buffer = weechat.hdata_get_list(hdata, "gui_buffers");
+    """Get a list of all the buffers in weechat."""
+    hdata = weechat.hdata_get("buffer")
+    buffer = weechat.hdata_get_list(hdata, "gui_buffers")
 
-	result = []
-	while buffer:
-		number = weechat.hdata_integer(hdata, buffer, 'number')
-		result.append((number, buffer))
-		buffer = weechat.hdata_pointer(hdata, buffer, 'next_buffer')
-	return hdata, result
+    result = []
+    while buffer:
+        number = weechat.hdata_integer(hdata, buffer, "number")
+        result.append((number, buffer))
+        buffer = weechat.hdata_pointer(hdata, buffer, "next_buffer")
+    return hdata, result
+
 
 class MergedBuffers(list):
-	""" A list of merged buffers, possibly of size 1. """
-	def __init__(self, number):
-		super(MergedBuffers, self).__init__()
-		self.number = number
+    """A list of merged buffers, possibly of size 1."""
+
+    def __init__(self, number):
+        super().__init__()
+        self.number = number
+
 
 def merge_buffer_list(buffers):
-	'''
-	Group merged buffers together.
-	The output is a list of MergedBuffers.
-	'''
-	if not buffers: return []
-	result = {}
-	for number, buffer in buffers:
-		if number not in result: result[number] = MergedBuffers(number)
-		result[number].append(buffer)
-	return result.values()
+    """
+    Group merged buffers together.
+    The output is a list of MergedBuffers.
+    """
+    if not buffers:
+        return []
+    result = {}
+    for number, buffer in buffers:
+        if number not in result:
+            result[number] = MergedBuffers(number)
+        result[number].append(buffer)
+    return result.values()
+
 
 def sort_buffers(hdata, buffers, rules, helpers, case_sensitive):
-	for merged in buffers:
-		for buffer in merged:
-			name = weechat.hdata_string(hdata, buffer, 'name')
+    for merged in buffers:
+        for buffer in merged:
+            name = weechat.hdata_string(hdata, buffer, "name")
 
-	return sorted(buffers, key=merged_sort_key(rules, helpers, case_sensitive))
+    return sorted(buffers, key=merged_sort_key(rules, helpers, case_sensitive))
+
 
 def buffer_sort_key(rules, helpers, case_sensitive):
-	''' Create a sort key function for a list of lists of merged buffers. '''
-	def key(buffer):
-		extra_vars = {}
-		for helper_name, helper in sorted(helpers.items()):
-			expanded = weechat.string_eval_expression(helper, {"buffer": buffer}, {}, {})
-			extra_vars[helper_name] = expanded if case_sensitive else casefold(expanded)
-		result = []
-		for rule in rules:
-			expanded = weechat.string_eval_expression(rule, {"buffer": buffer}, extra_vars, {})
-			result.append(expanded if case_sensitive else casefold(expanded))
-		return result
+    """Create a sort key function for a list of lists of merged buffers."""
 
-	return key
+    def key(buffer):
+        extra_vars = {}
+        for helper_name, helper in sorted(helpers.items()):
+            expanded = weechat.string_eval_expression(
+                helper, {"buffer": buffer}, {}, {}
+            )
+            extra_vars[helper_name] = expanded if case_sensitive else casefold(expanded)
+        result = []
+        for rule in rules:
+            expanded = weechat.string_eval_expression(
+                rule, {"buffer": buffer}, extra_vars, {}
+            )
+            result.append(expanded if case_sensitive else casefold(expanded))
+        return result
+
+    return key
+
 
 def merged_sort_key(rules, helpers, case_sensitive):
-	buffer_key = buffer_sort_key(rules, helpers, case_sensitive)
-	def key(merged):
-		best = None
-		for buffer in merged:
-			this = buffer_key(buffer)
-			if best is None or this < best: best = this
-		return best
-	return key
+    buffer_key = buffer_sort_key(rules, helpers, case_sensitive)
+
+    def key(merged):
+        best = None
+        for buffer in merged:
+            this = buffer_key(buffer)
+            if best is None or this < best:
+                best = this
+        return best
+
+    return key
+
 
 def apply_buffer_order(buffers):
-	''' Sort the buffers in weechat according to the given order. '''
-	for i, buffer in enumerate(buffers):
-		weechat.buffer_set(buffer[0], "number", str(i + 1))
+    """Sort the buffers in weechat according to the given order."""
+    for i, buffer in enumerate(buffers):
+        weechat.buffer_set(buffer[0], "number", str(i + 1))
 
-def split_args(args, expected, optional = 0):
-	''' Split an argument string in the desired number of arguments. '''
-	split = args.split(' ', expected - 1)
-	if (len(split) < expected):
-		raise HumanReadableError('Expected at least {0} arguments, got {1}.'.format(expected, len(split)))
-	return split[:-1] + pad(split[-1].split(' ', optional), optional + 1, '')
 
-def do_sort(verbose = False):
-	start = perf_counter()
+def split_args(args, expected, optional=0):
+    """Split an argument string in the desired number of arguments."""
+    split = args.split(" ", expected - 1)
+    if len(split) < expected:
+        raise HumanReadableError(
+            f"Expected at least {expected} arguments, got {len(split)}."
+        )
+    return split[:-1] + pad(split[-1].split(" ", optional), optional + 1, "")
 
-	hdata, buffers = get_buffers()
-	buffers = merge_buffer_list(buffers)
-	buffers = sort_buffers(hdata, buffers, config.rules, config.helpers, config.case_sensitive)
-	apply_buffer_order(buffers)
 
-	elapsed = perf_counter() - start
-	if verbose:
-		log("Finished sorting buffers in {0:.4f} seconds.".format(elapsed))
-	else:
-		debug("Finished sorting buffers in {0:.4f} seconds.".format(elapsed))
+def do_sort(verbose=False):
+    start = perf_counter()
+
+    hdata, buffers = get_buffers()
+    buffers = merge_buffer_list(buffers)
+    buffers = sort_buffers(
+        hdata, buffers, config.rules, config.helpers, config.case_sensitive
+    )
+    apply_buffer_order(buffers)
+
+    elapsed = perf_counter() - start
+    if verbose:
+        log(f"Finished sorting buffers in {elapsed:.4f} seconds.")
+    else:
+        debug(f"Finished sorting buffers in {elapsed:.4f} seconds.")
+
 
 def command_sort(buffer, command, args):
-	''' Sort the buffers and print a confirmation. '''
-	do_sort(True)
-	return weechat.WEECHAT_RC_OK
+    """Sort the buffers and print a confirmation."""
+    do_sort(True)
+    return weechat.WEECHAT_RC_OK
+
 
 def command_debug(buffer, command, args):
-	hdata, buffers = get_buffers()
-	buffers = merge_buffer_list(buffers)
+    hdata, buffers = get_buffers()
+    buffers = merge_buffer_list(buffers)
 
-	# Show evaluation results.
-	log('Individual evaluation results:')
-	start = perf_counter()
-	key = buffer_sort_key(config.rules, config.helpers, config.case_sensitive)
-	results = []
-	for merged in buffers:
-		for buffer in merged:
-			fullname = weechat.hdata_string(hdata, buffer, 'full_name')
-			results.append((fullname, key(buffer)))
-	elapsed = perf_counter() - start
+    # Show evaluation results.
+    log("Individual evaluation results:")
+    start = perf_counter()
+    key = buffer_sort_key(config.rules, config.helpers, config.case_sensitive)
+    results = []
+    for merged in buffers:
+        for buffer in merged:
+            fullname = weechat.hdata_string(hdata, buffer, "full_name")
+            results.append((fullname, key(buffer)))
+    elapsed = perf_counter() - start
 
-	for fullname, result in results:
-		fullname = ensure_str(fullname)
-		result = [ensure_str(x) for x in result]
-		log('{0}: {1}'.format(fullname, result))
-	log('Computing evaluation results took {0:.4f} seconds.'.format(elapsed))
+    for fullname, result in results:
+        fullname = ensure_str(fullname)
+        result = [ensure_str(x) for x in result]
+        log(f"{fullname}: {result}")
+    log(f"Computing evaluation results took {elapsed:.4f} seconds.")
 
-	return weechat.WEECHAT_RC_OK
+    return weechat.WEECHAT_RC_OK
+
 
 def command_rule_list(buffer, command, args):
-	''' Show the list of sorting rules. '''
-	output = 'Sorting rules:\n'
-	for i, rule in enumerate(config.rules):
-		output += '    {0}: {1}\n'.format(i, rule)
-	if not len(config.rules):
-		output += '    No sorting rules configured.\n'
-	log(output )
+    """Show the list of sorting rules."""
+    output = "Sorting rules:\n"
+    for i, rule in enumerate(config.rules):
+        output += f"    {i}: {rule}\n"
+    if not len(config.rules):
+        output += "    No sorting rules configured.\n"
+    log(output)
 
-	return weechat.WEECHAT_RC_OK
+    return weechat.WEECHAT_RC_OK
 
 
 def command_rule_add(buffer, command, args):
-	''' Add a rule to the rule list. '''
-	config.rules.append(args)
-	config.save_rules()
-	command_rule_list(buffer, command, '')
+    """Add a rule to the rule list."""
+    config.rules.append(args)
+    config.save_rules()
+    command_rule_list(buffer, command, "")
 
-	return weechat.WEECHAT_RC_OK
+    return weechat.WEECHAT_RC_OK
 
 
 def command_rule_insert(buffer, command, args):
-	''' Insert a rule at the desired position in the rule list. '''
-	index, rule = split_args(args, 2)
-	index = parse_int(index, 'index')
+    """Insert a rule at the desired position in the rule list."""
+    index, rule = split_args(args, 2)
+    index = parse_int(index, "index")
 
-	config.rules.insert(index, rule)
-	config.save_rules()
-	command_rule_list(buffer, command, '')
-	return weechat.WEECHAT_RC_OK
+    config.rules.insert(index, rule)
+    config.save_rules()
+    command_rule_list(buffer, command, "")
+    return weechat.WEECHAT_RC_OK
 
 
 def command_rule_update(buffer, command, args):
-	''' Update a rule in the rule list. '''
-	index, rule = split_args(args, 2)
-	index = parse_int(index, 'index')
+    """Update a rule in the rule list."""
+    index, rule = split_args(args, 2)
+    index = parse_int(index, "index")
 
-	config.rules[index] = rule
-	config.save_rules()
-	command_rule_list(buffer, command, '')
-	return weechat.WEECHAT_RC_OK
+    config.rules[index] = rule
+    config.save_rules()
+    command_rule_list(buffer, command, "")
+    return weechat.WEECHAT_RC_OK
 
 
 def command_rule_delete(buffer, command, args):
-	''' Delete a rule from the rule list. '''
-	index = args.strip()
-	index = parse_int(index, 'index')
+    """Delete a rule from the rule list."""
+    index = args.strip()
+    index = parse_int(index, "index")
 
-	config.rules.pop(index)
-	config.save_rules()
-	command_rule_list(buffer, command, '')
-	return weechat.WEECHAT_RC_OK
+    config.rules.pop(index)
+    config.save_rules()
+    command_rule_list(buffer, command, "")
+    return weechat.WEECHAT_RC_OK
 
 
 def command_rule_move(buffer, command, args):
-	''' Move a rule to a new position. '''
-	index_a, index_b = split_args(args, 2)
-	index_a = parse_int(index_a, 'index')
-	index_b = parse_int(index_b, 'index')
+    """Move a rule to a new position."""
+    index_a, index_b = split_args(args, 2)
+    index_a = parse_int(index_a, "index")
+    index_b = parse_int(index_b, "index")
 
-	list_move(config.rules, index_a, index_b)
-	config.save_rules()
-	command_rule_list(buffer, command, '')
-	return weechat.WEECHAT_RC_OK
+    list_move(config.rules, index_a, index_b)
+    config.save_rules()
+    command_rule_list(buffer, command, "")
+    return weechat.WEECHAT_RC_OK
 
 
 def command_rule_swap(buffer, command, args):
-	''' Swap two rules. '''
-	index_a, index_b = split_args(args, 2)
-	index_a = parse_int(index_a, 'index')
-	index_b = parse_int(index_b, 'index')
+    """Swap two rules."""
+    index_a, index_b = split_args(args, 2)
+    index_a = parse_int(index_a, "index")
+    index_b = parse_int(index_b, "index")
 
-	list_swap(config.rules, index_a, index_b)
-	config.save_rules()
-	command_rule_list(buffer, command, '')
-	return weechat.WEECHAT_RC_OK
+    list_swap(config.rules, index_a, index_b)
+    config.save_rules()
+    command_rule_list(buffer, command, "")
+    return weechat.WEECHAT_RC_OK
 
 
 def command_helper_list(buffer, command, args):
-	''' Show the list of helpers. '''
-	output = 'Helper variables:\n'
+    """Show the list of helpers."""
+    output = "Helper variables:\n"
 
-	width = max(map(lambda x: len(x) if len(x) <= 30 else 0, config.helpers.keys()))
+    width = max(map(lambda x: len(x) if len(x) <= 30 else 0, config.helpers.keys()))
 
-	for name, expression in sorted(config.helpers.items()):
-		output += '    {0:>{width}}: {1}\n'.format(name, expression, width=width)
-	if not len(config.helpers):
-		output += '    No helper variables configured.'
-	log(output)
+    for name, expression in sorted(config.helpers.items()):
+        output += "    {0:>{width}}: {1}\n".format(name, expression, width=width)
+    if not len(config.helpers):
+        output += "    No helper variables configured."
+    log(output)
 
-	return weechat.WEECHAT_RC_OK
+    return weechat.WEECHAT_RC_OK
 
 
 def command_helper_set(buffer, command, args):
-	''' Add/update a helper to the helper list. '''
-	name, expression = split_args(args, 2)
+    """Add/update a helper to the helper list."""
+    name, expression = split_args(args, 2)
 
-	config.helpers[name] = expression
-	config.save_helpers()
-	command_helper_list(buffer, command, '')
+    config.helpers[name] = expression
+    config.save_helpers()
+    command_helper_list(buffer, command, "")
 
-	return weechat.WEECHAT_RC_OK
+    return weechat.WEECHAT_RC_OK
+
 
 def command_helper_delete(buffer, command, args):
-	''' Delete a helper from the helper list. '''
-	name = args.strip()
+    """Delete a helper from the helper list."""
+    name = args.strip()
 
-	del config.helpers[name]
-	config.save_helpers()
-	command_helper_list(buffer, command, '')
-	return weechat.WEECHAT_RC_OK
+    del config.helpers[name]
+    config.save_helpers()
+    command_helper_list(buffer, command, "")
+    return weechat.WEECHAT_RC_OK
 
 
 def command_helper_rename(buffer, command, args):
-	''' Rename a helper to a new position. '''
-	old_name, new_name = split_args(args, 2)
+    """Rename a helper to a new position."""
+    old_name, new_name = split_args(args, 2)
 
-	try:
-		config.helpers[new_name] = config.helpers[old_name]
-		del config.helpers[old_name]
-	except KeyError:
-		raise HumanReadableError('No such helper: {0}'.format(old_name))
-	config.save_helpers()
-	command_helper_list(buffer, command, '')
-	return weechat.WEECHAT_RC_OK
+    try:
+        config.helpers[new_name] = config.helpers[old_name]
+        del config.helpers[old_name]
+    except KeyError:
+        raise HumanReadableError(f"No such helper: {old_name}")
+    config.save_helpers()
+    command_helper_list(buffer, command, "")
+    return weechat.WEECHAT_RC_OK
 
 
 def command_helper_swap(buffer, command, args):
-	''' Swap two helpers. '''
-	a, b = split_args(args, 2)
-	try:
-		config.helpers[b], config.helpers[a] = config.helpers[a], config.helpers[b]
-	except KeyError as e:
-		raise HumanReadableError('No such helper: {0}'.format(e.args[0]))
+    """Swap two helpers."""
+    a, b = split_args(args, 2)
+    try:
+        config.helpers[b], config.helpers[a] = config.helpers[a], config.helpers[b]
+    except KeyError as e:
+        raise HumanReadableError(f"No such helper: {e.args[0]}")
 
-	config.save_helpers()
-	command_helper_list(buffer, command, '')
-	return weechat.WEECHAT_RC_OK
+    config.save_helpers()
+    command_helper_list(buffer, command, "")
+    return weechat.WEECHAT_RC_OK
+
 
 def call_command(buffer, command, args, subcommands):
-	''' Call a subcommand from a dictionary. '''
-	subcommand, tail = pad(args.split(' ', 1), 2, '')
-	subcommand = subcommand.strip()
-	if (subcommand == ''):
-		child   = subcommands.get(' ')
-	else:
-		command = command + [subcommand]
-		child   = subcommands.get(subcommand)
+    """Call a subcommand from a dictionary."""
+    subcommand, tail = pad(args.split(" ", 1), 2, "")
+    subcommand = subcommand.strip()
+    if subcommand == "":
+        child = subcommands.get(" ")
+    else:
+        command = command + [subcommand]
+        child = subcommands.get(subcommand)
 
-	if isinstance(child, dict):
-		return call_command(buffer, command, tail, child)
-	elif callable(child):
-		return child(buffer, command, tail)
+    if isinstance(child, dict):
+        return call_command(buffer, command, tail, child)
+    elif callable(child):
+        return child(buffer, command, tail)
 
-	log('{0}: command not found'.format(' '.join(command)))
-	return weechat.WEECHAT_RC_ERROR
+    log("{}: command not found".format(" ".join(command)))
+    return weechat.WEECHAT_RC_ERROR
+
 
 def on_signal(data, signal, signal_data):
-	global signal_delay_timer
-	global sort_queued
+    global signal_delay_timer
+    global sort_queued
 
-	# If the sort limit timeout is started, we're in the hold-off time after sorting, just queue a sort.
-	if sort_limit_timer is not None:
-		if sort_queued:
-			debug('Signal {0} ignored, sort limit timeout is active and sort is already queued.'.format(signal))
-		else:
-			debug('Signal {0} received but sort limit timeout is active, sort is now queued.'.format(signal))
-		sort_queued = True
-		return weechat.WEECHAT_RC_OK
+    # If the sort limit timeout is started, we're in the hold-off time after sorting, just queue a sort.
+    if sort_limit_timer is not None:
+        if sort_queued:
+            debug(
+                f"Signal {signal} ignored, sort limit timeout is active and sort is already queued."
+            )
+        else:
+            debug(
+                f"Signal {signal} received but sort limit timeout is active, sort is now queued."
+            )
+        sort_queued = True
+        return weechat.WEECHAT_RC_OK
 
-	# If the signal delay timeout is started, a signal was recently received, so ignore this signal.
-	if signal_delay_timer is not None:
-		debug('Signal {0} ignored, signal delay timeout active.'.format(signal))
-		return weechat.WEECHAT_RC_OK
+    # If the signal delay timeout is started, a signal was recently received, so ignore this signal.
+    if signal_delay_timer is not None:
+        debug(f"Signal {signal} ignored, signal delay timeout active.")
+        return weechat.WEECHAT_RC_OK
 
-	# Otherwise, start the signal delay timeout.
-	debug('Signal {0} received, starting signal delay timeout of {1} ms.'.format(signal, config.signal_delay))
-	weechat.hook_timer(config.signal_delay, 0, 1, "on_signal_delay_timeout", "")
-	return weechat.WEECHAT_RC_OK
+    # Otherwise, start the signal delay timeout.
+    debug(
+        f"Signal {signal} received, starting signal delay timeout of {config.signal_delay} ms."
+    )
+    weechat.hook_timer(config.signal_delay, 0, 1, "on_signal_delay_timeout", "")
+    return weechat.WEECHAT_RC_OK
+
 
 def on_signal_delay_timeout(pointer, remaining_calls):
-	""" Called when the signal_delay_timer triggers. """
-	global signal_delay_timer
-	global sort_limit_timer
-	global sort_queued
+    """Called when the signal_delay_timer triggers."""
+    global signal_delay_timer
+    global sort_limit_timer
+    global sort_queued
 
-	signal_delay_timer = None
+    signal_delay_timer = None
 
-	# If the sort limit timeout was started, we're still in the no-sort period, so just queue a sort.
-	if sort_limit_timer is not None:
-		debug('Signal delay timeout expired, but sort limit timeout is active, sort is now queued.')
-		sort_queued = True
-		return weechat.WEECHAT_RC_OK
+    # If the sort limit timeout was started, we're still in the no-sort period, so just queue a sort.
+    if sort_limit_timer is not None:
+        debug(
+            "Signal delay timeout expired, but sort limit timeout is active, sort is now queued."
+        )
+        sort_queued = True
+        return weechat.WEECHAT_RC_OK
 
-	# Time to sort!
-	debug('Signal delay timeout expired, starting sort.')
-	do_sort()
+    # Time to sort!
+    debug("Signal delay timeout expired, starting sort.")
+    do_sort()
 
-	# Start the sort limit timeout if not disabled.
-	if config.sort_limit > 0:
-		debug('Starting sort limit timeout of {0} ms.'.format(config.sort_limit))
-		sort_limit_timer = weechat.hook_timer(config.sort_limit, 0, 1, "on_sort_limit_timeout", "")
+    # Start the sort limit timeout if not disabled.
+    if config.sort_limit > 0:
+        debug(f"Starting sort limit timeout of {config.sort_limit} ms.")
+        sort_limit_timer = weechat.hook_timer(
+            config.sort_limit, 0, 1, "on_sort_limit_timeout", ""
+        )
 
-	return weechat.WEECHAT_RC_OK
+    return weechat.WEECHAT_RC_OK
+
 
 def on_sort_limit_timeout(pointer, remainin_calls):
-	""" Called when de sort_limit_timer triggers. """
-	global sort_limit_timer
-	global sort_queued
+    """Called when de sort_limit_timer triggers."""
+    global sort_limit_timer
+    global sort_queued
 
-	# If no signal was received during the timeout, we're done.
-	if not sort_queued:
-		debug('Sort limit timeout expired without receiving a signal.')
-		sort_limit_timer = None
-		return weechat.WEECHAT_RC_OK
+    # If no signal was received during the timeout, we're done.
+    if not sort_queued:
+        debug("Sort limit timeout expired without receiving a signal.")
+        sort_limit_timer = None
+        return weechat.WEECHAT_RC_OK
 
-	# Otherwise it's time to sort.
-	debug('Signal received during sort limit timeout, starting queued sort.')
-	do_sort()
-	sort_queued = False
+    # Otherwise it's time to sort.
+    debug("Signal received during sort limit timeout, starting queued sort.")
+    do_sort()
+    sort_queued = False
 
-	# Start the sort limit timeout again if not disabled.
-	if config.sort_limit > 0:
-		debug('Starting sort limit timeout of {0} ms.'.format(config.sort_limit))
-		sort_limit_timer = weechat.hook_timer(config.sort_limit, 0, 1, "on_sort_limit_timeout", "")
+    # Start the sort limit timeout again if not disabled.
+    if config.sort_limit > 0:
+        debug(f"Starting sort limit timeout of {config.sort_limit} ms.")
+        sort_limit_timer = weechat.hook_timer(
+            config.sort_limit, 0, 1, "on_sort_limit_timeout", ""
+        )
 
-	return weechat.WEECHAT_RC_OK
+    return weechat.WEECHAT_RC_OK
 
 
 def apply_config():
-	# Unhook all signals and hook the new ones.
-	for hook in hooks:
-		weechat.unhook(hook)
-	for signal in config.signals:
-		hooks.append(weechat.hook_signal(signal, 'on_signal', ''))
+    # Unhook all signals and hook the new ones.
+    for hook in hooks:
+        weechat.unhook(hook)
+    for signal in config.signals:
+        hooks.append(weechat.hook_signal(signal, "on_signal", ""))
 
-	if config.sort_on_config:
-		debug('Sorting because configuration changed.')
-		do_sort()
+    if config.sort_on_config:
+        debug("Sorting because configuration changed.")
+        do_sort()
+
 
 def on_config_changed(*args, **kwargs):
-	''' Called whenever the configuration changes. '''
-	config.reload()
-	apply_config()
+    """Called whenever the configuration changes."""
+    config.reload()
+    apply_config()
 
-	return weechat.WEECHAT_RC_OK
+    return weechat.WEECHAT_RC_OK
+
 
 def parse_arg(args):
-	if not args: return '', None
+    if not args:
+        return "", None
 
-	result  = ''
-	escaped = False
-	for i, c in enumerate(args):
-		if not escaped:
-			if c == '\\':
-				escaped = True
-				continue
-			elif c == ',':
-				return result, args[i+1:]
-		result  += c
-		escaped  = False
-	return result, None
+    result = ""
+    escaped = False
+    for i, c in enumerate(args):
+        if not escaped:
+            if c == "\\":
+                escaped = True
+                continue
+            elif c == ",":
+                return result, args[i + 1 :]
+        result += c
+        escaped = False
+    return result, None
 
-def parse_args(args, max = None):
-	result = []
-	i = 0
-	while max is None or i < max:
-		i += 1
-		arg, args = parse_arg(args)
-		if arg is None: break
-		result.append(arg)
-		if args is None: break
-	return result, args
+
+def parse_args(args, max=None):
+    result = []
+    i = 0
+    while max is None or i < max:
+        i += 1
+        arg, args = parse_arg(args)
+        if arg is None:
+            break
+        result.append(arg)
+        if args is None:
+            break
+    return result, args
+
 
 def on_info_escape(pointer, name, arguments):
-	result = ''
-	for c in arguments:
-		if c == '\\':
-			result += '\\\\'
-		elif c == ',':
-			result += '\\,'
-		else:
-			result +=c
-	return result
+    result = ""
+    for c in arguments:
+        if c == "\\":
+            result += "\\\\"
+        elif c == ",":
+            result += "\\,"
+        else:
+            result += c
+    return result
+
 
 def on_info_replace(pointer, name, arguments):
-	arguments, rest = parse_args(arguments, 3)
-	if rest or len(arguments) < 3:
-		log('usage: ${{info:{0},old,new,text}}'.format(name))
-		return ''
-	old, new, text = arguments
+    arguments, rest = parse_args(arguments, 3)
+    if rest or len(arguments) < 3:
+        log(f"usage: ${{info:{name},old,new,text}}")
+        return ""
+    old, new, text = arguments
 
-	return text.replace(old, new)
+    return text.replace(old, new)
+
 
 def on_info_order(pointer, name, arguments):
-	arguments, rest = parse_args(arguments)
-	if len(arguments) < 1:
-		log('usage: ${{info:{0},value,first,second,third,...}}'.format(name))
-		return ''
+    arguments, rest = parse_args(arguments)
+    if len(arguments) < 1:
+        log(f"usage: ${{info:{name},value,first,second,third,...}}")
+        return ""
 
-	value = arguments[0]
-	keys  = arguments[1:]
-	if not keys: return '0'
+    value = arguments[0]
+    keys = arguments[1:]
+    if not keys:
+        return "0"
 
-	# Find the value in the keys (or '*' if we can't find it)
-	result = list_find(keys, value)
-	if result is None: result = list_find(keys, '*')
-	if result is None: result = len(keys)
+    # Find the value in the keys (or '*' if we can't find it)
+    result = list_find(keys, value)
+    if result is None:
+        result = list_find(keys, "*")
+    if result is None:
+        result = len(keys)
 
-	# Pad result with leading zero to make sure string sorting works.
-	width = int(math.log10(len(keys))) + 1
-	return '{0:0{1}}'.format(result, width)
+    # Pad result with leading zero to make sure string sorting works.
+    width = int(math.log10(len(keys))) + 1
+    return "{0:0{1}}".format(result, width)
 
 
 def on_autosort_command(data, buffer, args):
-	''' Called when the autosort command is invoked. '''
-	try:
-		return call_command(buffer, ['/autosort'], args, {
-			' ':      command_sort,
-			'sort':   command_sort,
-			'debug':  command_debug,
+    """Called when the autosort command is invoked."""
+    try:
+        return call_command(
+            buffer,
+            ["/autosort"],
+            args,
+            {
+                " ": command_sort,
+                "sort": command_sort,
+                "debug": command_debug,
+                "rules": {
+                    " ": command_rule_list,
+                    "list": command_rule_list,
+                    "add": command_rule_add,
+                    "insert": command_rule_insert,
+                    "update": command_rule_update,
+                    "delete": command_rule_delete,
+                    "move": command_rule_move,
+                    "swap": command_rule_swap,
+                },
+                "helpers": {
+                    " ": command_helper_list,
+                    "list": command_helper_list,
+                    "set": command_helper_set,
+                    "delete": command_helper_delete,
+                    "rename": command_helper_rename,
+                    "swap": command_helper_swap,
+                },
+            },
+        )
+    except HumanReadableError as e:
+        log(e)
+        return weechat.WEECHAT_RC_ERROR
 
-			'rules': {
-				' ':         command_rule_list,
-				'list':      command_rule_list,
-				'add':       command_rule_add,
-				'insert':    command_rule_insert,
-				'update':    command_rule_update,
-				'delete':    command_rule_delete,
-				'move':      command_rule_move,
-				'swap':      command_rule_swap,
-			},
-			'helpers': {
-				' ':      command_helper_list,
-				'list':   command_helper_list,
-				'set':    command_helper_set,
-				'delete': command_helper_delete,
-				'rename': command_helper_rename,
-				'swap':   command_helper_swap,
-			},
-		})
-	except HumanReadableError as e:
-		log(e)
-		return weechat.WEECHAT_RC_ERROR
 
 def add_completions(completion, words):
-	for word in words:
-		weechat.completion_list_add(completion, word, 0, weechat.WEECHAT_LIST_POS_END)
+    for word in words:
+        weechat.completion_list_add(completion, word, 0, weechat.WEECHAT_LIST_POS_END)
+
 
 def autosort_complete_rules(words, completion):
-	if len(words) == 0:
-		add_completions(completion, ['add', 'delete', 'insert', 'list', 'move', 'swap', 'update'])
-	if len(words) == 1 and words[0] in ('delete', 'insert', 'move', 'swap', 'update'):
-		add_completions(completion, map(str, range(len(config.rules))))
-	if len(words) == 2 and words[0] in ('move', 'swap'):
-		add_completions(completion, map(str, range(len(config.rules))))
-	if len(words) == 2 and words[0] in ('update'):
-		try:
-			add_completions(completion, [config.rules[int(words[1])]])
-		except KeyError: pass
-		except ValueError: pass
-	else:
-		add_completions(completion, [''])
-	return weechat.WEECHAT_RC_OK
+    if len(words) == 0:
+        add_completions(
+            completion, ["add", "delete", "insert", "list", "move", "swap", "update"]
+        )
+    if len(words) == 1 and words[0] in ("delete", "insert", "move", "swap", "update"):
+        add_completions(completion, map(str, range(len(config.rules))))
+    if len(words) == 2 and words[0] in ("move", "swap"):
+        add_completions(completion, map(str, range(len(config.rules))))
+    if len(words) == 2 and words[0] in ("update"):
+        try:
+            add_completions(completion, [config.rules[int(words[1])]])
+        except KeyError:
+            pass
+        except ValueError:
+            pass
+    else:
+        add_completions(completion, [""])
+    return weechat.WEECHAT_RC_OK
+
 
 def autosort_complete_helpers(words, completion):
-	if len(words) == 0:
-		add_completions(completion, ['delete', 'list', 'rename', 'set', 'swap'])
-	elif len(words) == 1 and words[0] in ('delete', 'rename', 'set', 'swap'):
-		add_completions(completion, sorted(config.helpers.keys()))
-	elif len(words) == 2 and words[0] == 'swap':
-		add_completions(completion, sorted(config.helpers.keys()))
-	elif len(words) == 2 and words[0] == 'rename':
-		add_completions(completion, sorted(config.helpers.keys()))
-	elif len(words) == 2 and words[0] == 'set':
-		try:
-			add_completions(completion, [config.helpers[words[1]]])
-		except KeyError: pass
-	return weechat.WEECHAT_RC_OK
+    if len(words) == 0:
+        add_completions(completion, ["delete", "list", "rename", "set", "swap"])
+    elif len(words) == 1 and words[0] in ("delete", "rename", "set", "swap"):
+        add_completions(completion, sorted(config.helpers.keys()))
+    elif len(words) == 2 and words[0] == "swap":
+        add_completions(completion, sorted(config.helpers.keys()))
+    elif len(words) == 2 and words[0] == "rename":
+        add_completions(completion, sorted(config.helpers.keys()))
+    elif len(words) == 2 and words[0] == "set":
+        try:
+            add_completions(completion, [config.helpers[words[1]]])
+        except KeyError:
+            pass
+    return weechat.WEECHAT_RC_OK
+
 
 def on_autosort_complete(data, name, buffer, completion):
-	cmdline = weechat.buffer_get_string(buffer, "input")
-	cursor  = weechat.buffer_get_integer(buffer, "input_pos")
-	prefix  = cmdline[:cursor]
-	words   = prefix.split()[1:]
+    cmdline = weechat.buffer_get_string(buffer, "input")
+    cursor = weechat.buffer_get_integer(buffer, "input_pos")
+    prefix = cmdline[:cursor]
+    words = prefix.split()[1:]
 
-	# If the current word isn't finished yet,
-	# ignore it for coming up with completion suggestions.
-	if prefix[-1] != ' ': words = words[:-1]
+    # If the current word isn't finished yet,
+    # ignore it for coming up with completion suggestions.
+    if prefix[-1] != " ":
+        words = words[:-1]
 
-	if len(words) == 0:
-		add_completions(completion, ['debug', 'helpers', 'rules', 'sort'])
-	elif words[0] == 'rules':
-		return autosort_complete_rules(words[1:], completion)
-	elif words[0] == 'helpers':
-		return autosort_complete_helpers(words[1:], completion)
-	return weechat.WEECHAT_RC_OK
+    if len(words) == 0:
+        add_completions(completion, ["debug", "helpers", "rules", "sort"])
+    elif words[0] == "rules":
+        return autosort_complete_rules(words[1:], completion)
+    elif words[0] == "helpers":
+        return autosort_complete_helpers(words[1:], completion)
+    return weechat.WEECHAT_RC_OK
 
-command_description = r'''{*white}# General commands{reset}
+
+command_description = r"""{*white}# General commands{reset}
 
 {*white}/autosort {brown}sort{reset}
 Manually trigger the buffer sorting.
@@ -1010,67 +1243,95 @@ needed to create a hierarchical tree view of the server and channel buffers.
 If you are using the {*default}buflist{reset} plugin you can (ab)use Unicode to draw a tree
 structure with the following setting (modify to suit your need):
 {*white}/set {cyan}buflist.format.indent {brown}"${{color:237}}${{if:${{buffer.next_buffer.local_variables.type}}=~^(channel|private)$?├─:└─}}"{reset}
-'''
+"""
 
-command_completion = '%(plugin_autosort) %(plugin_autosort) %(plugin_autosort) %(plugin_autosort) %(plugin_autosort)'
+command_completion = "%(plugin_autosort) %(plugin_autosort) %(plugin_autosort) %(plugin_autosort) %(plugin_autosort)"
 
 info_replace_description = (
-	'Replace all occurrences of `pattern` with `replacement` in the string `source`. '
-	'Can be used to ignore certain strings when sorting by replacing them with an empty string. '
-	'See /help autosort for examples.'
+    "Replace all occurrences of `pattern` with `replacement` in the string `source`. "
+    "Can be used to ignore certain strings when sorting by replacing them with an empty string. "
+    "See /help autosort for examples."
 )
-info_replace_arguments = 'pattern,replacement,source'
+info_replace_arguments = "pattern,replacement,source"
 
 info_order_description = (
-	'Generate a zero-padded number that corresponds to the index of `value` in the list of options. '
-	'If one of the options is the special value `*`, then any value not explicitly mentioned will be sorted at that position. '
-	'Otherwise, any value that does not match an option is assigned the highest number available. '
-	'Can be used to easily sort buffers based on a manual sequence. '
-	'See /help autosort for examples.'
+    "Generate a zero-padded number that corresponds to the index of `value` in the list of options. "
+    "If one of the options is the special value `*`, then any value not explicitly mentioned will be sorted at that position. "
+    "Otherwise, any value that does not match an option is assigned the highest number available. "
+    "Can be used to easily sort buffers based on a manual sequence. "
+    "See /help autosort for examples."
 )
-info_order_arguments = 'value,first,second,third,...'
+info_order_arguments = "value,first,second,third,..."
 
 info_escape_description = (
-	'Escape commas and backslashes in `text` by prepending them with a backslash. '
-	'This is mainly useful to pass arbitrary eval strings as arguments to other autosort info hooks. '
-	'Otherwise, an eval string that expands to something with a comma would be interpreted as multiple arguments.'
-	'See /help autosort for examples.'
+    "Escape commas and backslashes in `text` by prepending them with a backslash. "
+    "This is mainly useful to pass arbitrary eval strings as arguments to other autosort info hooks. "
+    "Otherwise, an eval string that expands to something with a comma would be interpreted as multiple arguments."
+    "See /help autosort for examples."
 )
-info_escape_arguments = 'text'
+info_escape_arguments = "text"
 
 
-if weechat.register(SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION, SCRIPT_LICENSE, SCRIPT_DESC, "", ""):
-	config = Config('autosort')
+if weechat.register(
+    SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION, SCRIPT_LICENSE, SCRIPT_DESC, "", ""
+):
+    config = Config("autosort")
 
-	colors = {
-		'default':  weechat.color('default'),
-		'reset':    weechat.color('reset'),
-		'black':    weechat.color('black'),
-		'red':      weechat.color('red'),
-		'green':    weechat.color('green'),
-		'brown':    weechat.color('brown'),
-		'yellow':   weechat.color('yellow'),
-		'blue':     weechat.color('blue'),
-		'magenta':  weechat.color('magenta'),
-		'cyan':     weechat.color('cyan'),
-		'white':    weechat.color('white'),
-		'*default': weechat.color('*default'),
-		'*black':   weechat.color('*black'),
-		'*red':     weechat.color('*red'),
-		'*green':   weechat.color('*green'),
-		'*brown':   weechat.color('*brown'),
-		'*yellow':  weechat.color('*yellow'),
-		'*blue':    weechat.color('*blue'),
-		'*magenta': weechat.color('*magenta'),
-		'*cyan':    weechat.color('*cyan'),
-		'*white':   weechat.color('*white'),
-	}
+    colors = {
+        "default": weechat.color("default"),
+        "reset": weechat.color("reset"),
+        "black": weechat.color("black"),
+        "red": weechat.color("red"),
+        "green": weechat.color("green"),
+        "brown": weechat.color("brown"),
+        "yellow": weechat.color("yellow"),
+        "blue": weechat.color("blue"),
+        "magenta": weechat.color("magenta"),
+        "cyan": weechat.color("cyan"),
+        "white": weechat.color("white"),
+        "*default": weechat.color("*default"),
+        "*black": weechat.color("*black"),
+        "*red": weechat.color("*red"),
+        "*green": weechat.color("*green"),
+        "*brown": weechat.color("*brown"),
+        "*yellow": weechat.color("*yellow"),
+        "*blue": weechat.color("*blue"),
+        "*magenta": weechat.color("*magenta"),
+        "*cyan": weechat.color("*cyan"),
+        "*white": weechat.color("*white"),
+    }
 
-	weechat.hook_config('autosort.*', 'on_config_changed',  '')
-	weechat.hook_completion('plugin_autosort', '', 'on_autosort_complete', '')
-	weechat.hook_command('autosort', command_description.format(**colors), '', '', command_completion, 'on_autosort_command', '')
-	weechat.hook_info('autosort_escape',  info_escape_description,  info_escape_arguments,  'on_info_escape', '')
-	weechat.hook_info('autosort_replace', info_replace_description, info_replace_arguments, 'on_info_replace', '')
-	weechat.hook_info('autosort_order',   info_order_description,   info_order_arguments,   'on_info_order',   '')
+    weechat.hook_config("autosort.*", "on_config_changed", "")
+    weechat.hook_completion("plugin_autosort", "", "on_autosort_complete", "")
+    weechat.hook_command(
+        "autosort",
+        command_description.format(**colors),
+        "",
+        "",
+        command_completion,
+        "on_autosort_command",
+        "",
+    )
+    weechat.hook_info(
+        "autosort_escape",
+        info_escape_description,
+        info_escape_arguments,
+        "on_info_escape",
+        "",
+    )
+    weechat.hook_info(
+        "autosort_replace",
+        info_replace_description,
+        info_replace_arguments,
+        "on_info_replace",
+        "",
+    )
+    weechat.hook_info(
+        "autosort_order",
+        info_order_description,
+        info_order_arguments,
+        "on_info_order",
+        "",
+    )
 
-	apply_config()
+    apply_config()

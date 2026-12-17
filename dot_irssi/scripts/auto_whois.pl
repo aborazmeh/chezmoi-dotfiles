@@ -2,7 +2,7 @@
 # v0.9 for irssi by Andreas 'ads' Scherbaum
 # idea and some code taken from autowhois.pl from Timo Sirainen
 use Irssi;
-use vars qw($VERSION %IRSSI); 
+use vars qw($VERSION %IRSSI);
 
 $VERSION = "0.9";
 %IRSSI = (
@@ -34,7 +34,7 @@ sub msg_private_first {
       # is ok, use it
       push(@new, $connection);
       # all timed out connections will be dropped
-    } 
+    }
   }
   @seen = @new;
 }

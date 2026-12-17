@@ -65,7 +65,7 @@ log_level err
                              #     icons; force their size to be equal to
                              #     icon_size
                              # * use_icon_hints - use icon window hints to
-                             #     dtermine icon size
+                             #     determine icon size
 
 # max_geometry <geometry>    # maximal tray dimensions; 0 in width/height means
                              # no limit
@@ -113,7 +113,7 @@ tint_level 0
                              # image must be set with Esetroot or compatible utility)
 transparent true
 
-# vertical [<bool>]          # whether to use vertical layout (horisontal layout
+# vertical [<bool>]          # whether to use vertical layout (horizontal layout
                              # is used by default)
 vertical false
 
@@ -134,4 +134,3 @@ window_type dock
 
 # xsync [<bool>]             # whether to operate on X server synchronously (SLOOOOW)
 xsync false
-

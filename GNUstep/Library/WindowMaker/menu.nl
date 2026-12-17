@@ -5,10 +5,10 @@
 //
 // <Titel> <Commando> <Parameters>
 //
-// <Titel> is een string die zal gebruikt worden als titel. 
+// <Titel> is een string die zal gebruikt worden als titel.
 //  Er moeten "'s rondstaan als er spaties in zijn
 //
-// <Commando> een van de volgende geldige commandos: 
+// <Commando> een van de volgende geldige commandos:
 //	MENU - start een (sub)menu definitie
 //	END  - beeindigd een (sub)menu definitie
 //	EXEC <programma> - voert een extern programma uit
@@ -21,13 +21,13 @@
 //	SHUTDOWN - beeindig alle programmas (en sluit de X window sessie)
 //	WORKSPACE_MENU - voeg een submenu toe voor het werkplaatsmenu
 //	SHOW_ALL - toon alle windows op de werkplaats
-//	HIDE_OTHERS - verstop alle windows op de werkplaats, behalve de 
+//	HIDE_OTHERS - verstop alle windows op de werkplaats, behalve de
 //         het gefocuste window (of het laatst gefocuste)
 //		focused one (or the last one that received focus)
 //
 // <Parameters> is het programma uit te voeren.
 //
-// Elk MENU vermelding moet een equivalente END vermelding hebben op het einde. 
+// Elk MENU vermelding moet een equivalente END vermelding hebben op het einde.
 // Zie voorbeeld:
 #include <wmmacros>
 

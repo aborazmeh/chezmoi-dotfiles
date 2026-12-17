@@ -208,13 +208,13 @@ sub expand_url_callback {
     my $pending_message_data = $pending_msg_params->{$orig_url};
     my @new_signal = @$pending_message_data;
 
-    _debug_print("Result: orignal: $orig_url, new: $long_url");
+    _debug_print("Result: original: $orig_url, new: $long_url");
 
     if ($long_url) {
         if ($long_url !~ /^ERROR/ && $long_url ne $orig_url) {
             $new_signal[1]
               =~ s/\Q$orig_url\E/$long_url [was: $orig_url]/;
-            _debug_print("Printing with: " 
+            _debug_print("Printing with: "
                          . Dumper(@new_signal[1..$#new_signal]));
         } elsif ($long_url =~ /^ERROR/) {
             $new_signal[1]

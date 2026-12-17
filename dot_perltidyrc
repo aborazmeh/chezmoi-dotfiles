@@ -36,7 +36,7 @@
 --ignore-old-breakpoints
 
 # Blank Line Control
---no-blanks-before-comments 
+--no-blanks-before-comments
 
 # Errors to standard output
 --standard-error-output

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Add tab completion to bitlbee commands
 # based on http://scripts.irssi.org/scripts/bitlbee_tab_completion.pl
 #
@@ -20,13 +19,9 @@ SCRIPT_LICENSE = "GPL3"
 SCRIPT_DESC = "Add tab completion to bitlbee commands"
 TEMPLATE_NAME = "bitlbee_completion"
 
-OPTS = {
-    "server": None,
-    "channel": None
-    }
+OPTS = {"server": None, "channel": None}
 
-TOPIC = "Welcome to the control channel. "\
-    "Type help for help information."
+TOPIC = "Welcome to the control channel. Type help for help information."
 
 commands = []
 
@@ -63,21 +58,34 @@ def completion_cb(data, completion_item, buffer, completion):
         return weechat.WEECHAT_RC_OK
 
     buff_name = weechat.buffer_get_string(buffer, "name")
-    if buff_name == "%s.%s" % (server, channel):
+    if buff_name == f"{server}.{channel}":
         for command in commands:
-            weechat.hook_completion_list_add(completion, command, 0,
-                                             weechat.WEECHAT_LIST_POS_SORT)
+            weechat.hook_completion_list_add(
+                completion, command, 0, weechat.WEECHAT_LIST_POS_SORT
+            )
     return weechat.WEECHAT_RC_OK
+
 
 def check_config():
     option = weechat.config_get("weechat.completion.default_template")
     default_template = weechat.config_string(option)
     if TEMPLATE_NAME not in default_template:
-        rc = weechat.config_option_set(option, default_template + "|%(" + TEMPLATE_NAME + ")", 1)
+        rc = weechat.config_option_set(
+            option, default_template + "|%(" + TEMPLATE_NAME + ")", 1
+        )
         if rc == weechat.WEECHAT_CONFIG_OPTION_SET_OK_SAME_VALUE:
-            weechat.prnt("", SCRIPT_NAME + " -  warning! - weechat.completion.default_template same value")
+            weechat.prnt(
+                "",
+                SCRIPT_NAME
+                + " -  warning! - weechat.completion.default_template same value",
+            )
         elif rc == weechat.WEECHAT_CONFIG_OPTION_SET_ERROR:
-            weechat.prnt("", SCRIPT_NAME + " -  error! - writing weechat.completion.default_template option")
+            weechat.prnt(
+                "",
+                SCRIPT_NAME
+                + " -  error! - writing weechat.completion.default_template option",
+            )
+
 
 def find_buffer():
     """
@@ -115,14 +123,17 @@ def print_cb(data, buffer, time, tags, displayed, highlight, prefix, message):
 def main():
     check_config()
     weechat.hook_modifier("irc_in_notice", "modifier_cb", "")
-    weechat.hook_completion(TEMPLATE_NAME, "TAB completion to bitlbee",
-                            "completion_cb", "")
+    weechat.hook_completion(
+        TEMPLATE_NAME, "TAB completion to bitlbee", "completion_cb", ""
+    )
 
-    weechat.hook_print('', 'irc_332', '', 1, 'print_cb', '')
-    weechat.hook_print('', 'irc_topic', '', 1, 'print_cb', '')
+    weechat.hook_print("", "irc_332", "", 1, "print_cb", "")
+    weechat.hook_print("", "irc_topic", "", 1, "print_cb", "")
     find_buffer()
 
+
 if __name__ == "__main__":
-    if weechat.register(SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION,
-                        SCRIPT_LICENSE, SCRIPT_DESC, "", ""):
+    if weechat.register(
+        SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION, SCRIPT_LICENSE, SCRIPT_DESC, "", ""
+    ):
         main()

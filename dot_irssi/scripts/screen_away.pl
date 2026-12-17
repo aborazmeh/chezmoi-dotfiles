@@ -67,7 +67,7 @@ my %away = ();
 # Register formats
 Irssi::theme_register(
 [
- 'screen_away_crap', 
+ 'screen_away_crap',
  '{line_start}{hilight ' . $IRSSI{'name'} . ':} $0'
 ]);
 
@@ -108,7 +108,7 @@ if ($socket !~ /^No Sockets found/s) {
     $screen_away_used = 1;
   } else {
     Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'screen_away_crap',
-      "error reading screen informations from:");
+      "error reading screen information from:");
     Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'screen_away_crap',
       "$socket");
     return;
@@ -240,4 +240,3 @@ sub register_screen_away_timer {
   # add new timer with new timeout (maybe the timeout has been changed)
   $timer_name = Irssi::timeout_add(Irssi::settings_get_int($IRSSI{'name'} . '_repeat') * 1000, 'screen_away', '');
 }
-

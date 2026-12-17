@@ -34,7 +34,7 @@ in short:
 - in irssi: /NICKLIST FIFO (only the first time, to create the fifo)
 - in a shell, in a window where you want the nicklist: cat ~/.irssi/nicklistfifo
 - back in irssi:
-    /SET nicklist_heigth <height of nicklist>
+    /SET nicklist_height <height of nicklist>
     /SET nicklist_width <width of nicklist>
     /NICKLIST FIFO
 
@@ -59,7 +59,7 @@ my @nicklist=();                     # array of hashes, containing the internal 
 	# mode =>
 	my ($MODE_OP, $MODE_HALFOP, $MODE_VOICE, $MODE_NORMAL) = (0,1,2,3);
 	# status =>
-	my ($STATUS_NORMAL, $STATUS_JOINING, $STATUS_PARTING, $STATUS_QUITING, $STATUS_KICKED, $STATUS_SPLIT) = (0,1,2,3,4,5);
+	my ($STATUS_NORMAL, $STATUS_JOINING, $STATUS_PARTING, $STATUS_QUITTING, $STATUS_KICKED, $STATUS_SPLIT) = (0,1,2,3,4,5);
 	# text => text to be printed
 	# cmp => text used to compare (sort) nicks
 
@@ -74,7 +74,7 @@ sub read_settings {
 	($prefix_mode[$MODE_HALFOP] = Irssi::settings_get_str('nicklist_prefix_mode_halfop')) =~ s/\\e/\033/g;
 	($prefix_mode[$MODE_VOICE] = Irssi::settings_get_str('nicklist_prefix_mode_voice')) =~ s/\\e/\033/g;
 	($prefix_mode[$MODE_NORMAL] = Irssi::settings_get_str('nicklist_prefix_mode_normal')) =~ s/\\e/\033/g;
-	
+
 	if ($mode != $SCREEN) {
 		$height = Irssi::settings_get_int('nicklist_height');
 	}
@@ -186,10 +186,10 @@ sub screen_size {
 			# without this reloading doesn't work. workaround for some unknown bug
 			do 'asm/ioctls.ph';
 		};
-		
+
 		# ugly way not working, let's try something uglier, the dg-hack(tm) (constant for linux only?)
 		if($@) { no strict 'refs'; *TIOCGWINSZ = sub { return 0x5413 } }
-		
+
 		unless (defined &TIOCGWINSZ) {
 			die "Term::ReadKey not found, and ioctl 'workaround' failed. Install the Term::ReadKey perl module to use screen mode.\n";
 		}
@@ -200,11 +200,11 @@ sub screen_size {
 		close(TTY);
 		($row, $col, $xpixel, $ypixel) = unpack('S4', $winsize);
 	}
-	
+
 	# set screen width
 	$irssi_width = $col-$nicklist_width-1;
 	$height = $row-1;
-	
+
 	# on some recent systems, "screen -X fit; screen -X width -w 50" doesn't work, needs a sleep in between the 2 commands
 	# so we wait a second before setting the width
 	Irssi::timeout_add_once(1000, sub {
@@ -471,7 +471,7 @@ sub is_active_channel {
 	return ($server && $server->{'tag'} eq $active_channel->{'server'}->{'tag'} && $server->channel_find($channel) && $active_channel && $server->channel_find($channel)->{'name'} eq $active_channel->{'name'});
 }
 
-sub sig_channel_wholist { # this is actualy a little late, when the names are received would be better
+sub sig_channel_wholist { # this is actually a little late, when the names are received would be better
 	my ($channel) = @_;
 	if (Irssi::active_win->{'active'} && Irssi::active_win->{'active'}->{'name'} eq $channel->{'name'}) { # the channel joined is active
 		make_nicklist

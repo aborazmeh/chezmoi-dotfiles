@@ -29,7 +29,7 @@ $VERSION = '1.0.0';
 #               this is the 1.0.0 release.                                     #
 #                                                                              #
 # 2005-01-28    release 0.4.0                                                  #
-#               Splitted up 005 event messages will cause no trouble anymore   #
+#               Split up 005 event messages will cause no trouble anymore   #
 #                                                                              #
 # 2004-04-26    release 0.3.2                                                  #
 #               minor changes                                                  #
@@ -309,7 +309,7 @@ sub signal_command_topic {
 	}
 }
 
-# Most server send this message containig the values for NICKLEN etc. on
+# Most server send this message containing the values for NICKLEN etc. on
 # connect (event 005).
 
 sub signal_event_005 {

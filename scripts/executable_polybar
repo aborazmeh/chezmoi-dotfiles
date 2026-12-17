@@ -24,4 +24,3 @@ else
     /usr/bin/polybar -r -c $CONFIGFILE bottom &
   fi
 fi
-

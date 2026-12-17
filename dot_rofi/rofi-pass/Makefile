@@ -2,6 +2,15 @@ ifndef PREFIX
   PREFIX=/usr/local
 endif
 
+.PHONY: all clean install test
+
+all:
+
+clean:
+
+test:
+	bash -n rofi-pass addpass
+
 install:
 	install -Dm755 rofi-pass $(DESTDIR)$(PREFIX)/bin/rofi-pass
 	install -Dm755 addpass $(DESTDIR)$(PREFIX)/bin/addpass

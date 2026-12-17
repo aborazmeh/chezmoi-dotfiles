@@ -116,12 +116,12 @@ sub load_nickservnet {
         while (<F>) {
             chop;
             my $new_nsnet = new_nickserv_network(split("\t"));
-  
+
             if (($new_nsnet->{name} ne "") && ($new_nsnet->{host} ne "")) {
                 push(@nickservnet, $new_nsnet);
             }
         }
-        
+
         close(F);
     }
 }
@@ -139,7 +139,7 @@ sub save_nickservnet {
         for (my $n = 0; $n < @nickservnet; ++$n) {
             print(F join("\t", $nickservnet[$n]->{name}, $nickservnet[$n]->{host}) . "\n");
         }
-    
+
         close(F);
     } else {
         create_network_file($file);
@@ -148,9 +148,9 @@ sub save_nickservnet {
 }
 
 sub create_network_file {
-    
+
     my ($file) = @_;
-    
+
     open(F, ">$file") or die "Can't create $file. Reason: $!";
 }
 
@@ -178,12 +178,12 @@ sub load_nickservnick {
         while (<F>) {
             chop;
             my $new_nsnick = new_nickserv_nick(split("\t"));
-  
+
             if (($new_nsnick->{ircnet} ne "") && ($new_nsnick->{nick} ne "") && ($new_nsnick->{pass} ne "")) {
                 push(@nickservauth, $new_nsnick);
             }
         }
-        
+
         close(F);
     }
 }
@@ -201,7 +201,7 @@ sub save_nickservnick {
         for (my $n = 0; $n < @nickservauth; ++$n) {
             print(F join("\t", $nickservauth[$n]->{ircnet}, $nickservauth[$n]->{nick}, $nickservauth[$n]->{pass}) . "\n");
         }
-    
+
         close(F);
     } else {
         create_nick_file($file);
@@ -210,9 +210,9 @@ sub save_nickservnick {
 }
 
 sub create_nick_file {
-    
+
     my ($file) = @_;
-    
+
     my $umask = umask 0077; # save old umask
     open(F, ">$file") or die "Can't create $file. Reason: $!";
     umask $umask;
@@ -230,7 +230,7 @@ sub new_nickserv_nick {
 }
 
 sub add_nickname {
-    
+
     my ($network, $nickname, $password) = split(" ", @_[0], 3);
     my ($correct_network, $correct_nickname, $correct_password);
 
@@ -238,7 +238,7 @@ sub add_nickname {
         Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'nickserv_usage_nickname');
         return;
     }
-    
+
     if ($network) {
         if (!already_loaded_net($network)) {
             Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'nickserv_not_loaded_net', $network);
@@ -247,7 +247,7 @@ sub add_nickname {
             $correct_network = 1;
         }
     }
-    
+
     if ($nickname) {
         if (already_loaded_nick($nickname, $network)) {
             Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'nickserv_loaded_nick', $nickname, $network);
@@ -256,28 +256,28 @@ sub add_nickname {
             $correct_nickname = 1;
         }
     }
-    
+
     if ($correct_network && $correct_nickname) {
         push(@nickservauth, new_nickserv_nick($network, $nickname, $password));
         save_nickservnick("$irssidir/$nickservauth_file");
-            
+
         Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'saved_nickname', $network, $nickname);
     }
 }
 
 sub add_network {
-    
+
     my ($network, $hostname) = split(" ", @_[0], 2);
     my ($correct_net, $correct_host);
-    
+
     if ($network eq "" || $hostname eq "") {
         Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'nickserv_usage_network');
         return;
     }
-    
+
     if ($network) {
         my ($ircnet) = Irssi::chatnet_find($network);
-        
+
         if (!$ircnet) {
             Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'nickserv_no_net', $network);
             return;
@@ -288,7 +288,7 @@ sub add_network {
             $correct_net = 1;
         }
     }
- 
+
     if ($hostname) {
         if ($hostname !~ /^[.+a-zA-Z0-9_-]{1,9}@[.+a-zA-Z0-9_-]{1,}$/) {
             Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'nickserv_wrong_host', $hostname);
@@ -297,11 +297,11 @@ sub add_network {
             $correct_host = 1;
         }
     }
-    
+
     if ($correct_net && $correct_host) {
         push(@nickservnet, new_nickserv_network($network, $hostname));
         save_nickservnet("$irssidir/$nickservnet_file");
-            
+
         Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'saved_network', $network, $hostname);
     }
 }
@@ -314,7 +314,7 @@ sub already_loaded_net {
     if ($loaded > -1) {
         return 1;
     }
-    
+
     return 0;
 }
 
@@ -327,38 +327,38 @@ sub check_loaded_net {
     for (my $loaded = 0; $loaded < @nickservnet; ++$loaded) {
         return $loaded if (lc($nickservnet[$loaded]->{name}) eq $ircnet);
     }
-    
+
     return -1;
 }
 
 sub already_loaded_nick {
-    
+
     my ($nickname, $network) = @_;
     my $loaded = check_loaded_nick($nickname, $network);
-    
+
     if ($loaded > -1) {
         return 1;
     }
-    
+
     return 0
 }
 
 sub check_loaded_nick {
-    
+
     my ($nickname, $network) = @_;
-    
+
     $nickname = lc($nickname);
     $network = lc($network);
-    
+
     for (my $loaded = 0; $loaded < @nickservauth; ++$loaded) {
         return $loaded if (lc($nickservauth[$loaded]->{nick}) eq $nickname && lc ($nickservauth[$loaded]->{ircnet}) eq $network);
     }
-    
+
     return -1;
 }
 
 sub list_net {
-    
+
     if (@nickservnet == 0) {
         Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'network_empty');
     } else {
@@ -371,7 +371,7 @@ sub list_net {
 }
 
 sub list_nick {
-    
+
     if (@nickservauth == 0) {
         Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'nickname_empty');
     } else {
@@ -384,21 +384,21 @@ sub list_nick {
 }
 
 sub nickserv_notice {
-    
+
     my ($server, $data, $nick, $address) = @_;
     my ($target, $text) = $data =~ /^(\S*)\s:(.*)/;
 
     if (is_nickserv($server->{tag}, $address)) {
         if ($text =~ /^If this is your nickname, type \/msg NickServ/ || $text =~ /^This nickname is registered and protected.  If it is your/ || $text =~ /This nickname is registered\. Please choose a different nickname,/ || $text =~ /^This nickname is registered. Please choose a different nickname/) {
             my $password = get_password($server->{tag}, $server->{nick});
-            
+
             if ($password == -1) {
                 Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'password_request', $server->{tag});
                 Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'nickserv_nfound_nick', $server->{nick}, $server->{tag});
                 Irssi::signal_stop();
                 return;
             }
-            
+
             Irssi::signal_stop();
             Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'password_request', $server->{tag});
             $server->command("^MSG NickServ IDENTIFY $password");
@@ -449,7 +449,7 @@ sub nickserv_notice {
 }
 
 sub is_nickserv {
-    
+
     my ($net, $host) = @_;
 
     for (my $loaded = 0; $loaded < @nickservnet; ++$loaded) {
@@ -459,13 +459,13 @@ sub is_nickserv {
 }
 
 sub get_password {
-    
+
     my ($ircnet, $nick) = @_;
-    
+
     for (my $loaded = 0; $loaded < @nickservauth; ++$loaded) {
         return $nickservauth[$loaded]->{pass} if (lc($nickservauth[$loaded]->{ircnet}) eq lc($ircnet) && lc($nickservauth[$loaded]->{nick}) eq lc($nick));
     }
-    
+
     return -1;
 }
 
@@ -484,7 +484,7 @@ sub del_network {
             $ircnetindex = 1;
         }
     }
-    
+
     if ($ircnetindex) {
         @nickservnet = grep {lc($_->{name}) ne lc($ircnet)} @nickservnet;
         @nickservauth = grep {lc($_->{ircnet}) ne lc($ircnet)} @nickservauth;
@@ -497,10 +497,10 @@ sub del_network {
 }
 
 sub del_nickname {
-    
+
     my ($ircnet, $nickname) = split(" ", @_[0], 2);
     my ($nickindex);
-    
+
     if ($ircnet eq "" || $nickname eq "") {
         Irssi::printformat(MSGLEVEL_CLIENTCRAP, 'nickserv_delnickusage');
         return;
@@ -509,7 +509,7 @@ sub del_nickname {
     for (my $index = 0; $index < @nickservauth; ++$index) {
         if (lc($nickservauth[$index]->{ircnet}) eq lc($ircnet) && lc($nickservauth[$index]->{nick}) eq lc($nickname)) {
             $nickindex = splice(@nickservauth, $index, 1);
-        }   
+        }
     }
 
     if ($nickindex) {
@@ -521,10 +521,10 @@ sub del_nickname {
 }
 
 sub nickserv_runsub {
-    
+
     my ($data, $server, $item) = @_;
     $data =~ s/\s+$//g;
-    
+
     if ($data) {
         Irssi::command_runsub('nickserv', $data, $server, $item);
     } else {

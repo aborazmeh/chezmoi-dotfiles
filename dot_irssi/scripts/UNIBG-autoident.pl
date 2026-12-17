@@ -7,13 +7,13 @@ $VERSION = "0.1";
     authors     => 'Doncho N. Gunchev',
     contact     => 'mr_700@yahoo.com',
     name        => 'UNIBG-autoident',
-    description => 'Automaticaly /msg ident NS yourpassword when you connect or services come back from death',
+    description => 'Automatically /msg ident NS yourpassword when you connect or services come back from death',
     license     => 'Public Domain',
     url         => 'http://not.available.yet/',
     changed	=> 'Sat Jan 25 02:35:40 EET 2003'
 );
 
-# UNIBG NS auto identifyer
+# UNIBG NS auto identifier
 # for irssi 0.8.1 by Doncho N. Gunchev
 #
 # Check /id help for help.
@@ -31,7 +31,7 @@ my $nsok  ='Password accepted - you are now recognized';
 my $nscmd ='identify';
 # 2DO
 #	0. Do it!
-#	1. Make it take nick, passwor and network as parameters
+#	1. Make it take nick, password and network as parameters
 #	2. Make NS, CS, MS and maybe OS support
 #	3. Add eggdrop support
 #       4. Add encrypted passwords in config file...

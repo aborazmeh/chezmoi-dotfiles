@@ -2,22 +2,22 @@
 # /FCOUNTRY <URI|IP> prints where a URI or IP is hosted.
 # Installation: Add $whois_fcountry somewhere in your /FORMAT whois line
 
-###### 
+######
 # Copyright (c) 2008 Stefan Jakobs
 #
 # This program is free software; you can redistribute it and/or
 # modify it under the terms of the GNU General Public License
 # as published by the Free Software Foundation; either version 2
 # of the License, or (at your option) any later version.
-# 
+#
 # This program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
-# 
+#
 # You should have received a copy of the GNU General Public License
 # along with this program; if not, write to the Free Software
-# Foundation, Inc., 
+# Foundation, Inc.,
 # 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA
 #
 #####################################################################
@@ -64,14 +64,14 @@ Add \$whois_fcountry somewhere in your \'/FORMAT whois\' line
 sub sig_whois {
   my ($server, $data, $nick, $host) = @_;
   my ($me, $nick, $user, $host) = split(" ", $data);
-  
-  $short_country = $reg->inet_atocc($host); 
+
+  $short_country = $reg->inet_atocc($host);
   if ($short_country) { $last_country = country $short_country; }
   else { $last_country = ""; }
 }
 
 sub expando_whois_country {
-  if (!$short_country) { 
+  if (!$short_country) {
     return ">unknown<";
   } else {
     return $last_country ."\(" .$short_country ."\)";
@@ -93,11 +93,11 @@ sub cmd_country {
       if (!$name) { Irssi::print("$url_ip is hosted in $short"); }
       else { Irssi::print("$url_ip is hosted in $name \($short\)"); }
     }
-  } 
+  }
 }
 
 Irssi::command_bind('fcountry', \&cmd_country);
 Irssi::signal_add_first('event 311', \&sig_whois);
-Irssi::expando_create('whois_fcountry', \&expando_whois_country, 
+Irssi::expando_create('whois_fcountry', \&expando_whois_country,
 		      { 'event 311' => 'None' } );
 print CLIENTCRAP "%B>>%n ".$IRSSI{name}." ".$VERSION." loaded: \'/fcountry help\' for help"

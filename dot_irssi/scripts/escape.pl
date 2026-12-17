@@ -1,4 +1,4 @@
-# Usage: 
+# Usage:
 #  Do /escape (or /esc) just like you would use /lastlog
 #  this then prints the lines, which you can use in /eval.
 #  see /help lastlog for options

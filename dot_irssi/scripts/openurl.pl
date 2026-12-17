@@ -145,7 +145,7 @@ sub launch_url ($) {
 sub new_url ($$$$$) {
     my ($server, $channel, $nick, $text, $url) = @_;
     $recent = 1 if ($recent > Irssi::settings_get_int('openurl_max_urls'));
-    # Check for existance of URL
+    # Check for existence of URL
     my $i = 1;
     foreach (@urls) {
 	if ($text eq $_->{text} && $channel eq $_->{channel}) {

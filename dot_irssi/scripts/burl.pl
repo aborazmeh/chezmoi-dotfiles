@@ -1,7 +1,7 @@
 # $Id: burl.pl,v 1.7 2003/03/26 13:41:11 hugo Exp $
 #
 # This script is a code fork of Jean-Yves Lefort's url.pl, version 0.54.
-# See http://void.adminz.be/ 
+# See http://void.adminz.be/
 
 use Irssi 20020121.2020 ();
 use URI::Escape;
@@ -88,7 +88,7 @@ my @items;
 sub expand {
   my ($string, %format) = @_;
   my ($len, $attn, $repl) = (length $string, 0);
-  
+
   $format{'%'} = '%';
 
   for (my $i = 0; $i < $len; $i++) {
@@ -106,7 +106,7 @@ sub expand {
       $repl .= $char;
     }
   }
-  
+
   return $repl;
 }
 # -verbatim- end
@@ -219,7 +219,7 @@ EOF
 	. HTML::Entities::encode($_->{url}) . "</a>$_->{post_url}</td></tr>\n"
 	or return $!;
   }
-  
+
   print FILE <<'EOF' or return $!;
       </table>
     </center>

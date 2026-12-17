@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 # Copyright (c) 2009 by Bazerka <bazerka@quakenet.org>
 #
 # This program is free software; you can redistribute it and/or modify
@@ -48,7 +46,7 @@ except ImportError:
 
 try:
     import time, datetime
-except ImportError, message:   
+except ImportError, message:
     print "Missing package(s) for %s: %s" % (SCRIPT_NAME, message)
     import_ok = False
 
@@ -129,7 +127,7 @@ def numeric_handler(numeric, data, buffer):
         debug('Unknown numeric: %s' % numeric)
     if print_format and print_data and buffer:
         print_output(print_format, print_data, buffer)
-                                                    
+
 def debug(s, prefix='debug', buffer=''):
     weechat.prnt(buffer, '%s: %s' %(prefix, s))
 
@@ -147,7 +145,7 @@ def print_output(stringformat, values, buffer):
     if stringformat:
         stringformat = '%s%s' % ('%(CD)s[%(CN)s%(nick)s%(CD)s] ',stringformat)
         output = formats['P'] + stringformat % formats
-        weechat.prnt(buffer, output)                    
+        weechat.prnt(buffer, output)
 
 def split_signal_data(sig_data):
     data = []
@@ -169,7 +167,7 @@ def find_query_buffer(nick, server):
     if buffer == server_buffer:
         buffer = weechat.current_buffer()
     return buffer
-    
+
 def is_server_buffer(buffer):
     buff_name = weechat.buffer_get_string(buffer, 'name')
     if buff_name[0:7] == 'server.':
@@ -191,11 +189,11 @@ def whois_modifier_cb(data, modifier, modifier_data, string):
 
 
 if __name__ == '__main__' and import_ok:
-    if weechat.register(SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION, SCRIPT_LICENSE, SCRIPT_DESC, "", ""): 
+    if weechat.register(SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION, SCRIPT_LICENSE, SCRIPT_DESC, "", ""):
         for option, default_value in settings.iteritems():
             if not weechat.config_is_set_plugin(option):
                 weechat.config_set_plugin(option, default_value)
-        for numeric in [301,307,310,311,312,313,314,317,318,319,320,338,330,369,378,379,401,406,671]: 
+        for numeric in [301,307,310,311,312,313,314,317,318,319,320,338,330,369,378,379,401,406,671]:
             weechat.hook_modifier('irc_in_%d' % numeric, 'whois_modifier_cb', '')
 
 

@@ -34,7 +34,7 @@ command_bind(
 
 sub tinyurl {
 	my $url = shift;
-        
+
         #added to fix URLs containing a '&'
         $url=url_encode($url);
 
@@ -53,7 +53,7 @@ sub tinyurl {
 	}
 }
 
-#added because the URL was not being url_encoded. This would cause only 
+#added because the URL was not being url_encoded. This would cause only
 #the portion of the URL before the first "&" to be properly sent to tinyurl.
 sub url_encode {
         my $url = shift;
@@ -62,7 +62,7 @@ sub url_encode {
 }
 
 sub get_tiny_url($) {
-	
+
 	my $tiny_url_body = shift;
 	$tiny_url_body =~ /(.*)(tinyurl\svalue=\")(.*)(\")(.*)/;
 

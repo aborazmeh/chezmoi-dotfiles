@@ -16,7 +16,7 @@
 #
 #
 #######################################################################
-# I'd like to thank Bumby <bumby@evilninja.org> for his impc script,  #
+# I'd like to thank Bumpy <bumby@evilninja.org> for his impc script,  #
 # which helped me a lot with making this script.                      #
 #######################################################################
 # Type "/np help" for a help page!                                    #
@@ -211,4 +211,3 @@ Irssi::settings_add_str('mpd', 'mpd_alt_text', 'np: %FILENAME');
 
 Irssi::command_bind np        => \&np;
 Irssi::command_bind 'np help' => \&help;
-

@@ -144,7 +144,7 @@ local g = {
    config = {},
    active = false,
    list = "",
-   bar_items = { 
+   bar_items = {
       list = { "index", "nick", "url", "time", "duplicate",
                "message", "buffer_name", "buffer_number"},
       extra = { "title", "help", "status", "search"}

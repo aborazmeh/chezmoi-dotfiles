@@ -87,7 +87,7 @@ antigen () {
 
   [[ "$bundle_name" =~ '.*/(.*/.*).*$' ]] && bundle_name=$match[1]
   bundle_name="${bundle_name%.git*}"
-  
+
   if [[ -n $bundle_branch ]]; then
     bundle_name="$bundle_name@$bundle_branch"
   fi
@@ -120,7 +120,7 @@ antigen () {
 #   String if record is found
 -antigen-find-record () {
   local bundle=$1
-  
+
   if [[ $# -eq 0 ]]; then
     return 1
   fi
@@ -338,7 +338,7 @@ antigen () {
   if [[ $errors == 0 ]]; then
     echo "Done."
   else
-    echo "An error ocurred!"
+    echo "An error occurred!"
   fi
   echo
 
@@ -350,10 +350,10 @@ antigen () {
 
   echo
   if [[ $errors == 0 ]]; then
-    echo "Bundles migrated successfuly."
+    echo "Bundles migrated successfully."
     rm $log
   else
-    echo "Some errors occured. Review migration log in '$log'."
+    echo "Some errors occurred. Review migration log in '$log'."
   fi
   antigen-reset
 }
@@ -366,7 +366,7 @@ antigen () {
 # - 'update=true|false'
 # - 'verbose=true|false'
 #
-# Returns true|false Whether cloning/pulling was succesful
+# Returns true|false Whether cloning/pulling was successful
 -antigen-ensure-repo () {
   # Argument defaults. Previously using ${1:?"missing url argument"} format
   # but it seems to mess up with cram
@@ -547,7 +547,7 @@ antigen () {
     echo "${(j:\n:)bundle_files}"
     return
   fi
-  
+
   # Add to PATH (binary bundle)
   echo "$location"
   return
@@ -561,7 +561,7 @@ antigen () {
 #   -antigen-load "bundle-url" ["location"] ["make_local_clone"] ["btype"]
 #
 # Returns
-#   Integer. 0 if success 1 if an error ocurred.
+#   Integer. 0 if success 1 if an error occurred.
 -antigen-load () {
   local url="$1"
   local loc="$2"
@@ -996,7 +996,7 @@ antigen-cleanup () {
     return 0
   fi
 
-  # Find directores in ANTIGEN_BUNDLES, that are not in the bundles record.
+  # Find directories in ANTIGEN_BUNDLES, that are not in the bundles record.
   typeset -a unused_clones clones
 
   local url record clone
@@ -1067,7 +1067,7 @@ EOF
 }
 # Antigen command to load antigen configuration
 #
-# This method is slighlty more performing than using various antigen-* methods.
+# This method is slightly more performing than using various antigen-* methods.
 #
 # Usage
 #   Referencing an antigen configuration file:
@@ -1109,7 +1109,7 @@ antigen-init () {
   done
 }
 
-# List instaled bundles either in long (record), short or simple format.
+# List installed bundles either in long (record), short or simple format.
 #
 # Usage
 #    antigen-list [--short|--long|--simple]
@@ -1281,7 +1281,7 @@ antigen-selfupdate () {
   )
 }
 antigen-snapshot () {
-  local snapshot_file="${1:-antigen-shapshot}"
+  local snapshot_file="${1:-antigen-snapshot}"
 
   # The snapshot content lines are pairs of repo-url and git version hash, in
   # the form:
@@ -1328,7 +1328,7 @@ antigen-snapshot () {
 #   antigen-theme zsh/theme[.zsh-theme]
 #
 # Returns
-#   0 if everything was succesfully
+#   0 if everything was successfully
 antigen-theme () {
   local record
   local result=0

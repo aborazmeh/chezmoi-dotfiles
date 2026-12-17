@@ -59,7 +59,7 @@ sub set_prompt {
 		Irssi::gui_input_set_pos($prompt->{pos});
 	} else {
 		Irssi::gui_input_set('');
-	}	
+	}
 }
 
 Irssi::signal_add_last 'window changed' => sub {
@@ -79,7 +79,7 @@ sub UNLOAD {
 # needed when switching windows by command
 Irssi::signal_add_first 'gui key pressed' => sub {
 	my ($key) = @_;
-	
+
 	if ($key == 10 && ! $in_command) {
 		$win_before_command = winkey(Irssi::active_win);
 		$win_before_command_deleted = 0;
@@ -90,7 +90,7 @@ Irssi::signal_add_first 'gui key pressed' => sub {
 		}
 		$in_command = 0;
 		my $win_after_command = winkey(Irssi::active_win);
-		
+
 		if ($win_before_command != $win_after_command) {
 			if (! $win_before_command_deleted) {
 				$prompts{$win_before_command} = get_prompt();

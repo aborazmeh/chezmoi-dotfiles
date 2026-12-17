@@ -22,7 +22,7 @@ with open(history_file) as history_fp:
             history_idx = int(idx_fp.read())
             if history_idx > len(history):
                 history_idx = len(history) - 1
-    except BaseException as ex:
+    except BaseException:
         history_idx = len(history) - 1
 
     if sys.argv[1] == "forward":

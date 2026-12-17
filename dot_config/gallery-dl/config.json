@@ -1,14 +1,10 @@
 {
   "extractor": {
     "instagram": {
-      "cookies": [
-        "chrome"
-      ]
+      "cookies": ["chrome"]
     },
     "patreon": {
-      "cookies": [
-        "chrome"
-      ]
+      "cookies": ["chrome"]
     },
     "twitter": {
       "cookies": ["chrome"]

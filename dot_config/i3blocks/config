@@ -1,4 +1,4 @@
-[exchage]
+[exchange]
 command=echo -n `$HOME/scripts/i3blocks/exchange USDTRY EURTRY USDSYP`
 interval=3600
 markup=pango
@@ -29,7 +29,7 @@ markup=pango
 [wifi]
 command=$HOME/scripts/wifi i3blocks
 interval=10
-label= 
+label=
 
 [memory]
 command=$HOME/scripts/i3blocks/memory

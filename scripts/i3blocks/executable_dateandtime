@@ -17,7 +17,7 @@ function next_calendar() {
     gregorian) CAL=hijri;;
     hijri) CAL=jalali;;
     *) CAL=gregorian;;
-  esac  
+  esac
 
   echo $CAL > "${FILENAME}"
   CALENDAR=$(<"${FILENAME}")
@@ -48,7 +48,7 @@ function long_date() {
     hijri) hijri_date;;
     jalali) jdate +%E;;
     *) date +%A,\ %d\ %B\ %Y;;
-  esac  
+  esac
 }
 
 while getopts f:c option

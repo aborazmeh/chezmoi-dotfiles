@@ -73,7 +73,7 @@
 
 # *** Major
 # - plugin support (https://github.com/qutebrowser/qutebrowser/issues/30)
-#   - security: secure pasword fill plugin, decentraleyes, cookie auto delete
+#   - security: secure password fill plugin, decentraleyes, cookie auto delete
 #     (dedicated issue:
 #     https://github.com/qutebrowser/qutebrowser/issues/1660), privacy badger
 #     (a ghosterey/disconnect/privacy badger equivalent), agent
@@ -131,8 +131,9 @@
 
 # import setproctitle
 # setproctitle.setproctitle('qutebrowser')
-from qutebrowser.config.configfiles import ConfigAPI  # noqa: F401,E501 pylint: disable=unused-import
 from qutebrowser.config.config import ConfigContainer  # noqa: F401,E501 pylint: disable=unused-import
+from qutebrowser.config.configfiles import ConfigAPI  # noqa: F401,E501 pylint: disable=unused-import
+
 config = config  # type: ConfigAPI # noqa: F821 pylint: disable=E0602,C0103
 c = c  # type: ConfigContainer # noqa: F821 pylint: disable=E0602,C0103
 
@@ -141,7 +142,7 @@ c = c  # type: ConfigContainer # noqa: F821 pylint: disable=E0602,C0103
 config.load_autoconfig(False)
 
 # ** General
-c.content.blocking.method = 'both'
+c.content.blocking.method = "both"
 # Automatically enter insert mode if an editable element is focused
 # after loading the page.
 c.input.insert_mode.auto_load = True
@@ -149,24 +150,40 @@ c.input.insert_mode.auto_load = True
 c.input.insert_mode.auto_leave = True
 
 # ** Language
-c.content.default_encoding = 'utf-8'
+c.content.default_encoding = "utf-8"
 # install via `/usr/share/qutebrowser/scripts/dictcli.py install {lang_code}`
 c.spellcheck.languages = [
-  'en-US',
-  # 'ar',
-  'tr-TR',
+    "en-US",
+    # 'ar',
+    "tr-TR",
 ]
 # Value to send in the `Accept-Language` header.
-c.content.headers.accept_language = 'en-US,en,ar,tr;q=0.8,fi;q=0.6'
+c.content.headers.accept_language = "en-US,en,ar,tr;q=0.8,fi;q=0.6"
 
 # ** External File Handler
-c.fileselect.handler = 'external'
+c.fileselect.handler = "external"
 # c.fileselect.single_file.command = ['foot', 'ranger', '--choosefiles', '{}']
 # c.fileselect.multiple_files.command = ['foot', 'ranger', '--choosefiles', '{}']
 # c.fileselect.single_file.command = ['kitty', 'sh', '-c', 'xplr > {}']
 # c.fileselect.multiple_files.command = ['kitty', 'sh', '-c', 'xplr > {}']
-c.fileselect.single_file.command = ['alacritty', '--class', 'ranger-choosefiles,ranger', '-e', 'ranger', '--choosefile', '{}']
-c.fileselect.multiple_files.command = ['alacritty', '--class', 'ranger-choosefiles,ranger', '-e', 'ranger', '--choosefiles', '{}']
+c.fileselect.single_file.command = [
+    "alacritty",
+    "--class",
+    "ranger-choosefiles,ranger",
+    "-e",
+    "ranger",
+    "--choosefile",
+    "{}",
+]
+c.fileselect.multiple_files.command = [
+    "alacritty",
+    "--class",
+    "ranger-choosefiles,ranger",
+    "-e",
+    "ranger",
+    "--choosefiles",
+    "{}",
+]
 
 # ** Session
 # always restore opened sites when opening qutebrowser
@@ -177,14 +194,14 @@ c.session.lazy_restore = True
 # open new tabs (middleclick/ctrl+click) in the background
 c.tabs.background = True
 # select previous tab instead of next tab when deleting current tab
-c.tabs.select_on_remove = 'prev'    # prev / next / last
+c.tabs.select_on_remove = "prev"  # prev / next / last
 # open unrelated tabs after the current tab not last
-c.tabs.new_position.unrelated = 'next'
+c.tabs.new_position.unrelated = "next"
 c.tabs.min_width = 200
 c.tabs.mousewheel_switching = True
 # Width of the progress indicator (0 to disable).
 # c.tabs.width.indicator = 0
-c.tabs.title.format = '{index}{private}{title_sep}{current_title}'
+c.tabs.title.format = "{index}{private}{title_sep}{current_title}"
 
 # Behavior when the last tab is closed.
 # Valid values:
@@ -193,25 +210,25 @@ c.tabs.title.format = '{index}{private}{title_sep}{current_title}'
 #   - startpage: Load the start page.
 #   - default-page: Load the default page.
 #   - close: Close the window.
-c.tabs.last_close = 'startpage'
+c.tabs.last_close = "startpage"
 
 # ** Command Aliases
 c.aliases = {
-  **c.aliases,
-  **{
-    'h': 'help',
-    'q': 'quit',
-    'w': 'session-save',
-    'wq': 'quit --save',
-    'xa': 'quit --save',
-    'mpv': 'spawn -d mpv --force-window=immediate {url}',
-    # 'nicehash': 'spawn --userscript nicehash',
-    # 'pass': 'spawn -d pass -c',
-  }
+    **c.aliases,
+    **{
+        "h": "help",
+        "q": "quit",
+        "w": "session-save",
+        "wq": "quit --save",
+        "xa": "quit --save",
+        "mpv": "spawn -d mpv --force-window=immediate {url}",
+        # 'nicehash': 'spawn --userscript nicehash',
+        # 'pass': 'spawn -d pass -c',
+    },
 }
 
 # ** Appearance
-config.source('theme.py')
+config.source("theme.py")
 
 # ** Editor
 # c.editor.command = ['termite', '-e', "vim '{}'"]
@@ -219,16 +236,16 @@ config.source('theme.py')
 # c.editor.command = ['code', '-n', '{file}', '-w']
 # c.editor.command = ['gvim.bat', '-f', '{file}', '-c', 'normal {line}G{column0}l']
 # c.editor.command = ['emacsclient', '-c', '-a', ' ', '+{line}:{column}', '{}']
-c.editor.command = ['gedit', '{}']
+c.editor.command = ["gedit", "{}"]
 
 # ** Hints
 # don't require enter after hint keys
-c.hints.auto_follow = 'always'
+c.hints.auto_follow = "always"
 # c.hints.chars = 'asdfghjklie'
-c.hints.chars = 'arstdhneiowfpluy'
+c.hints.chars = "arstdhneiowfpluy"
 
 # ** Downloads
-c.downloads.location.directory = '~/Downloads'
+c.downloads.location.directory = "~/Downloads"
 c.downloads.location.prompt = False
 # c.downloads.open_dispatcher = 'dl_move {}'
 
@@ -243,14 +260,14 @@ c.downloads.location.prompt = False
 
 # ** Security
 # defaults
-c.content.cookies.accept = 'no-3rdparty'
-c.content.geolocation = 'ask'
+c.content.cookies.accept = "no-3rdparty"
+c.content.geolocation = "ask"
 c.content.headers.do_not_track = True
-c.content.headers.referer = 'same-domain'
-c.content.media.audio_capture = 'ask'
-c.content.media.video_capture = 'ask'
-c.content.media.audio_video_capture = 'ask'
-c.content.desktop_capture = 'ask'
+c.content.headers.referer = "same-domain"
+c.content.media.audio_capture = "ask"
+c.content.media.video_capture = "ask"
+c.content.media.audio_video_capture = "ask"
+c.content.desktop_capture = "ask"
 # c.content.notifications = 'ask'   # FIXME
 # c.content.ssl_strict = 'ask'   # FIXME
 # c.content.javascript.can_access_clipboard = True
@@ -265,7 +282,9 @@ c.content.javascript.enabled = True
 c.content.images = True
 
 # *** User-Agent
-c.content.headers.user_agent = 'Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/119.0'
+c.content.headers.user_agent = (
+    "Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/119.0"
+)
 
 # *** Proxy
 # The proxy to use. In addition to the listed values, you can use a
@@ -273,7 +292,7 @@ c.content.headers.user_agent = 'Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/
 # Valid values:
 #   - system: Use the system wide proxy.
 #   - none: Don't use any proxy
-c.content.proxy = 'none'
+c.content.proxy = "none"
 
 # *** Display PDFs within qutebrowser
 c.content.pdfjs = True
@@ -291,39 +310,39 @@ c.input.partial_timeout = 0
 
 # ** Search Keywords
 c.url.searchengines = {
-  'DEFAULT': 'https://duckduckgo.com/?kam=google-maps&kp=-2&q={}',
-  'am': 'https://smile.amazon.com/s?k={}',
-  'aw': 'https://wiki.archlinux.org/index.php?search={}',
-  'az': 'https://search.azlyrics.com/search.php?q={}',
-  'camel': 'https://camelcamelcamel.com/search?sq={}',
-  'd': 'https://duckduckgo.com/?kam=google-maps&kp=-2&q={}',
-  'dv': 'https://www.deviantart.com/?q={}',
-  'fake': 'https://fakespot.com/analyze?url={}',
-  'g': 'https://www.google.com/search?q={}',
-  'gi': 'https://www.google.com/search?tbm=isch&q={}&tbs=imgo:1',
-  'gn': 'https://news.google.com/search?q={}',
-  'gh': 'https://github.com/search?q={}',
-  'gr': 'https://www.goodreads.com/search?q={}',
-  'hg': 'https://www.haskell.org/hoogle/?hoogle={}',
-  'j': 'https://jisho.org/search/{}',
-  'mal': 'https://myanimelist.net/search/all?q={}',
-  'mus': 'https://www.allmusic.com/search/all/{}',
-  'q': 'https://www.qwant.com/?q=%s{}=web',
-  'r': 'https://www.reddit.com/r/{}/',
-  'rt': 'https://www.rottentomatoes.com/search/?search={}',
-  's': 'https://searx.be/?q={}',
-  'sp': 'https://www.startpage.com/do/search?query={}&prfe=36c84513558a2d34bf0d89ea505333ad25eaad7546bb0b480adc2e9be9271a9b54b2adb3b1f304d3530bea21aa54bdf5',  # noqa: E501
-  't': 'https://www.tumblr.com/search/{}',
-  'ub': 'https://www.urbandictionary.com/define.php?term={}',
-  # other useful yub nub commands: cnv, gim, tiny, ddg, torf, etc.
-  # useful mostly for stuff that combines things like mash, split, weird
-  # piping stuff, etc.
-  'yub': 'https://yubnub.org/parser/parse?command={}',
-  'y': 'https://www.youtube.com/results?search_query={}',
-  'wayback':  'https://web.archive.org/web/*/{}',
-  'w': 'https://en.wikipedia.org/wiki/{}',
-  'yt': 'https://www.youtube.com/results?search_query={}',
-  'zerochan':  'https://www.zerochan.net/{}',
+    "DEFAULT": "https://duckduckgo.com/?kam=google-maps&kp=-2&q={}",
+    "am": "https://smile.amazon.com/s?k={}",
+    "aw": "https://wiki.archlinux.org/index.php?search={}",
+    "az": "https://search.azlyrics.com/search.php?q={}",
+    "camel": "https://camelcamelcamel.com/search?sq={}",
+    "d": "https://duckduckgo.com/?kam=google-maps&kp=-2&q={}",
+    "dv": "https://www.deviantart.com/?q={}",
+    "fake": "https://fakespot.com/analyze?url={}",
+    "g": "https://www.google.com/search?q={}",
+    "gi": "https://www.google.com/search?tbm=isch&q={}&tbs=imgo:1",
+    "gn": "https://news.google.com/search?q={}",
+    "gh": "https://github.com/search?q={}",
+    "gr": "https://www.goodreads.com/search?q={}",
+    "hg": "https://www.haskell.org/hoogle/?hoogle={}",
+    "j": "https://jisho.org/search/{}",
+    "mal": "https://myanimelist.net/search/all?q={}",
+    "mus": "https://www.allmusic.com/search/all/{}",
+    "q": "https://www.qwant.com/?q=%s{}=web",
+    "r": "https://www.reddit.com/r/{}/",
+    "rt": "https://www.rottentomatoes.com/search/?search={}",
+    "s": "https://searx.be/?q={}",
+    "sp": "https://www.startpage.com/do/search?query={}&prfe=36c84513558a2d34bf0d89ea505333ad25eaad7546bb0b480adc2e9be9271a9b54b2adb3b1f304d3530bea21aa54bdf5",  # noqa: E501
+    "t": "https://www.tumblr.com/search/{}",
+    "ub": "https://www.urbandictionary.com/define.php?term={}",
+    # other useful yub nub commands: cnv, gim, tiny, ddg, torf, etc.
+    # useful mostly for stuff that combines things like mash, split, weird
+    # piping stuff, etc.
+    "yub": "https://yubnub.org/parser/parse?command={}",
+    "y": "https://www.youtube.com/results?search_query={}",
+    "wayback": "https://web.archive.org/web/*/{}",
+    "w": "https://en.wikipedia.org/wiki/{}",
+    "yt": "https://www.youtube.com/results?search_query={}",
+    "zerochan": "https://www.zerochan.net/{}",
 }
 
 # ** Bookmarklets/Custom Commands
@@ -344,10 +363,10 @@ c.content.autoplay = False
 # c.zoom.default = '150%'
 
 # * Key Bindings
-config.source('key-bindings.py')
+config.source("key-bindings.py")
 
 # * Per Domain
-config.source('domain-configs.py')
+config.source("domain-configs.py")
 
 # * TODO Greasemonkey
 # supposed to work with qutebrowser

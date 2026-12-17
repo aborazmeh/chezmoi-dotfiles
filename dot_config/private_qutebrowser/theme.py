@@ -1,4 +1,7 @@
-import os, json, dracula
+import json
+import os
+
+import dracula
 
 HOME = os.path.expanduser("~")
 
@@ -12,7 +15,7 @@ def set_theme():
         "user_stylesheets/wikipedia.css",
     ]
     try:
-        with open(f"{HOME}/.cache/wal/colors.json", "r") as fp:
+        with open(f"{HOME}/.cache/wal/colors.json") as fp:
             theme = json.load(fp)
             set_colors(theme)
             set_background(
@@ -20,7 +23,7 @@ def set_theme():
                 theme["special"]["foreground"],
                 theme["special"]["background"],
             )
-    except BaseException as ex:
+    except BaseException:
         dracula.blood(c, {"spacing": {"vertical": 6, "horizontal": 8}})
 
 
@@ -44,7 +47,7 @@ def set_fonts():
 
 
 def set_background(filename, foreground, background):
-    with open(f"{HOME}/.config/qutebrowser/start.html", "r") as start:
+    with open(f"{HOME}/.config/qutebrowser/start.html") as start:
         content = start.read() % (filename, background, foreground)
     with open(f"{HOME}/.config/qutebrowser/blank.html", "w") as blank:
         blank.write(content)
@@ -131,13 +134,8 @@ def set_colors(theme):
     c.colors.webpage.bg = theme["special"]["background"]
 
 
-def load_user_stylesheets():
-    USER_STYLESHEETS = ["user.css"]
-
-
 set_theme()
 set_fonts()
-load_user_stylesheets()
 
 # * Pywal
 # colorsfile = os.path.expanduser('~/.cache/wal/qutebrowser_colors.py')

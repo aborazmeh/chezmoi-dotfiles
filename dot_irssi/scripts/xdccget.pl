@@ -15,7 +15,7 @@
 # 13.04.2002
 # *major improvements
 # *cosmetic changes
-# 
+#
 # 14.04.2002
 # *internal redesign
 # *feature enhancements
@@ -149,7 +149,7 @@ sub event_message_irc_notice {
 	} elsif (/Removed you from the queue/) {
 	    $queue[0]->{'status'} = 4;
 	} else { Irssi::print($_) if ($debug); }
-	
+
 	process_queue();
     }
     if (/#(\d+).+?\d+x \[ *(<?\d+.*?)\] +(.*)$/) {
@@ -251,7 +251,7 @@ sub list_xdcc_queue {
 	    my $hours = int($time / (60*60));
 	    my $minutes = int( ($time-($hours*60*60))/60 );
 	    my $seconds = int( ($time-($hours*60*60)-($minutes*60))  );
-	    
+
 	    $etr = '('.$hours.' hours, '.$minutes.' minutes and '.$seconds.' seconds remaining)' if ($current->{'etr'} > 0);
 	    $info = '['.$current->{'try'}.']'.' '.$etr;
 	}
@@ -322,7 +322,7 @@ sub event_private_message {
 sub event_no_such_nick {
     my ($server, $args, $sender_nick, $sender_address) = @_;
     my ($myself, $nick) = split(/ /, $args, 3);
-    
+
     unless (scalar(@queue) == 0) {
 	if ($nick eq $queue[0]->{'nick'}) {
 	    if ($queue[0]->{'status'} == 1 || $queue[0]->{'status'} == 5) {

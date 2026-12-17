@@ -1,10 +1,10 @@
 use strict;
 use Irssi 20020101.0250 ();
-use vars qw($VERSION %IRSSI); 
+use vars qw($VERSION %IRSSI);
 $VERSION = "2";
 %IRSSI = (
     authors     => "Timo Sirainen, Ian Peters, David Leadbeater",
-    contact	=> "tss\@iki.fi", 
+    contact	=> "tss\@iki.fi",
     name        => "Nick Color",
     description => "assign a different color for each nick",
     license	=> "Public Domain",
@@ -15,7 +15,7 @@ $VERSION = "2";
 # Settings:
 #   nickcolor_colors: List of color codes to use.
 #   e.g. /set nickcolor_colors 2 3 4 5 6 7 9 10 11 12 13
-#   (avoid 8, as used for hilights in the default theme).
+#   (avoid 8, as used for highlights in the default theme).
 
 my %saved_colors;
 my %session_colors = {};

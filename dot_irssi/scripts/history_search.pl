@@ -55,7 +55,7 @@ Irssi::command_bind('history_search', sub {
 		return;
 	}
 	my $forward = $1 eq '-forward';
-	
+
 	if (! $enabled) {
 		$enabled = 1;
 		$prev_typed = '';
@@ -77,38 +77,38 @@ Irssi::command_bind('history_search', sub {
 
 Irssi::signal_add_last 'gui key pressed' => sub {
 	my ($key) = @_;
-	
+
 	if ($key == 10 || $key == 27) { # enter or escape
 		$enabled = 0;
 	}
 
 	return unless $enabled;
-	
+
 	# get the content of the input line
 	my $prompt = Irssi::parse_special('$L');
 	my $pos = Irssi::gui_input_get_pos();
-	
+
 	# stop if the cursor is before the position where the typing started (e.g. if user pressed backspace more than he typed characters)
 	if ($pos < $prev_startpos) {
 		$enabled = 0;
 		return;
 	}
-	
+
 	# get the part of the input line that the user typed (strip the part before and after which this script added)
 	my $typed = substr($prompt, $prev_startpos, ($pos-$prev_startpos));
-	
+
 	if ($typed ne $prev_typed) { # something changed
 		# find matches
 		find_matches($typed);
-		
+
 		# start searching from the end again
 		$current_match_index = scalar(@matches) - 1;
 	}
-	
+
 	# if nothing was found, just show what the user typed
 	# else, show the current match
 	my $result = ($current_match_index == -1) ? $typed : $matches[$current_match_index];
-		
+
 	# update the input line
 	my $startpos = index(lc($result), lc($typed));
 	Irssi::gui_input_set($result);

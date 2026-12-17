@@ -12,7 +12,7 @@ $VERSION = '2003021201';
     license     => 'GPLv2',
     modules     => 'Date::Format File::Glob',
     changed     => $VERSION,
-);  
+);
 
 use Irssi 20020324;
 use Date::Format;
@@ -61,4 +61,3 @@ sub sig_window_item_new ($$) {
 Irssi::settings_add_int($IRSSI{name}, 'queryresume_lines', 10);
 
 Irssi::signal_add('window item new', 'sig_window_item_new');
-

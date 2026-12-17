@@ -36,9 +36,9 @@ Irssi::signal_add_priority("message public", sub {
 
 		my $lastpublic = $view->get_bookmark('lastpublic');
 		if ($lastpublic && $secondlast->{'_irssi'} == $lastpublic->{'_irssi'}) { # no line between 2 previous publics, so we can combine
-		
+
 			my $secondlast_text = $secondlast->get_text(1);
-		
+
 			# remove them
 			$view->remove_line($last);
 			$view->remove_line($secondlast);
@@ -55,6 +55,5 @@ Irssi::signal_add_priority("message public", sub {
 
 	$last_public_check{$win->{refnum}} = $check;
 	$view->set_bookmark_bottom('lastpublic');
-	
-}, Irssi::SIGNAL_PRIORITY_LOW + 1);
 
+}, Irssi::SIGNAL_PRIORITY_LOW + 1);

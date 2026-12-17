@@ -3,7 +3,7 @@
 $VERSION = "20090904"; # Fixed and enhanced by tsaavik (dave000@hellspark.com)
 #
 # Irssi /set Options
-# you can view your current settigns by running "/set shorturl" in Irssi
+# you can view your current settings by running "/set shorturl" in Irssi
 #
 # /set shorturl_debug <on|off>           -- (off) if you have a problem try turning this on to debug
 # /set shorturl_send_to_channel <on|off> -- (off) send the converted tinyurl publicly to everyone in your channels
@@ -13,8 +13,8 @@ $VERSION = "20090904"; # Fixed and enhanced by tsaavik (dave000@hellspark.com)
 # Optional manual usage is
 # /shorturl http://yourlongurl.com/blahblahblah
 
-# No user servicable parts below this line :D
-#--------------------------------------------------------------------- 
+# No user serviceable parts below this line :D
+#---------------------------------------------------------------------
 use strict;
 use vars qw($VERSION %IRSSI);
 
@@ -37,8 +37,8 @@ use Irssi::Irc;
 use LWP::Simple;
 use LWP::UserAgent;
 
-# Each one of these have different methods of 
-# getting a url back. So dont go adding any 
+# Each one of these have different methods of
+# getting a url back. So dont go adding any
 # others unless you wish to write in the retrieval
 # code for it. Or email me. -
 my @lookups = ("tinyurl", "metamark");
@@ -47,7 +47,7 @@ my @lookups = ("tinyurl", "metamark");
 my ($min_url_length, $send_to_channel, $debug, $channel_list);
 
 sub setuphandler{
-   # The script no longers sends translations to channel by default
+   # The script no longer sends translations to channel by default
    # You can enable the older functionality here.
    # it is controlled via the irssi /set command (see above)
    Irssi::settings_add_bool("shorturl", "shorturl_send_to_channel", 0);
@@ -70,7 +70,7 @@ sub setuphandler{
    my $old_min_url_length=$min_url_length;
    $min_url_length=Irssi::settings_get_int("shorturl_min_url_length");
    if ($min_url_length != $old_min_url_length) {
-      print "shorturl: min_url_length sucessfully set to $min_url_length";
+      print "shorturl: min_url_length successfully set to $min_url_length";
    }
 
    # Debug messages (prints what url shorterner is used, error messages, etc)
@@ -87,7 +87,7 @@ sub setuphandler{
          $debug=0;
       }
    }
-   
+
 }
 
 sub InjectUrl {
@@ -113,7 +113,7 @@ sub GotUrl {
       Irssi::print("Not connected to server");
       return;
     }
-	return unless(goodchan($target));	
+	return unless(goodchan($target));
 	$data =~ s/^\s+//;
 	$data =~ s/\s+$//;
 	my @urls = ();
@@ -126,7 +126,7 @@ sub GotUrl {
 	deb("$target triggered GotUrl() with url: $data");
 
 	# split on whitespace and get the url(s) out
-	# done this way in case there are more than 
+	# done this way in case there are more than
 	# one url per line.
 	foreach(split(/\s/, $data)) {
 		if (($_ =~ /^http\:/) || ($_ =~ /^https\:/)){
@@ -151,7 +151,7 @@ sub GotUrl {
 		#Minimum url length.
 		return unless (count($_) > $min_url_length);
 		@chars = split(//, $_);
-		
+
 		# Originally I used uri_escape() for this
 		# But tinyurl didnt like it.. might be because
 		# of the post method I was using at the time.
@@ -183,7 +183,7 @@ sub GotUrl {
          deb("tinyurl(\$server, $target, $result)");
  			tinyurl($server, $target, $result);
 		}
-		
+
 	}
 	return;
 }
@@ -209,7 +209,7 @@ sub tinyurl {
    }
 }
 
-# conditinal print.
+# conditional print.
 sub deb($) {
 	Irssi::print(shift) if ($debug == 1);
 }
@@ -221,7 +221,7 @@ sub count($) {
 	return($#array + 1);
 }
 
-# Checks if we should be translating 
+# Checks if we should be translating
 # urls for the requesting channel.
 # returns True if the list is not set
 # thus, it will translate for ALL channels.
@@ -236,10 +236,8 @@ sub goodchan {
 	return undef;
 }
 
-setuphandler(); #initilize variables on first run
+setuphandler(); #initialize variables on first run
 Irssi::signal_add("setup changed", "setuphandler");
 Irssi::signal_add_last("message public", "GotUrl");
 Irssi::signal_add_last("ctcp action", "GotUrl");
 Irssi::command_bind('shorturl', 'InjectUrl');
-
-

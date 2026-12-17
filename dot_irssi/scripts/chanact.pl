@@ -34,11 +34,11 @@ $VERSION = "0.5.14";
 #                     chanact_filter_windowlist basis
 # Jan 'jast' Krueger <jast@heapsort.de>, 2004-06-22
 # Ivo Timmermans <ivo@o2w.nl>	win->{hilight} patch
-# 
+#
 #########
 # USAGE
 ###
-# 
+#
 # copy the script to ~/.irssi/scripts/
 #
 # In irssi:
@@ -71,7 +71,7 @@ $VERSION = "0.5.14";
 #		/window list
 #
 # To make your bindings permanent you will need to save the config and layout
-# before quiting irssi:
+# before quitting irssi:
 #
 # 		/save
 # 		/layout save
@@ -96,14 +96,14 @@ $VERSION = "0.5.14";
 #		    $C : Channel
 #		    $N : Number of the Window
 #		    $M : Mode in that channel
-#		    $H : Start highlightning
-#		    $S : Stop highlightning
+#		    $H : Start highlighting
+#		    $S : Stop highlighting
 #		* example:
-#		
+#
 #		      /set chanact_display $H$N:$M.$S$C
-#		      
+#
 #		    will give you on #irssi.de if you have voice
-#		    
+#
 #		      [3:+.#irssi.de]
 #
 #		    with '3:+.' highlighted and the channel name printed in regular color
@@ -111,7 +111,7 @@ $VERSION = "0.5.14";
 # /set chanact_display_alias <string>
 #   as 'chanact_display' but is used if the window has an alias and
 #   'chanact_show_alias' is set to on.
-# 
+#
 # /set chanact_show_names <ON|OFF>
 #		* ON  : show the channelnames after the number/alias
 #		* OFF : don't show the names
@@ -122,7 +122,7 @@ $VERSION = "0.5.14";
 #                         that many characters of the proper name
 #
 # /set chanact_show_alias <ON|OFF>
-#		* ON  : show the aliase instead of the refnum
+#		* ON  : show the alias instead of the refnum
 #		* OFF : shot the refnum
 #
 # /set chanact_header <str>
@@ -130,11 +130,11 @@ $VERSION = "0.5.14";
 # 	          Defaults to: "Act: "
 #
 # /set chanact_separator <str>
-#		* <str> : Charater to use between the channel entries
+#		* <str> : Character to use between the channel entries
 #
 # /set chanact_autorenumber <ON|OFF>
 #		* ON  : Move the window automatically to first available slot
-#		        starting from "chanact_renumber_start" when assigning 
+#		        starting from "chanact_renumber_start" when assigning
 #		        an alias to window. Also moves the window back to a
 #		        first available slot from refnum 1 when the window
 #		        loses it's alias.
@@ -153,7 +153,7 @@ $VERSION = "0.5.14";
 # 		             beginning of the channel name.
 # 		* example  :
 # 		    To shorten a lot of debian channels:
-# 		    
+#
 # 			/set chanact_remove_prefix deb(ian.(devel-)?)?
 #
 # /set chanact_filter <int>
@@ -167,7 +167,7 @@ $VERSION = "0.5.14";
 #		* <string> : space-separated list of windows for which to use
 #			     chanact_filter_windowlist_level instead of
 #			     chanact_filter.
-#			     
+#
 #			     Alternatively, an entry can be postfixed with
 #			     a comma (',') and the level to use for that
 #			     window.
@@ -232,7 +232,7 @@ sub chanact {
 	if ($needRemake) {
 		remake();
 	}
-	
+
 	$item->default_handler($get_size_only, $actString, undef, 1);
 }
 
@@ -286,7 +286,7 @@ sub calculate_levels(@) {
 # this is the real creation method
 sub remake() {
 	my ($afternumber,$finish,$hilight,$mode,$number,$display,@windows);
-	my $separator = Irssi::settings_get_str('chanact_separator'); 
+	my $separator = Irssi::settings_get_str('chanact_separator');
 	my $abbrev = Irssi::settings_get_int('chanact_abbreviate_names');
 	my $remove_prefix = Irssi::settings_get_str('chanact_remove_prefix');
 	my $remove_hash = Irssi::settings_get_bool('chanact_remove_hash');
@@ -303,7 +303,7 @@ sub remake() {
 
 		my $active = $win->{active};
 
-		# define $type to emtpy string and overwrite if we do have an
+		# define $type to empty string and overwrite if we do have an
 		# active item. we need this to display windows without active
 		# items e.g. '(status)'
 		my $type = "";
@@ -321,13 +321,13 @@ sub remake() {
 		# alright, the activity is important, let's show the window
 		# after a bit of additional processing.
 
-		# (status) is an awfull long name, so make it short to 'S'
+		# (status) is an awful long name, so make it short to 'S'
 		# some people don't like it, so make it configurable
 		if (Irssi::settings_get_bool('chanact_chop_status')
 		    && $name eq "(status)") {
 			$name = "S";
 		}
-	
+
 		# check if we should show the mode
 		$mode = "";
 		if ($type eq "CHANNEL") {
@@ -339,7 +339,7 @@ sub remake() {
 
 			my $nick = $channel->nick_find($server->{nick});
 			!ref($nick) && next;
-			
+
 			if ($nick->{op}) {
 				$mode = "@";
 			} elsif ($nick->{voice}) {
@@ -370,13 +370,13 @@ sub remake() {
 			$name =~ s/^[&#+!=]//;
 		}
 
-		if (Irssi::settings_get_bool('chanact_show_alias') == 1 && 
+		if (Irssi::settings_get_bool('chanact_show_alias') == 1 &&
 				$win->{name} =~ /^([a-zA-Z+]):(.+)$/) {
 			$number = "$1";
-			$display = Irssi::settings_get_str('chanact_display_alias'); 
+			$display = Irssi::settings_get_str('chanact_display_alias');
 		} else {
 			$number = $win->{refnum};
-			$display = Irssi::settings_get_str('chanact_display'); 
+			$display = Irssi::settings_get_str('chanact_display');
 		}
 
 		# fixup { and } in nicks, those are used by irssi themes
@@ -389,7 +389,7 @@ sub remake() {
 	if ($actString ne "") {
 		# Remove the last separator
 		$actString =~ s/$separator$//;
-		
+
 		$actString = "{sb ".Irssi::settings_get_str('chanact_header').$actString."}";
 	}
 
@@ -450,8 +450,8 @@ sub cmd_window_unalias {
 	}
 
 	# set the windowname back to it's old one. We don't bother checking
-	# for a vaild name here, as we want to remove the current one and if
-	# worse comes to wors set an empty one.
+	# for a valid name here, as we want to remove the current one and if
+	# worse comes to worse set an empty one.
 	$win->set_name($name);
 
 	# if autorenumbering is off, we are done.
@@ -499,20 +499,20 @@ sub cmd_window_alias {
 	cmd_window_unalias($data, $server, $witem);
 
 	my $winnum = $window->{refnum};
-	
+
 	if (Irssi::settings_get_bool('chanact_autorenumber') == 1 &&
 			$window->{refnum} < $rn_start) {
 		my $old_refnum = $window->{refnum};
 
 		$winnum = $rn_start;
- 
+
 		# Find the first available slot and move the window
 		while (Irssi::window_find_refnum($winnum) ne "") { $winnum++; }
 		$window->set_refnum($winnum);
-		
+
 		Irssi::print("Moved the window from $old_refnum to $winnum");
 	}
-	
+
 	my $winserver = $window->{active_server}->{tag};
 	my $winhandle = "$winserver/$winname";
 	# cmd_window_unalias relies on a certain format here
@@ -606,7 +606,7 @@ Irssi::signal_add('nick mode changed', 'chanactHasChanged');
 # 		+ sort channels by activity, see
 # 		  https://bc-bd.org/trac/irssi/ticket/5, based on a patch by jan
 # 		  krueger
-# 		+ fixed chrash on /exec -interactive, see
+# 		+ fixed crash on /exec -interactive, see
 # 		https://bc-bd.org/trac/irssi/ticket/7
 #
 # 	- changes by Jan 'jast' Krueger <jast@heapsort.de>, 2004-06-22
@@ -623,16 +623,16 @@ Irssi::signal_add('nick mode changed', 'chanactHasChanged');
 #
 # 0.5.6
 # - fixed a bug (#1) reported by Wouter Coekaert
-# 
+#
 # 0.5.5
 # - some speedups from David Leadbeater <dgl@dgl.cx>
-# 
+#
 #
 # 0.5.4
 # - added help for chanact_display_alias
 #
 # 0.5.3
-# - added '+' to the available chars of aliase's
+# - added '+' to the available chars of alias'
 # - added chanact_display_alias to allow different display modes if the window
 #   has an alias
 #
@@ -640,15 +640,15 @@ Irssi::signal_add('nick mode changed', 'chanactHasChanged');
 # - removed unused chanact_show_name settings (thx to Qerub)
 # - fixed $mode display
 # - guarded reference operations to (hopefully) fix errors on server disconnect
-# 
+#
 # 0.5.1
 # - small typo fixed
 #
 # 0.5.0
 # - changed chanact_show_mode to chanact_display. reversed changes from
-#   Qerub through that, but kept funcionality.
+#   Qerub through that, but kept functionality.
 # - removed chanact_color_all since it is no longer needed
-# 
+#
 # 0.4.3
 # - changes by Qerub
 #   + added chanact_show_mode to show the mode just before the channel name
@@ -657,7 +657,7 @@ Irssi::signal_add('nick mode changed', 'chanactHasChanged');
 # - moved Changelog to the end of the file since it is getting pretty big
 #
 # 0.4.2
-# - changed back to old version numbering sheme
+# - changed back to old version numbering scheme
 # - added '=' to Qrczak's chanact_abbreviate_names stuff :)
 # - added chanact_header
 #
