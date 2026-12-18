@@ -14,6 +14,8 @@ packages
 .husky
 .lintstagedrc
 _typos.toml
+.gitlint
+committed.toml
 
 {{- if eq .chezmoi.os "darwin" "linux" }}
   {{- if ne .emacs_framework "spacemacs" }}
