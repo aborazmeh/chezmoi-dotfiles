@@ -55,7 +55,9 @@ repos:
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
     hooks:
-      - id: gitleaks
+      - id: gitleaks-system
+        pass_filenames: false
+
   - repo: https://github.com/crate-ci/committed
     rev: v1.1.12
     hooks:
@@ -89,14 +91,16 @@ repos:
     rev: v0.21.0
     hooks:
       - id: yamlfmt
+        language: system
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.12.0.1
     hooks:
       - id: shellcheck
+        language: system
         exclude: ^dot_xmonad/Examples/xmobar-dmwit\.sh$
 
   - repo: https://github.com/checkmake/checkmake.git
     rev: v0.3.2
     hooks:
-      - id: checkmake
+      - id: checkmake-system
