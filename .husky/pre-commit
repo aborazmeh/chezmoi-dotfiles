@@ -1,4 +1,8 @@
 #!/bin/bash
 
 pnpm exec lint-staged
-pre-commit run
+if command -v prek >/dev/null; then
+  prek run
+elif command -v pre-commit >/dev/null; then
+  pre-commit run
+fi
