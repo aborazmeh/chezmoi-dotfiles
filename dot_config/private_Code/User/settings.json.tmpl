@@ -2,20 +2,14 @@
   "explorer.confirmDragAndDrop": false,
   "svelte.enable-ts-plugin": true,
   "git.confirmSync": false,
-
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
   "[html]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
   },
-  "editor.unicodeHighlight.allowedCharacters": {
-    "\u0131": true,
-  },
-  "editor.unicodeHighlight.ambiguousCharacters": false,
-  "latex-workshop.view.pdf.viewer": "tab",
-  "latex-workshop.latex.autoBuild.run": "never",
-  "git.autofetch": true,
-  "workbench.startupEditor": "none",
-  "editor.unicodeHighlight.nonBasicASCII": false,
   "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[jsonc]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
   },
   "[markdown]": {
@@ -25,7 +19,7 @@
   "[javascript]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
   },
-  "[jsonc]": {
+  "[typescript]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
   },
   "[css]": {
@@ -36,6 +30,35 @@
   },
   "[vue]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[svg]": {
+    "editor.defaultFormatter": "jock.svg",
+  },
+  "[go]": {
+    "editor.defaultFormatter": "golang.go",
+  },
+  "[makefile]": {
+    "editor.defaultFormatter": "owenrumney.make-ls",
+  },
+  "[just]": {
+    "editor.defaultFormatter": "nefrob.vscode-just-syntax",
+  },
+  "[dockercompose]": {
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2,
+    "editor.autoIndent": "advanced",
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+  },
+  "[github-actions-workflow]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+  },
+  "debug.disassemblyView.showSourceCode": false,
+  "[cpp]": {
+    "editor.defaultFormatter": "ms-vscode.cpptools",
+  },
+  "C_Cpp.clang_format_fallbackStyle": "LLVM",
+  "[kanata]": {
+    "editor.defaultFormatter": "rszyma.vscode-kanata",
   },
   "[python]": {
     "editor.tabSize": 4,
@@ -49,6 +72,15 @@
       "source.organizeImports": "explicit",
     },
   },
+  "editor.unicodeHighlight.allowedCharacters": {
+    "\u0131": true,
+  },
+  "editor.unicodeHighlight.ambiguousCharacters": false,
+  "latex-workshop.view.pdf.viewer": "tab",
+  "latex-workshop.latex.autoBuild.run": "never",
+  "git.autofetch": true,
+  "workbench.startupEditor": "none",
+  "editor.unicodeHighlight.nonBasicASCII": false,
   "workbench.colorTheme": "Dark Modern",
   "git.autoRepositoryDetection": "openEditors",
   "git.detectSubmodules": false,
@@ -132,9 +164,6 @@
   "editor.fontLigatures": true,
   "terminal.integrated.fontFamily": "FiraCode Nerd Font, Fira Code, Consolas, 'Courier New', monospace",
   "terminal.integrated.fontLigatures.enabled": true,
-  "[typescript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
-  },
   "js/ts.suggest.paths": false,
   "peacock.favoriteColors": [
     {
@@ -203,7 +232,6 @@
     "jupyter-notebook": "left",
   },
   "editor.rulers": [72, 80, 120],
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnPaste": true,
   "prettier.requireConfig": true,
   "[shellscript]": {
@@ -767,23 +795,6 @@
   ],
   "python.defaultInterpreterPath": "/bin/python3",
   "python.analysis.typeCheckingMode": "standard",
-  "[dockercompose]": {
-    "editor.insertSpaces": true,
-    "editor.tabSize": 2,
-    "editor.autoIndent": "advanced",
-    "editor.defaultFormatter": "redhat.vscode-yaml",
-  },
-  "[github-actions-workflow]": {
-    "editor.defaultFormatter": "redhat.vscode-yaml",
-  },
-  "debug.disassemblyView.showSourceCode": false,
-  "[cpp]": {
-    "editor.defaultFormatter": "ms-vscode.cpptools",
-  },
-  "C_Cpp.clang_format_fallbackStyle": "LLVM",
-  "[kanata]": {
-    "editor.defaultFormatter": "rszyma.vscode-kanata",
-  },
   "json.schemaDownload.trustedDomains": {
     "https://schemastore.azurewebsites.net/": true,
     "https://raw.githubusercontent.com/microsoft/vscode/": true,
@@ -810,4 +821,5 @@
   "kilo-code.new.agentWorkStyle": "skipped",
   "terminal.integrated.initialHint": false,
   "workbench.experimental.modernUI": false,
+  "liveServer.settings.donotShowInfoMsg": true,
 }
