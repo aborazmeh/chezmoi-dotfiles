@@ -451,6 +451,7 @@ assign [app_id="org.kde.angelfish"] $ws_web
 assign [app_id="zen"] $ws_web
 assign [class="[Bb]rave-browser"] $ws_web
 assign [app_id="[Bb]rave-browser"] $ws_web
+assign [class="install4j-burp-StartBurp"] $ws_web
 
 assign [title="LibreOffice"] $ws_office
 assign [app_id="libreoffice-startcenter"] $ws_office
@@ -644,6 +645,8 @@ for_window [app_id="com.intellij.updater.Runner install /home/.+?/android-studio
 for_window [app_id="protonvpn-app"] floating enable
 for_window [class="libreoffice-calc" title="Save as"] floating enable
 for_window [class="libreoffice-calc|^LibreOffice.*" title="Text Import - .*"] floating enable
+for_window [app_id="ord.kde.discover" title="Updates — Discover"] floating enable
+for_window [class="install4j-Installer.*" title="Setup - Burp Suite .*"] floating enable
 
 # Misc
 # for_window [urgent="latest"] focus
