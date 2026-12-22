@@ -16,7 +16,6 @@ linux = [
   "btop",
   "procs",
   "nnn",
-  "atuin",
   "wlsunset",
   "ripgrep",
   "git-delta",
