@@ -1,7 +1,10 @@
+{{ $locale := .locale -}}
 {{ $filename := printf "%s/.local/share/holidays/holidays.jsonl" .cxt.chezmoi.homeDir -}}
 {{ range $idx, $h := (include $filename | trim | splitList "\n") -}}
 {{ with fromJson . -}}
+{{ if eq .locale $locale -}}
 holiday.{{ .locale }}{{ $idx }}.name={{ .description }}
 holiday.{{ .locale }}{{ $idx }}.date={{ .date | replaceAllRegex "-" "" }}
+{{ end -}}
 {{ end -}}
 {{ end -}}
