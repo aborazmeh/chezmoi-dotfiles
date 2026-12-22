@@ -1,5 +1,8 @@
 source $HOME/.zsh/environment-variables.zsh
-source $HOME/.zsh/bundles.zsh
+if [[ -z ${ZSH_BUNDLES_LOADED:-} ]]; then
+  source $HOME/.zsh/bundles.zsh
+  ZSH_BUNDLES_LOADED=1
+fi
 source $HOME/.zsh/zsh-options.zsh
 source $HOME/.zsh/aliases.zsh
 source $HOME/.zsh/unalias.zsh
@@ -21,7 +24,6 @@ source $HOME/.zshrc.local
 # exec tmux
 # fi
 
-# FIXME
 # Init zoxide
 eval "$(zoxide init zsh)"
 
@@ -37,7 +39,7 @@ atuin_setup() {
   bindkey -M viins '^[OA' atuin-up-search-viins
 }
 
-zvm_after_init_commands+=(atuin_setup)
+(( ${zvm_after_init_commands[(Ie)atuin_setup]} )) || zvm_after_init_commands+=(atuin_setup)
 
 zvm_after_lazy_keybindings() {
   bindkey -M vicmd '/' atuin-search-vicmd
@@ -45,7 +47,12 @@ zvm_after_lazy_keybindings() {
   bindkey -M vicmd '^[OA' atuin-up-search-vicmd
 }
 
-{{ if stat "/usr/share/fzf/key-bindings.zsh" -}}
+if [[ ${ZVM_INIT_DONE:-false} == true ]]; then
+  atuin_setup
+  zvm_after_lazy_keybindings
+fi
+
+{{- if stat "/usr/share/fzf/key-bindings.zsh" -}}
 source /usr/share/fzf/key-bindings.zsh
 {{- end }}
 {{- if stat "/usr/share/fzf/completion.zsh" }}
