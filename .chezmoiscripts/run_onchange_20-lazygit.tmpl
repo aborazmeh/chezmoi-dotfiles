@@ -1,0 +1,7 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "debian") -}}
+#!/bin/bash
+source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
+log title "lazygit"
+curl -fsSL https://raw.githubusercontent.com/jesseduffield/lazygit/HEAD/install.sh | sh
+log ok "lazygit installed/updated."
+{{ end -}}

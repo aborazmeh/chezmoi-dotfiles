@@ -1,0 +1,7 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "debian") -}}
+#!/bin/bash
+source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
+log title "Deno"
+curl -fsSL https://deno.land/install.sh | CI=1 DENO_INSTALL="$HOME/.local" sh
+log ok "Deno installed/updated."
+{{ end -}}

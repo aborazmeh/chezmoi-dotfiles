@@ -1,0 +1,9 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "debian") -}}
+#!/bin/bash
+source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
+log title "Taplo - TOML toolkit"
+mkdir -p "$HOME/.local/bin"
+curl -fsSL https://github.com/tamasfe/taplo/releases/latest/download/taplo-linux-x86_64.gz \
+  | gzip -d - | install -m 755 /dev/stdin "$HOME/.local/bin/taplo"
+log ok "Taplo installed/updated."
+{{ end -}}

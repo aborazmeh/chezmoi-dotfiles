@@ -7,7 +7,6 @@ linux = [
   "swaylock",
   "swayidle",
   "rofi",
-  "lazygit",
   "tmuxp",
   "tmux",
   "vim",
@@ -41,6 +40,7 @@ linux = [
   "gping",
   "mpv",
   "mpv-mpris",
+  "pamixer",
   "geoclue-2.0",           # for darkman
 ]
 
@@ -54,6 +54,10 @@ arch = [
   "yazi",
   "dust",
   "gitui",
+  "lazygit",
+  "uv",
+  "ghostty",
+  "deno",
   "itools",
   "darkman",
   "python-qrcode",
@@ -80,6 +84,7 @@ debian = [
   "python3-qrcode",
   "golang",
   "taskwarrior",
+  "code-minimap",
 ]
 
 fedora = [
