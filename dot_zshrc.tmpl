@@ -52,7 +52,7 @@ if [[ ${ZVM_INIT_DONE:-false} == true ]]; then
   zvm_after_lazy_keybindings
 fi
 
-{{- if stat "/usr/share/fzf/key-bindings.zsh" -}}
+{{- if stat "/usr/share/fzf/key-bindings.zsh" }}
 source /usr/share/fzf/key-bindings.zsh
 {{- end }}
 {{- if stat "/usr/share/fzf/completion.zsh" }}
