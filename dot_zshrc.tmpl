@@ -25,8 +25,25 @@ source $HOME/.zshrc.local
 # Init zoxide
 eval "$(zoxide init zsh)"
 
-# Init atuin
-eval "$(atuin init zsh)"
+# Init atuin after zsh-vi-mode initializes its keymaps
+atuin_setup() {
+  export ATUIN_NOBIND="true"
+  eval "$(atuin init zsh)"
+  bindkey -M emacs '^r' atuin-search
+  bindkey -M emacs '^[[A' atuin-up-search
+  bindkey -M emacs '^[OA' atuin-up-search
+  bindkey -M viins '^r' atuin-search-viins
+  bindkey -M viins '^[[A' atuin-up-search-viins
+  bindkey -M viins '^[OA' atuin-up-search-viins
+}
+
+zvm_after_init_commands+=(atuin_setup)
+
+zvm_after_lazy_keybindings() {
+  bindkey -M vicmd '/' atuin-search-vicmd
+  bindkey -M vicmd '^[[A' atuin-up-search-vicmd
+  bindkey -M vicmd '^[OA' atuin-up-search-vicmd
+}
 
 {{ if stat "/usr/share/fzf/key-bindings.zsh" -}}
 source /usr/share/fzf/key-bindings.zsh
