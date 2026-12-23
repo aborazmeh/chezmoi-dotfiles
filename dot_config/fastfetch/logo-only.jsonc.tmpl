@@ -1,7 +1,22 @@
+{{ $logoType := includeTemplate "theme.tmpl" (dict "ctx" . "name" "nvim_logo" "default" "username") -}}
 {
   "logo": {
+{{- if eq $logoType "eagle" }}
+    "type": "file",
+    "source": "{{ .chezmoi.homeDir }}/.config/fastfetch/eagle.txt"
+{{- else if eq $logoType "eagle-image" }}
+    "type": "kitty",
+    "source": "{{ .chezmoi.homeDir }}/.config/fastfetch/eagle.png",
+    "width": 24,
+    "height": 12,
+    "padding": {
+      "top": 5,
+      "left": 18
+    }
+{{- else }}
     "type": "builtin",
     "source": "{{ .chezmoi.osRelease.id }}"
+{{- end }}
   },
   "modules": []
 }

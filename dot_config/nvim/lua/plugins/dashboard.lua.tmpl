@@ -7,9 +7,27 @@ return {
     opts = {
       dashboard = {
         sections = {
+          {{- if eq $logoType "eagle-image" }}
+          {
+            text = ("\n"):rep(11),
+            render = function(self, pos)
+              local col = pos[2] + 19
+              local placement = Snacks.image.placement.new(self.buf, vim.fn.expand("~/.config/fastfetch/eagle.png"), {
+                pos = { pos[1], col },
+                range = { pos[1], col, pos[1] + 11, col },
+                conceal = true,
+                width = 24,
+                height = 12,
+              })
+              self.on("UpdatePre", function()
+                placement:close()
+              end, self.augroup)
+            end,
+          },
+          {{- else }}
           {
             section = "terminal",
-            {{- if eq $logoType "distro" }}
+            {{- if eq $logoType "distro" "eagle" }}
             cmd = [==[
 set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.config/fastfetch/logo-only.jsonc | awk -v rows="$rows" -v cols="$cols" '
   { lines[NR] = $0; if (length($0) > maxw) maxw = length($0) }
@@ -23,12 +41,14 @@ set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.c
 '
 ]==],
             height = 22,
+            ttl = 0,
             {{- else }}
             cmd = "figlet -f {{ .chezmoi.homeDir }}/.local/share/figlet/ANSI_Shadow -c -w {{ $usernameLength }} {{ $username }}",
             {{- end }}
             align = "center",
             hl = "normal",
           },
+          {{- end }}
           { section = "keys", indent = 2, gap = 1, padding = 1 },
           { section = "startup" },
         },
