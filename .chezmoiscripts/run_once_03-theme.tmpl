@@ -5,13 +5,15 @@ import os
 import json
 from pathlib import Path
 
-{{- $filename := printf
-  "%s/.local/share/chezmoi/Pictures/private_backgrounds/%s.wallpaper.json"
-  .chezmoi.homeDir
-  .chezmoi.osRelease.id
--}}
-{{ if not (lstat $filename) -}}
-{{ $filename = printf "%s/.local/share/chezmoi/Pictures/private_backgrounds/arch.wallpaper.json" .chezmoi.homeDir -}}
+{{- $wallpaper := .wallpaper | default "distro" }}
+{{- $filename := "" }}
+{{- if eq $wallpaper "syria" }}
+  {{- $filename = printf "%s/.local/share/chezmoi/Pictures/private_backgrounds/syria.wallpaper.json" .chezmoi.homeDir -}}
+{{- else }}
+  {{- $filename = printf "%s/.local/share/chezmoi/Pictures/private_backgrounds/%s.wallpaper.json" .chezmoi.homeDir .chezmoi.osRelease.id -}}
+  {{- if not (lstat $filename) }}
+    {{- $filename = printf "%s/.local/share/chezmoi/Pictures/private_backgrounds/arch.wallpaper.json" .chezmoi.homeDir -}}
+  {{- end }}
 {{- end }}
 
 def scss(c: dict) -> str:

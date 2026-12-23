@@ -1,4 +1,6 @@
 {{ $machine := promptStringOnce . "machine" "Machine (home)" -}}
+{{ $themePreset := promptChoiceOnce . "theme.preset" "theme preset" (list "distro" "syria" "syria-light") | default "distro" -}}
+{{ $wallpaper := promptChoiceOnce . "wallpaper" "wallpaper" (list "distro" "syria") | default "distro" -}}
 
 {{ $chassisType := includeTemplate ".chezmoitemplates/chassis.tmpl" . -}}
 {{ $timezone := includeTemplate ".chezmoitemplates/timezone.tmpl" . -}}
@@ -34,11 +36,13 @@ encryption = "gpg"
   password_manager = "{{ or (promptStringOnce . "password_manager" "password manager (bw)") "bw" }}" # = "bitwarden" / "vaultwarden" or "pass"
   network_interface = "{{ or (promptStringOnce . "network_interface" "network interface (enp3s0)") "enp3s0" }}"
   emacs_framework = "{{ or (promptStringOnce . "emacs_framework" "emacs framework (spacemacs)" ) "spacemacs" }}" # or doomemacs
+  wallpaper = "{{ $wallpaper }}" # "distro" / "syria"
 
 [data.theme]
-ghostty = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "ghostty") }}"
-tmux_powerkit = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "tmux_powerkit") }}"
-nvim = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "nvim") }}"
+preset = "{{ $themePreset }}" # "distro" / "syria" / "syria-light"
+ghostty = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "ghostty" "preset" $themePreset) }}"
+tmux_powerkit = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "tmux_powerkit" "preset" $themePreset) }}"
+nvim = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "nvim" "preset" $themePreset) }}"
 nvim_logo = "{{ promptChoiceOnce . "theme.nvim_logo" "neovim logo" (list "username" "distro" "eagle" "eagle-image") | default "username" }}" # "username" / "distro" / "eagle" / "eagle-image"
 
 [data.env]
