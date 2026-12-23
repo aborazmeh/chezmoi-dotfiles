@@ -46,7 +46,7 @@ set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.c
             cmd = "figlet -f {{ .chezmoi.homeDir }}/.local/share/figlet/ANSI_Shadow -c -w {{ $usernameLength }} {{ $username }}",
             {{- end }}
             align = "center",
-            hl = "normal",
+            hl = "SnacksDashboardHeader",
           },
           {{- end }}
           { pane = 1, icon = " ", title = "Keymaps", section = "keys", indent = 2, padding = 1 },
