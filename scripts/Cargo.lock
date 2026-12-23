@@ -456,6 +456,7 @@ dependencies = [
  "args",
  "chrono",
  "hijri_date",
+ "serde",
  "serde_json",
 ]
 

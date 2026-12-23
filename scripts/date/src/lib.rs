@@ -278,7 +278,7 @@ impl Date {
     for result in stream {
       if let Ok(h) = result {
         if h.date.starts_with(&month_prefix) {
-          holidays.push(h.description);
+          holidays.push(format!("{} {}", &h.date[5..], h.description));
         }
       }
     }
