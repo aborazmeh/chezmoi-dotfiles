@@ -43,7 +43,8 @@ set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.c
             height = 22,
             ttl = 0,
             {{- else }}
-            cmd = "figlet -f {{ .chezmoi.homeDir }}/.local/share/figlet/ANSI_Shadow -c -w {{ $usernameLength }} {{ $username }}",
+            cmd = vim.fn.exepath("figlet")
+              .. " -f {{ .chezmoi.homeDir }}/.local/share/figlet/ANSI_Shadow.flf -c -w {{ $usernameLength }} {{ $username }}",
             {{- end }}
             align = "center",
             hl = "SnacksDashboardHeader",
