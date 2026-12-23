@@ -39,7 +39,7 @@ encryption = "gpg"
 ghostty = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "ghostty") }}"
 tmux_powerkit = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "tmux_powerkit") }}"
 nvim = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "nvim") }}"
-nvim_logo = "{{ promptChoiceOnce . "theme.nvim_logo" "neovim logo" (list "username" "distro") | default "username" }}"
+nvim_logo = "{{ promptChoiceOnce . "theme.nvim_logo" "neovim logo" (list "username" "distro" "eagle" "eagle-image") | default "username" }}" # "username" / "distro" / "eagle" / "eagle-image"
 
 [data.env]
   path = ["~/.local/bin", "~/bin"]
