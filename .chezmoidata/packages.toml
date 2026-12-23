@@ -41,6 +41,7 @@ linux = [
   "mpv",
   "mpv-mpris",
   "pamixer",
+  "figlet",
   "geoclue-2.0",           # for darkman
 ]
 
