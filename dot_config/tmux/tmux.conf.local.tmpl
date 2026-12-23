@@ -509,17 +509,10 @@ set -g @plugin 'alexwforsythe/tmux-which-key'
 
 set -g @plugin 'fabioluciano/tmux-powerkit'
 set -g @powerkit_plugins "datetime,battery,cpu,memory,git,chezmoi"
-{{ $theme := "nord" -}}
-{{ $variant := "dark" -}}
-{{ $themeKey := index .themes.tmux_powerkit .chezmoi.osRelease.id -}}
-{{ if $themeKey -}}
-  {{ $themeList := splitList " " $themeKey -}}
-  {{ $theme = or ($themeList | first) $theme -}}
-  {{ $variant = or ($themeList | last) $variant -}}
-{{ end -}}
-
-set -g @powerkit_theme "{{ $theme }}"
-set -g @powerkit_theme_variant "{{ $variant }}"
+{{ $themeKey := includeTemplate "theme.tmpl" (dict "ctx" . "name" "tmux_powerkit") -}}
+{{ $themeList := splitList " " $themeKey | default "" -}}
+set -g @powerkit_theme "{{ $themeList | first | default "nord" }}"
+set -g @powerkit_theme_variant "{{ $themeList | last | default "dark" }}"
 
 # set -g @fpp-mode 'paste'
 #set -g @plugin 'tmux-plugins/tmux-copycat'

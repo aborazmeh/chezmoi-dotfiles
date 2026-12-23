@@ -1,0 +1,3 @@
+{{- $themes := index (index .ctx "themes" | default dict) .name | default dict }}
+{{- $userTheme := index (index .ctx "theme" | default dict) .name }}
+{{- or $userTheme (index $themes .ctx.chezmoi.osRelease.id) | default "Nord" -}}

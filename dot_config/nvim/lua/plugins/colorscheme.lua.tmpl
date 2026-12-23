@@ -152,7 +152,7 @@ return {
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "{{ or (index .themes.nvim .chezmoi.osRelease.id) "nordfox" }}",
+      colorscheme = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "nvim") }}",
     },
   },
 }

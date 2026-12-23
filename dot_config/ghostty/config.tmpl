@@ -43,7 +43,7 @@
 # resize-overlay-duration = 4s 200ms
 
 
-theme = {{ or (index .themes.ghostty .chezmoi.osRelease.id) "Nord" }}
+theme = {{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "ghostty") }}
 font-family = FiraCode
 
 keybind = alt+h=unbind

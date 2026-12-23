@@ -35,6 +35,11 @@ encryption = "gpg"
   network_interface = "{{ or (promptStringOnce . "network_interface" "network interface (enp3s0)") "enp3s0" }}"
   emacs_framework = "{{ or (promptStringOnce . "emacs_framework" "emacs framework (spacemacs)" ) "spacemacs" }}" # or doomemacs
 
+[data.theme]
+ghostty = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "ghostty") }}"
+tmux_powerkit = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "tmux_powerkit") }}"
+nvim = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "nvim") }}"
+
 [data.env]
   path = ["~/.local/bin", "~/bin"]
 
