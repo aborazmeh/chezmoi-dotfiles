@@ -49,7 +49,22 @@ set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.c
             hl = "normal",
           },
           {{- end }}
-          { section = "keys", indent = 2, gap = 1, padding = 1 },
+          { icon = " ", title = "Keymaps", section = "keys", indent = 2, padding = 1 },
+          function()
+            local ok, ltw = pcall(require, "little-taskwarrior")
+            if not ok then
+              return {}
+            end
+            return {
+              { icon = "", title = "Little TaskWarrior" },
+              {
+                text = ltw.get_snacks_dashboard_tasks(56, "dir", "special"),
+                indent = 2,
+              },
+            }
+          end,
+          { icon = " ", title = "Recent Files", section = "recent_files", indent = 2, padding = 1 },
+          { icon = " ", title = "Projects", section = "projects", indent = 2, padding = 1 },
           { section = "startup" },
         },
       },
