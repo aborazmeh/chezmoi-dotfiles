@@ -1,5 +1,6 @@
 {{ $username := .chezmoi.username | trunc 10 -}}
 {{ $usernameLength := $username | len | mul 10 -}}
+{{ $logoType := includeTemplate "theme.tmpl" (dict "ctx" . "name" "nvim_logo" "default" "username") -}}
 return {
   {
     "folke/snacks.nvim",
@@ -8,7 +9,23 @@ return {
         sections = {
           {
             section = "terminal",
+            {{- if eq $logoType "distro" }}
+            cmd = [==[
+set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.config/fastfetch/logo-only.jsonc | awk -v rows="$rows" -v cols="$cols" '
+  { lines[NR] = $0; if (length($0) > maxw) maxw = length($0) }
+  END {
+    hpad = int((cols - maxw) / 2); if (hpad < 0) hpad = 0
+    vpad = int((rows - NR) / 2); if (vpad < 0) vpad = 0
+    for (i = 0; i < vpad; i++) print ""
+    for (i = 1; i <= NR; i++) printf "%*s%s\n", hpad, "", lines[i]
+    for (i = 1; i <= rows - NR - vpad; i++) print ""
+  }
+'
+]==],
+            height = 22,
+            {{- else }}
             cmd = "figlet -f {{ .chezmoi.homeDir }}/.local/share/figlet/ANSI_Shadow -c -w {{ $usernameLength }} {{ $username }}",
+            {{- end }}
             align = "center",
             hl = "normal",
           },
