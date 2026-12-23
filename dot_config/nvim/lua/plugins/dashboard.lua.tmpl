@@ -1,0 +1,21 @@
+{{ $username := .chezmoi.username | trunc 10 -}}
+{{ $usernameLength := $username | len | mul 10 -}}
+return {
+  {
+    "folke/snacks.nvim",
+    opts = {
+      dashboard = {
+        sections = {
+          {
+            section = "terminal",
+            cmd = "figlet -f {{ .chezmoi.homeDir }}/.local/share/figlet/ANSI_Shadow -c -w {{ $usernameLength }} {{ $username }}",
+            align = "center",
+            hl = "normal",
+          },
+          { section = "keys", indent = 2, gap = 1, padding = 1 },
+          { section = "startup" },
+        },
+      },
+    },
+  },
+}
