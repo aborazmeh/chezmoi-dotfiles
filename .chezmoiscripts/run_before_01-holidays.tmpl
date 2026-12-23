@@ -16,7 +16,7 @@ combined_content=""
 
 for locale in "${locales[@]}"; do
   case "$locale" in
-    ar-SY)
+    ar-SY|fa-IR)
       source="holidays:$locale"
       if content=$(uv run --no-project --quiet --with holidays python - "$locale" "{{ now.Year }}" <<'PY'
 import json
