@@ -1,4 +1,13 @@
-{{- $themes := index (index .ctx "themes" | default dict) .name | default dict }}
-{{- $userTheme := index (index .ctx "theme" | default dict) .name }}
-{{- $default := index . "default" | default "Nord" }}
-{{- or $userTheme (index $themes .ctx.chezmoi.osRelease.id) | default $default -}}
+{{- $preset := index . "preset" | default (index (index .ctx "theme" | default dict) "preset") -}}
+{{- if and (ne .name "nvim_logo") (or (eq $preset "syria") (eq $preset "syria-light")) -}}
+  {{- $preset -}}
+{{- else -}}
+  {{- $themes := index .ctx "themes" | default dict -}}
+  {{- if not $themes -}}
+    {{- $themes = index (include ".chezmoidata/themes.toml" | fromToml) "themes" | default dict -}}
+  {{- end -}}
+  {{- $nameThemes := index $themes .name | default dict -}}
+  {{- $userTheme := index (index .ctx "theme" | default dict) .name -}}
+  {{- $default := index . "default" | default "Nord" -}}
+  {{- or $userTheme (index $nameThemes .ctx.chezmoi.osRelease.id) | default $default -}}
+{{- end -}}

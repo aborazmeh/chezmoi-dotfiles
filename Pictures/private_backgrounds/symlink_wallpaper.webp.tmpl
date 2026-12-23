@@ -1,4 +1,8 @@
-{{ $filename := printf
+{{- $wallpaper := .wallpaper | default "distro" -}}
+{{- if eq $wallpaper "syria" -}}
+{{ .chezmoi.homeDir }}/.local/share/chezmoi/Pictures/private_backgrounds/syria.wallpaper.webp
+{{- else -}}
+{{- $filename := printf
   "%s/.local/share/chezmoi/Pictures/private_backgrounds/%s.wallpaper.webp"
   .chezmoi.homeDir
   .chezmoi.osRelease.id
@@ -7,4 +11,5 @@
 {{ $filename -}}
 {{ else -}}
 {{ .chezmoi.homeDir }}/.local/share/chezmoi/Pictures/private_backgrounds/arch.wallpaper.webp
+{{- end -}}
 {{- end -}}
