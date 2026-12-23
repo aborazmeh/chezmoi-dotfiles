@@ -511,8 +511,16 @@ set -g @plugin 'fabioluciano/tmux-powerkit'
 set -g @powerkit_plugins "datetime,battery,cpu,memory,git,chezmoi"
 {{ $themeKey := includeTemplate "theme.tmpl" (dict "ctx" . "name" "tmux_powerkit") -}}
 {{ $themeList := splitList " " $themeKey | default "" -}}
-set -g @powerkit_theme "{{ $themeList | first | default "nord" }}"
-set -g @powerkit_theme_variant "{{ $themeList | last | default "dark" }}"
+{{- $themeName := $themeList | first | default "nord" -}}
+{{- $themeVariant := $themeList | last | default "dark" }}
+{{- if or (eq $themeName "syria") (eq $themeName "syria-light") }}
+set -g @powerkit_theme "custom"
+set -g @powerkit_theme_variant "default"
+set -g @powerkit_custom_theme_path "~/.config/tmux/themes/{{ $themeName }}.sh"
+{{- else }}
+set -g @powerkit_theme "{{ $themeName }}"
+set -g @powerkit_theme_variant "{{ $themeVariant }}"
+{{- end }}
 
 # set -g @fpp-mode 'paste'
 #set -g @plugin 'tmux-plugins/tmux-copycat'
