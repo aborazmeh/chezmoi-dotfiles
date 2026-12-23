@@ -22,20 +22,20 @@ encryption = "gpg"
 
 [data]
   machine = "{{ $machine }}" # or "work", "server" ...
-  chassis_type = "{{ or (promptStringOnce . "chassis_type" (printf "chassis type (%s)" $chassisType)) $chassisType }}"  # or "desktop"
+  chassis_type = "{{ promptStringOnce . "chassis_type" (printf "chassis type (%s)" $chassisType) | default $chassisType }}"  # or "desktop"
   longitude = "{{ promptStringOnce . "longitude" "longitude"  }}"
   latitude = "{{ promptStringOnce . "latitude" "latitude"  }}"
   city = "{{ promptStringOnce . "city" "city" }}"
   country = "{{ promptStringOnce . "country" "country" }}"
   accuweather_url = "{{ promptStringOnce . "accuweather_url" "accuweather_url" }}"
-  timezone = "{{ or (promptStringOnce . "timezone" (printf "timezone (%s)" $timezone)) $timezone }}"
+  timezone = "{{ promptStringOnce . "timezone" (printf "timezone (%s)" $timezone) | default $timezone }}"
   fullname = "{{ promptStringOnce . "fullname" "fullname" }}"
   email = "{{ promptStringOnce . "email" "email" }}"
-  display_system = "{{ or (promptStringOnce . "display_system" (printf "windowing system (%s)" $display_system)) $display_system }}" # or "x11"
-  wm = "{{ or (promptStringOnce . "wm" (printf "window manager (%s)" "sway")) "sway" }}"
-  password_manager = "{{ or (promptStringOnce . "password_manager" "password manager (bw)") "bw" }}" # = "bitwarden" / "vaultwarden" or "pass"
-  network_interface = "{{ or (promptStringOnce . "network_interface" "network interface (enp3s0)") "enp3s0" }}"
-  emacs_framework = "{{ or (promptStringOnce . "emacs_framework" "emacs framework (spacemacs)" ) "spacemacs" }}" # or doomemacs
+  display_system = "{{ promptStringOnce . "display_system" (printf "windowing system (%s)" $display_system) | default $display_system }}" # or "x11"
+  wm = "{{ promptStringOnce . "wm" (printf "window manager (%s)" "sway") | default "sway" }}"
+  password_manager = "{{ promptStringOnce . "password_manager" "password manager (bw)" | default "bw" }}" # = "bitwarden" / "vaultwarden" or "pass"
+  network_interface = "{{ promptStringOnce . "network_interface" "network interface (enp3s0)" | default "enp3s0" }}"
+  emacs_framework = "{{ promptStringOnce . "emacs_framework" "emacs framework (spacemacs)" | default "spacemacs" }}" # or doomemacs
   wallpaper = "{{ $wallpaper }}" # "distro" / "syria"
 
 [data.theme]
@@ -50,7 +50,7 @@ nvim_logo = "{{ promptChoiceOnce . "theme.nvim_logo" "neovim logo" (list "userna
 
 {{ if eq $machine "home" -}}
 [data.calcure]
-  holiday_country = "{{ or (promptStringOnce . "calcure.holiday_country" (printf "calcure holiday country (%s)" .country)) .country }}"
+  holiday_country = "{{ promptStringOnce . "calcure.holiday_country" (printf "calcure holiday country (%s)" .country) | default .country }}"
 
 [data.vdirsyncer]
   url = "{{ promptStringOnce . "vdirsyncer.url" "vdirsyncer url" }}"
@@ -58,8 +58,8 @@ nvim_logo = "{{ promptChoiceOnce . "theme.nvim_logo" "neovim logo" (list "userna
   password = "{{ promptStringOnce . "vdirsyncer.password" "vdirsyncer password" }}"
 
 [data.mpd]
-  hostname = "{{ or (promptStringOnce . "mpd.hostname" (printf "mpd hostname (%s)" .chezmoi.hostname)) .chezmoi.hostname }}"
-  port = {{ or (promptIntOnce . "mpd.port" "mpd port (6600)") 6600 }}
+  hostname = "{{ promptStringOnce . "mpd.hostname" (printf "mpd hostname (%s)" .chezmoi.hostname) | default .chezmoi.hostname }}"
+  port = {{ promptIntOnce . "mpd.port" "mpd port (6600)" | default 6600 }}
   password = "{{ promptStringOnce . "mpd.password" "mpd password" }}"
   readonly_password = "{{ promptStringOnce . "mpd.readonly_password" "mpd readonly password" }}"
 
