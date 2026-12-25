@@ -9,12 +9,12 @@ return {
         sections = {
           {{- if eq $logoType "eagle-image" }}
           {
-            text = ("\n"):rep(11),
+            text = ("\n"):rep(13),
             render = function(self, pos)
-              local col = pos[2] + 19
+              local col = math.floor((self._size.width - 24) / 2)
               local placement = Snacks.image.placement.new(self.buf, vim.fn.expand("~/.config/fastfetch/eagle.png"), {
                 pos = { pos[1], col },
-                range = { pos[1], col, pos[1] + 11, col },
+                range = { pos[1], col, pos[1] + 12, col + 24 },
                 conceal = true,
                 width = 24,
                 height = 12,
@@ -24,6 +24,7 @@ return {
               end, self.augroup)
             end,
           },
+          { pane = 2, text = ("\n"):rep(13) },
           {{- else }}
           {
             section = "terminal",
@@ -35,7 +36,7 @@ set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.c
     hpad = int((cols - maxw) / 2); if (hpad < 0) hpad = 0
     vpad = int((rows - NR) / 2); if (vpad < 0) vpad = 0
     for (i = 0; i < vpad; i++) print ""
-    for (i = 1; i <= NR; i++) printf "%*s%s\n", hpad, "", lines[i]
+    for (i = 1; i <= NR && i <= rows - vpad; i++) printf "%*s%s\n", hpad, "", substr(lines[i], 1, cols - hpad)
     for (i = 1; i <= rows - NR - vpad; i++) print ""
   }
 '
