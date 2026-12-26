@@ -1,5 +1,6 @@
+{{- $preset := index (index . "theme" | default dict) "preset" | default "distro" -}}
 {{- $wallpaper := .wallpaper | default "distro" -}}
-{{- if eq $wallpaper "syria" -}}
+{{- if or (eq $preset "syria") (eq $preset "syria-light") (eq $wallpaper "syria") -}}
 {{ .chezmoi.homeDir }}/.local/share/chezmoi/Pictures/private_backgrounds/syria.wallpaper.webp
 {{- else -}}
 {{- $filename := printf
