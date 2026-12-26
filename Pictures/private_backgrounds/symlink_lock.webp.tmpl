@@ -1,3 +1,7 @@
+{{- $preset := index (index . "theme" | default dict) "preset" | default "distro" -}}
+{{- if or (eq $preset "syria") (eq $preset "syria-light") -}}
+{{ .chezmoi.homeDir }}/.local/share/chezmoi/Pictures/private_backgrounds/syria.lock.webp
+{{- else -}}
 {{ $filename := printf
   "%s/.local/share/chezmoi/Pictures/private_backgrounds/%s.lock.webp"
   .chezmoi.homeDir
@@ -7,4 +11,5 @@
 {{ $filename -}}
 {{ else -}}
 {{ .chezmoi.homeDir }}/.local/share/chezmoi/Pictures/private_backgrounds/arch.lock.webp
+{{- end -}}
 {{- end -}}
