@@ -74,6 +74,46 @@ set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.c
             indent = 2,
             padding = 1,
           },
+          function()
+            local vault = vim.fn.expand("{{ ternary "~/MEGA/Obsidian Vault" "~/Documents/Obsidian Vault" (eq .machine "home") }}")
+            local notes = {}
+            for rel, typ in vim.fs.dir(vault, { depth = math.huge }) do
+              if typ == "file" and rel:match("%.md$") and not rel:match("^%.") and not rel:match("/%.") then
+                local file = vault .. "/" .. rel
+                local stat = vim.uv.fs_stat(file)
+                if stat then
+                  notes[#notes + 1] = { file = file, rel = rel, mtime = stat.mtime.sec }
+                end
+              end
+            end
+            table.sort(notes, function(a, b)
+              return a.mtime > b.mtime
+            end)
+            local items = {
+              { pane = 2, icon = " ", title = "Obsidian Notes" },
+            }
+            for i = 1, math.min(5, #notes) do
+              local note = notes[i]
+              local name = note.rel:gsub("%.md$", "")
+              if #name > 36 then
+                name = "…" .. name:sub(-35)
+              end
+              items[#items + 1] = {
+                pane = 2,
+                indent = 2,
+                icon = Snacks.dashboard.icon(note.file, "file"),
+                desc = {
+                  { name, hl = "SnacksDashboardDesc" },
+                },
+                action = ":e " .. vim.fn.fnameescape(note.file),
+                autokey = true,
+              }
+            end
+            if #notes > 0 then
+              items[#items].padding = 1
+            end
+            return items
+          end,
           { pane = 2, icon = " ", title = "Projects", section = "projects", indent = 2, padding = 1 },
           { section = "startup" },
         },
