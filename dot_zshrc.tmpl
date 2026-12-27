@@ -61,11 +61,6 @@ source /usr/share/fzf/completion.zsh
 
 # . "$HOME/.acme.sh/acme.sh.env"
 
-{{ if stat (joinPath .chezmoi.homeDir ".local/share/zinit/plugins/lincheney---fzf-tab-completion/zsh/fzf-zsh-completion.sh") -}}
-source ~/.local/share/zinit/plugins/lincheney---fzf-tab-completion/zsh/fzf-zsh-completion.sh
-bindkey '^I' fzf_completion
-{{- end }}
-
 {{ if stat (joinPath .chezmoi.homeDir ".config/broot/launcher/bash/br") -}}
 source $HOME/.config/broot/launcher/bash/br
 {{- end }}
