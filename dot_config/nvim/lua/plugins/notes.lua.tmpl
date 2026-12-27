@@ -1,0 +1,15 @@
+return {
+  "epwalsh/obsidian.nvim",
+  version = "*",
+  ft = "markdown",
+  opts = {
+    workspaces = {
+      {{- if eq .machine "home" }}
+      { name = "work", path = "~/MEGA/Obsidian Vault" },
+      {{- else if eq .machine "work" }}
+      { name = "work", path = "~/Documents/Obsidian Vault" },
+      {{- end }}
+    },
+    completion = { min_chars = 0 },
+  },
+}
