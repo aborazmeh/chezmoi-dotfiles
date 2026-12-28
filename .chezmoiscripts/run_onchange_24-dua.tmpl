@@ -1,0 +1,8 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "debian") -}}
+#!/bin/bash
+source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
+log title "dua-cli - disk usage analyzer"
+curl -LSfs https://raw.githubusercontent.com/Byron/dua-cli/master/ci/install.sh \
+  | sh -s -- --force --git Byron/dua-cli --target x86_64-unknown-linux-musl --crate dua
+log ok "dua-cli installed/updated: $(dua --version)"
+{{ end -}}
