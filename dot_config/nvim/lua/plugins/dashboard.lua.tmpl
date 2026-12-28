@@ -57,10 +57,14 @@ set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.c
             if not ok then
               return {}
             end
+            local ok_tasks, task_lines = pcall(ltw.get_snacks_dashboard_tasks, 56, "dir", "special")
+            if not ok_tasks or type(task_lines) ~= "table" or vim.tbl_isempty(task_lines) then
+              return {}
+            end
             return {
               { pane = 2, icon = "", title = "Little TaskWarrior" },
               {
-                text = ltw.get_snacks_dashboard_tasks(56, "dir", "special"),
+                text = task_lines,
                 pane = 2,
                 indent = 2,
               },
@@ -76,6 +80,9 @@ set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.c
           },
           function()
             local vault = vim.fn.expand("{{ ternary "~/MEGA/Obsidian Vault" "~/Documents/Obsidian Vault" (eq .machine "home") }}")
+            if not vim.uv.fs_stat(vault) then
+              return {}
+            end
             local notes = {}
             for rel, typ in vim.fs.dir(vault, { depth = math.huge }) do
               if typ == "file" and rel:match("%.md$") and not rel:match("^%.") and not rel:match("/%.") then
@@ -85,6 +92,9 @@ set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.c
                   notes[#notes + 1] = { file = file, rel = rel, mtime = stat.mtime.sec }
                 end
               end
+            end
+            if #notes == 0 then
+              return {}
             end
             table.sort(notes, function(a, b)
               return a.mtime > b.mtime
@@ -109,9 +119,7 @@ set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.c
                 autokey = true,
               }
             end
-            if #notes > 0 then
-              items[#items].padding = 1
-            end
+            items[#items].padding = 1
             return items
           end,
           { pane = 2, icon = " ", title = "Projects", section = "projects", indent = 2, padding = 1 },
