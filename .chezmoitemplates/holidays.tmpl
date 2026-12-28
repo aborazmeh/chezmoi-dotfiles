@@ -1,3 +1,4 @@
+# Holidays for {{ .locale }}
 {{ $locale := .locale -}}
 {{ $filename := printf "%s/.local/share/holidays/holidays.jsonl" .cxt.chezmoi.homeDir -}}
 {{ range $idx, $h := (include $filename | trim | splitList "\n") -}}
