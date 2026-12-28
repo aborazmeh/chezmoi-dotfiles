@@ -55,6 +55,7 @@ arch = [
   "ttf-nerd-fonts-symbols",
   "yazi",
   "dust",
+  "ncdu",
   "gitui",
   "lazygit",
   "uv",
