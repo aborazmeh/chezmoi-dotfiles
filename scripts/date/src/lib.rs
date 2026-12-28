@@ -278,10 +278,12 @@ impl Date {
     for result in stream {
       if let Ok(h) = result {
         if h.date.starts_with(&month_prefix) {
-          holidays.push(format!("{} {}", &h.date[5..], h.description));
+          let holiday = format!("{} {}", &h.date[5..], h.description);
+          holidays.push((h.date, holiday));
         }
       }
     }
-    holidays
+    holidays.sort_by(|a, b| a.0.cmp(&b.0));
+    holidays.into_iter().map(|(_, holiday)| holiday).collect()
   }
 }
