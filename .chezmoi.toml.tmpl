@@ -45,8 +45,38 @@ tmux_powerkit = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "tmux_powe
 nvim = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "nvim" "preset" $themePreset) }}"
 nvim_logo = "{{ promptChoiceOnce . "theme.nvim_logo" "neovim logo" (list "username" "distro" "eagle" "eagle-image") | default "username" }}" # "username" / "distro" / "eagle" / "eagle-image"
 
+{{ $pathCandidates := list
+  "~/bin"
+  "/snap/bin"
+
+  "~/.npm-packages/bin"
+  "~/.local/share/pnpm/bin"
+  "~/.bun/bin"
+  "~/.deno/bin"
+
+  "~/Android/Sdk/platform-tools"
+  "~/Android/Sdk/emulator"
+  "~/Android/Sdk/cmdline-tools/latest/bin"
+
+  "~/.opencode/bin"
+  "~/.hermes/bin"
+  "~/.kilo/bin"
+-}}
+{{- $pathDirs := list -}}
+{{- range $dir := $pathCandidates -}}
+  {{- $full := $dir -}}
+  {{- if hasPrefix "~/" $dir -}}
+    {{- $full = joinPath $.chezmoi.homeDir (trimPrefix "~/" $dir) -}}
+  {{- end -}}
+  {{- with stat $full -}}
+    {{- if .isDir -}}
+      {{- $pathDirs = append $pathDirs $dir -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
 [data.env]
-  path = ["~/.local/bin", "~/bin"]
+  path = [{{ range $i, $dir := $pathDirs }}{{ if $i }}, {{ end }}"{{ $dir }}"{{ end }}]
 
 {{ if eq $machine "home" -}}
 [data.calcure]
