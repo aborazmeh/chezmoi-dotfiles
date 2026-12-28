@@ -32,7 +32,7 @@ encryption = "gpg"
   fullname = "{{ promptStringOnce . "fullname" "fullname" }}"
   email = "{{ promptStringOnce . "email" "email" }}"
   display_system = "{{ promptStringOnce . "display_system" (printf "windowing system (%s)" $display_system) | default $display_system }}" # or "x11"
-  wm = "{{ promptStringOnce . "wm" (printf "window manager (%s)" "sway") | default "sway" }}"
+  wm = "{{ promptStringOnce . "wm" (printf "window manager (%s)" "sway") | default "sway" }}" # hyprland / i3wm / kde
   password_manager = "{{ promptStringOnce . "password_manager" "password manager (bw)" | default "bw" }}" # = "bitwarden" / "vaultwarden" or "pass"
   network_interface = "{{ promptStringOnce . "network_interface" "network interface (enp3s0)" | default "enp3s0" }}"
   emacs_framework = "{{ promptStringOnce . "emacs_framework" "emacs framework (spacemacs)" | default "spacemacs" }}" # or doomemacs

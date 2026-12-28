@@ -1,3 +1,17 @@
+{{- if eq .wm "kde" }}
+{{- if eq .display_system "x11" }}
+alias startx='command startx /usr/bin/startplasma-x11'
+{{- else }}
+alias startx='dbus-run-session startplasma-wayland'
+{{- end }}
+{{- else if eq .wm "i3wm" }}
+alias startx='command startx'
+{{- else if eq .wm "sway" }}
+alias startx='command sway'
+{{- else if .wm }}
+alias startx='dbus-run-session -- {{ .wm }}'
+{{- end }}
+
 # [Modern unix](https://github.com/ibraheemdev/modern-unix)
 alias ls='eza --icons always'
 alias ll='eza --long --header --classify=always --all --binary --group --links --inode --blocksize --long --git --icons=always'

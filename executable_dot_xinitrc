@@ -48,6 +48,9 @@ case $1 in
   awesome)
     exec  awesome
     ;;
+  /usr/bin/startplasma-x11)
+    exec /usr/bin/startplasma-x11
+    ;;
   *)
     exec  $DEFAULT_SESSION
     ;;
