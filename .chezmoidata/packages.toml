@@ -76,6 +76,7 @@ arch = [
   "go",
   "task",
   "espanso-wayland",
+  "exiftool",
 ]
 
 debian = [
@@ -90,6 +91,7 @@ debian = [
   "golang",
   "taskwarrior",
   "code-minimap",
+  "libimage-exiftool-perl",
 ]
 
 fedora = [
