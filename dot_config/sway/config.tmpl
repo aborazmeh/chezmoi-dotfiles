@@ -405,13 +405,16 @@ assign [class="Arduino IDE"] $ws_dev
 assign [app_id="wireshark"] $ws_dev
 assign [app_id="org.pgadmin.pgAdmin4"] $ws_dev
 assign [class="rstudio"] $ws_dev
-assign [app_id="imhex"] $ws_dev
 assign [app_id="dev.zed.Zed"] $ws_dev
 assign [app_id="org.gnome.Meld"] $ws_dev
 assign [app_id="org.kde.kdiff3"] $ws_dev
 assign [class="jadx-gui-JadxGUI"] $ws_dev
 assign [app_id="devin-desktop"] $ws_dev
 assign [app_id="com.nousresearch.hermes"] $ws_dev
+assign [app_id="imhex"] $ws_dev
+assign [app_id="com.hex_rays.IDA.*"] $ws_dev
+assign [class="ghidra-Ghidra"] $ws_dev
+assign [class="Binary Ninja"] $ws_dev
 
 assign [class="Opera"] $ws_web
 assign [app_id="firefox(-nightly|-esr|developeredition)?"] $ws_web
@@ -647,6 +650,9 @@ for_window [class="libreoffice-calc" title="Save as"] floating enable
 for_window [class="libreoffice-calc|^LibreOffice.*" title="Text Import - .*"] floating enable
 for_window [app_id="ord.kde.discover" title="Updates — Discover"] floating enable
 for_window [class="install4j-Installer.*" title="Setup - Burp Suite .*"] floating enable
+for_window [instance="tkshell" title="Setup"] floating enable
+for_window [instance="__tk__messagebox" title="Question"] floating enable
+for_window [app_id="com.hex_rays.IDA.*" title="User interface telemetry|About|IDA: Quick start"] floating enabled
 
 # Misc
 # for_window [urgent="latest"] focus
