@@ -186,8 +186,24 @@ rules = [
 ]
 
 [plugin]
-prepend_previewers = [{ mime = "video/*", run = "noop" }]
-prepend_preloaders = [{ mime = "video/*", run = "noop" }]
+prepend_previewers = [
+  { mime = "video/*", run = "noop" },
+  { url = "*.csv", run = "duckdb" },
+  { url = "*.tsv", run = "duckdb" },
+  { url = "*.json", run = "duckdb" },
+  { url = "*.parquet", run = "duckdb" },
+  { url = "*.xlsx", run = "duckdb" },
+  { url = "*.db", run = "duckdb" },
+  { url = "*.duckdb", run = "duckdb" },
+]
+prepend_preloaders = [
+  { mime = "video/*", run = "noop" },
+  { url = "*.csv", run = "duckdb" },
+  { url = "*.tsv", run = "duckdb" },
+  { url = "*.json", run = "duckdb" },
+  { url = "*.parquet", run = "duckdb" },
+  { url = "*.xlsx", run = "duckdb" },
+]
 
 [[plugin.prepend_fetchers]]
 url = "*"

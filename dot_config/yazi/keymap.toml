@@ -57,3 +57,13 @@ desc = "Calculate size of selection or cwd"
 on = "!"
 run = "plugin shell-peek"
 desc = "Run a shell command (peek)"
+
+[[mgr.prepend_keymap]]
+on = "<"
+run = "plugin duckdb -1"
+desc = "DuckDB scroll column left"
+
+[[mgr.prepend_keymap]]
+on = ">"
+run = "plugin duckdb +1"
+desc = "DuckDB scroll column right"
