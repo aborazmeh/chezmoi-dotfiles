@@ -11,6 +11,7 @@ repos:
       - id: check-builtin-literals
       - id: check-case-conflict
       - id: check-executables-have-shebangs
+        exclude: "^(.chezmoiscripts/.+?)$"
       - id: check-illegal-windows-names
         exclude: '(^|/)(dot_config/awesome/abz/:w|dot_weechat/matrix/matrix_org/encrypted_@aborazmeh:matrix\.org_DBFUJMJUWJ\.db\.asc)$'
       - id: check-json
