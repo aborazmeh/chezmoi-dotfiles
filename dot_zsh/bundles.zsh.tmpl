@@ -38,6 +38,8 @@ zi snippet OMZP::npm
 # zi snippet OMZP::history-substring-search
 zi snippet OMZP::command-not-found
 zi snippet OMZP::common-aliases
+# zsh-vi-mode lazy eval expands these aliases; avoid errors on first Escape.
+unalias -m 'G' 'P'
 zi snippet OMZP::thefuck
 zi snippet OMZP::docker
 zi snippet OMZP::docker-compose
