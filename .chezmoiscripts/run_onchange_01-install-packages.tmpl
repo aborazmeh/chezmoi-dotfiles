@@ -12,15 +12,18 @@ log info "Detected distro family: {{ $distro }}";
 {{ if eq $distro "arch" -}}
 
 {{- $aurHelper := "pacman -S --needed" -}}
+{{- $sudo := "sudo " -}}
 {{- if lookPath "yay" -}}
   {{- $aurHelper = "yay -S --needed" -}}
+  {{- $sudo = "" -}}
 {{- else if lookPath "paru" -}}
-  {{- $aurHelper = "paru" -}}
+  {{- $aurHelper = "paru -S --needed" -}}
+  {{- $sudo = "" -}}
 {{- end -}}
 
 log info "Using AUR helper: {{ $aurHelper }}";
 
-sudo {{ $aurHelper }} {{ .packages.linux | join " " }} {{ $distroPackages | join " " -}};
+{{ $sudo }}{{ $aurHelper }} {{ .packages.linux | join " " }} {{ $distroPackages | join " " -}};
 
 log ok "Package installation complete.";
 {{- else if eq $distro "debian" "ubuntu" "kali" }}
