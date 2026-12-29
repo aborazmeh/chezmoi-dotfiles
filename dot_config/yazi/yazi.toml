@@ -198,3 +198,7 @@ group = "git"
 url = "*/"
 run = "git"
 group = "git"
+
+[preview]
+max_width = 4000
+max_height = 4000

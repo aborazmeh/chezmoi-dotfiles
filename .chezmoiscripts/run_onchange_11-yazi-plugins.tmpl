@@ -2,12 +2,30 @@
 #!/bin/bash
 source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
 log title "Yazi Plugins"
-if ya pkg list | grep -q "yazi-rs/plugins:git"; then
-  log info "git plugin already installed, skipping."
-else
-  ya pkg add yazi-rs/plugins:git
-  log ok "Yazi git plugin installed."
-fi
+plugins=(
+  "yazi-rs/plugins:git"
+  "yazi-rs/plugins:diff"
+  "yazi-rs/plugins:smart-enter"
+  "yazi-rs/plugins:smart-filter"
+  "yazi-rs/plugins:jump-to-char"
+  "yazi-rs/plugins:toggle-pane"
+  "yazi-rs/plugins:zoom"
+  "yazi-rs/plugins:piper"
+  "yazi-rs/plugins:chmod"
+  "yazi-rs/plugins:visual-pivot"
+  "yazi-rs/plugins:mount"
+  "pirafrank/what-size"
+  "alastairsounds/yazi-plugins:shell-peek"
+)
+installed=$(ya pkg list)
+for plugin in "${plugins[@]}"; do
+  if grep -qF "$plugin" <<<"$installed"; then
+    log info "Yazi plugin $plugin already installed, skipping."
+  else
+    ya pkg add "$plugin"
+    log ok "Yazi plugin $plugin installed."
+  fi
+done
 
 ya pkg upgrade
 log ok "Yazi plugins upgraded."
