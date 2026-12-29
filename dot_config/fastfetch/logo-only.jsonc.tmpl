@@ -3,7 +3,13 @@
   "logo": {
 {{- if eq $logoType "eagle" }}
     "type": "file",
-    "source": "{{ .chezmoi.homeDir }}/.config/fastfetch/eagle.txt"
+    "source": "{{ .chezmoi.homeDir }}/.config/fastfetch/eagle.txt",
+    "color": {
+      "1": "#007a3d",
+      "2": "#ffffff",
+      "3": "bright_black",
+      "4": "#ce1126"
+    }
 {{- else if eq $logoType "eagle-image" }}
     "type": "kitty",
     "source": "{{ .chezmoi.homeDir }}/.config/fastfetch/eagle.png",
