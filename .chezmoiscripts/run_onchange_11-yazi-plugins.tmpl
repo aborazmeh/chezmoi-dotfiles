@@ -15,6 +15,7 @@ plugins=(
   "yazi-rs/plugins:visual-pivot"
   "yazi-rs/plugins:mount"
   "wylie102/duckdb"
+  "tr1v3r/epub-preview"
   "pirafrank/what-size"
   "alastairsounds/yazi-plugins:shell-peek"
 )
@@ -30,4 +31,9 @@ done
 
 ya pkg upgrade
 log ok "Yazi plugins upgraded."
+
+if ! /usr/bin/python3 -c 'import pymupdf' >/dev/null 2>&1; then
+  /usr/bin/python3 -m pip install --user --break-system-packages pymupdf
+  log ok "PyMuPDF installed for EPUB preview."
+fi
 {{ end -}}

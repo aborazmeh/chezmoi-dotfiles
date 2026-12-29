@@ -188,6 +188,7 @@ rules = [
 [plugin]
 prepend_previewers = [
   { mime = "video/*", run = "noop" },
+  { mime = "application/epub+zip", run = "epub-preview" },
   { url = "*.csv", run = "duckdb" },
   { url = "*.tsv", run = "duckdb" },
   { url = "*.json", run = "duckdb" },
