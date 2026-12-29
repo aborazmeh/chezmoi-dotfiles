@@ -67,3 +67,8 @@ desc = "DuckDB scroll column left"
 on = ">"
 run = "plugin duckdb +1"
 desc = "DuckDB scroll column right"
+
+[[mgr.prepend_keymap]]
+on = ["g", "/"]
+run = "cd /"
+desc = "Go to root directory"
