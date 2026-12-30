@@ -42,6 +42,7 @@ encryption = "gpg"
 preset = "{{ $themePreset }}" # "distro" / "syria" / "syria-light"
 ghostty = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "ghostty" "preset" $themePreset) }}"
 tmux_powerkit = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "tmux_powerkit" "preset" $themePreset) }}"
+starship = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "starship" "preset" $themePreset) }}"
 nvim = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "nvim" "preset" $themePreset) }}"
 nvim_logo = "{{ promptChoiceOnce . "theme.nvim_logo" "neovim logo" (list "username" "distro" "eagle" "eagle-image") | default "username" }}" # "username" / "distro" / "eagle" / "eagle-image"
 

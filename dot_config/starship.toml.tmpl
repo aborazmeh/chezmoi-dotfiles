@@ -1,0 +1,941 @@
+{{- $theme := includeTemplate "theme.tmpl" (dict "ctx" . "name" "starship") -}}
+{{- $palettes := dict
+  "syria" (dict "dir_bg" "#e2c07d" "dir_fg" "#002623" "git_bg" "#133d38" "git_fg" "#f4f1ea" "lang_bg" "#224c45" "lang_fg" "#f4f1ea" "meta_bg" "#224c45" "meta_fg" "#c0b6a4" "warning" "#e2c07d" "error" "#e07787" "success" "#4fb39a" "info" "#54bbe2" "muted" "#7a725e")
+  "syria-light" (dict "dir_bg" "#7c6326" "dir_fg" "#f4f1ea" "git_bg" "#e9e5da" "git_fg" "#002924" "lang_bg" "#d5d0c2" "lang_fg" "#002924" "meta_bg" "#d5d0c2" "meta_fg" "#6a6456" "warning" "#7c6326" "error" "#ab2442" "success" "#0e695f" "info" "#00658f" "muted" "#8a8579")
+  "nord dark" (dict "dir_bg" "#88c0d0" "dir_fg" "#2e3440" "git_bg" "#434c5e" "git_fg" "#eceff4" "lang_bg" "#3b4252" "lang_fg" "#eceff4" "meta_bg" "#3b4252" "meta_fg" "#d8dee9" "warning" "#ebcb8b" "error" "#bf616a" "success" "#a3be8c" "info" "#81a1c1" "muted" "#4c566a")
+  "catppuccin frappe" (dict "dir_bg" "#ca9ee6" "dir_fg" "#303446" "git_bg" "#414559" "git_fg" "#c6d0f5" "lang_bg" "#51576d" "lang_fg" "#c6d0f5" "meta_bg" "#51576d" "meta_fg" "#b5bfe2" "warning" "#e5c890" "error" "#e78284" "success" "#a6d189" "info" "#8caaee" "muted" "#737994")
+  "starlight dark" (dict "dir_bg" "#3aacfd" "dir_fg" "#000000" "git_bg" "#080808" "git_fg" "#faf7f0" "lang_bg" "#1a1a1a" "lang_fg" "#faf7f0" "meta_bg" "#1a1a1a" "meta_fg" "#faf7f0" "warning" "#f0e68c" "error" "#ff7979" "success" "#34cb7d" "info" "#71b8ff" "muted" "#6b6b6b")
+  "spacegray dark" (dict "dir_bg" "#96b5b4" "dir_fg" "#2b303b" "git_bg" "#343d46" "git_fg" "#c0c5ce" "lang_bg" "#4f5b66" "lang_fg" "#c0c5ce" "meta_bg" "#4f5b66" "meta_fg" "#c0c5ce" "warning" "#ebcb8b" "error" "#bf616a" "success" "#a3be8c" "info" "#8fa1b3" "muted" "#65737e")
+  "kanagawa dragon" (dict "dir_bg" "#8992a7" "dir_fg" "#181616" "git_bg" "#282727" "git_fg" "#c5c9c5" "lang_bg" "#393836" "lang_fg" "#c5c9c5" "meta_bg" "#393836" "meta_fg" "#c5c9c5" "warning" "#c4b28a" "error" "#c4746e" "success" "#87a987" "info" "#8ba4b0" "muted" "#625e5a")
+  "miasma default" (dict "dir_bg" "#78824b" "dir_fg" "#222222" "git_bg" "#2e2e2e" "git_fg" "#c2c2b0" "lang_bg" "#685742" "lang_fg" "#c2c2b0" "meta_bg" "#685742" "meta_fg" "#c2c2b0" "warning" "#b36d43" "error" "#bb7744" "success" "#5f875f" "info" "#c9a554" "muted" "#666666")
+  "material default" (dict "dir_bg" "#82aaff" "dir_fg" "#263238" "git_bg" "#37474f" "git_fg" "#eeffff" "lang_bg" "#546e7a" "lang_fg" "#eeffff" "meta_bg" "#546e7a" "meta_fg" "#eeffff" "warning" "#ffcb6b" "error" "#ff5370" "success" "#c3e88d" "info" "#82aaff" "muted" "#546e7a")
+-}}
+{{- $p := index $palettes $theme | default (index $palettes "syria") -}}
+# $all is shorthand for $username$hostname$localip$shlvl$singularity$kubernetes$directory$vcsh$git_branch$git_commit$git_state$git_metrics$git_status$hg_branch$docker_context$package$bun$c$cmake$cobol$daml$dart$deno$dotnet$elixir$elm$erlang$golang$haskell$helm$java$julia$kotlin$lua$nim$nodejs$ocaml$perl$php$pulumi$purescript$python$raku$rlang$red$ruby$rust$scala$swift$terraform$vlang$vagrant$zig$buf$nix_shell$conda$spack$memory_usage$aws$gcloud$openstack$azure$env_var$crystal$custom$sudo$cmd_duration$line_break$jobs$battery$time$status$container$shell$character
+"$schema" = "https://starship.rs/config-schema.json"
+format = """
+[](fg:dir_bg)\
+$username$hostname$localip$directory\
+[](fg:dir_bg bg:git_bg)\
+$vcsh$fossil_branch$fossil_metrics$git_branch$git_commit$git_state$git_metrics$git_status$hg_branch$hg_state$pijul_channel\
+[](fg:git_bg bg:lang_bg)\
+$docker_context$package$bun$c$cmake$cobol$cpp$daml$dart$deno$dotnet$elixir$elm$erlang$fennel$fortran$gleam$golang$gradle$haskell$haxe$helm$java$julia$kotlin$lua$maven$mojo$nim$nodejs$ocaml$odin$opa$perl$php$pulumi$purescript$python$quarto$raku$rlang$red$ruby$rust$scala$solidity$swift$terraform$typst$vlang$vagrant$xmake$zig$buf$guix_shell$nix_shell$conda$pixi$meson$spack$crystal\
+$shlvl$singularity$kubernetes$nats$memory_usage$aws$gcloud$openstack$azure$direnv$env_var$mise$custom$sudo$cmd_duration$jobs$battery$time$status$container$netns$os$shell\
+[](fg:meta_bg)\
+$line_break$character
+"""
+right_format = ""
+continuation_prompt = "[∙](bold fg:muted) "
+scan_timeout = 30
+command_timeout = 500
+add_newline = true
+
+palette = "starship"
+
+[palettes.starship]
+dir_bg = "{{ index $p "dir_bg" }}"
+dir_fg = "{{ index $p "dir_fg" }}"
+git_bg = "{{ index $p "git_bg" }}"
+git_fg = "{{ index $p "git_fg" }}"
+lang_bg = "{{ index $p "lang_bg" }}"
+lang_fg = "{{ index $p "lang_fg" }}"
+meta_bg = "{{ index $p "meta_bg" }}"
+meta_fg = "{{ index $p "meta_fg" }}"
+warning = "{{ index $p "warning" }}"
+error = "{{ index $p "error" }}"
+success = "{{ index $p "success" }}"
+info = "{{ index $p "info" }}"
+muted = "{{ index $p "muted" }}"
+
+[aws]
+format = "[ $symbol($profile )(\\($region\\) )(\\[$duration\\] )]($style)"
+symbol = "☁️  "
+style = "fg:meta_fg bg:meta_bg"
+disabled = false
+expiration_symbol = "X"
+force_display = false
+
+[aws.region_aliases]
+
+[aws.profile_aliases]
+
+[azure]
+format = "[ $symbol($subscription) ]($style)"
+symbol = "ﴃ "
+style = "fg:meta_fg bg:meta_bg"
+disabled = true
+
+[battery]
+full_symbol = " "
+charging_symbol = " "
+discharging_symbol = " "
+unknown_symbol = " "
+empty_symbol = " "
+disabled = false
+format = "[ $symbol$percentage ]($style)"
+
+[[battery.display]]
+threshold = 10
+style = "fg:error bg:meta_bg bold"
+
+[buf]
+format = "[ $symbol ($version) ]($style)"
+version_format = "v${raw}"
+symbol = ""
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = []
+detect_files = ["buf.yaml", "buf.gen.yaml", "buf.work.yaml"]
+detect_folders = []
+
+[bun]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🍞 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = []
+detect_files = ["bun.lockb", "bunfig.toml"]
+detect_folders = []
+
+[c]
+format = "[ $symbol($version(-$name) )]($style)"
+version_format = "v${raw}"
+style = "fg:lang_fg bg:lang_bg"
+symbol = "C "
+disabled = false
+detect_extensions = ["c", "h"]
+detect_files = []
+detect_folders = []
+commands = [["cc", "--version"], ["gcc", "--version"], ["clang", "--version"]]
+
+[character]
+format = "$symbol "
+success_symbol = "[❯](bold fg:success)"
+error_symbol = "[❯](bold fg:error)"
+vimcmd_symbol = "[❮](bold fg:success)"
+vimcmd_visual_symbol = "[❮](bold fg:warning)"
+vimcmd_replace_symbol = "[❮](bold fg:info)"
+vimcmd_replace_one_symbol = "[❮](bold fg:info)"
+disabled = false
+
+[cmake]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "△ "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = []
+detect_files = ["CMakeLists.txt", "CMakeCache.txt"]
+detect_folders = []
+
+[cmd_duration]
+min_time = 2000
+format = "[ $duration ]($style)"
+style = "fg:meta_fg bg:meta_bg"
+show_milliseconds = false
+disabled = false
+show_notifications = false
+min_time_to_notify = 45000
+
+[cobol]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "⚙️ "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["cbl", "cob", "CBL", "COB"]
+detect_files = []
+detect_folders = []
+
+[conda]
+truncation_length = 1
+format = "[ $symbol$environment ]($style)"
+symbol = "🅒 "
+style = "fg:lang_fg bg:lang_bg"
+ignore_base = true
+disabled = false
+
+[container]
+format = "[ $symbol \\[$name\\] ]($style)"
+symbol = "⬢"
+style = "fg:meta_fg bg:meta_bg"
+disabled = false
+
+[crystal]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🔮 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["cr"]
+detect_files = ["shard.yml"]
+detect_folders = []
+
+[daml]
+symbol = "Λ "
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = []
+detect_files = ["daml.yaml"]
+detect_folders = []
+
+[dart]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🎯 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["dart"]
+detect_files = ["pubspec.yaml", "pubspec.yml", "pubspec.lock"]
+detect_folders = [".dart_tool"]
+
+[deno]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🦕 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = []
+detect_files = [
+  "deno.json",
+  "deno.jsonc",
+  "mod.ts",
+  "deps.ts",
+  "mod.js",
+  "deps.js",
+]
+detect_folders = []
+
+[directory]
+truncation_length = 3
+truncate_to_repo = true
+fish_style_pwd_dir_length = 0
+use_logical_path = true
+format = "[ $path ]($style)[$read_only]($read_only_style)"
+repo_root_format = "[ $before_root_path]($style)[$repo_root]($repo_root_style)[$path ]($style)[$read_only]($read_only_style)"
+style = "fg:dir_fg bg:dir_bg bold"
+disabled = false
+read_only = "🔒 "
+read_only_style = "fg:dir_fg bg:error bold"
+truncation_symbol = ""
+home_symbol = "~"
+use_os_path_sep = true
+repo_root_style = "fg:dir_fg bg:dir_bg bold"
+
+[directory.substitutions]
+
+[docker_context]
+symbol = "🐳 "
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol$context ]($style)"
+only_with_files = true
+disabled = false
+detect_extensions = []
+detect_files = ["docker-compose.yml", "docker-compose.yaml", "Dockerfile"]
+detect_folders = []
+
+[dotnet]
+format = "[ $symbol($version )(🎯 $tfm )]($style)"
+version_format = "v${raw}"
+symbol = ".NET "
+style = "fg:lang_fg bg:lang_bg"
+heuristic = true
+disabled = false
+detect_extensions = ["csproj", "fsproj", "xproj"]
+detect_files = [
+  "global.json",
+  "project.json",
+  "Directory.Build.props",
+  "Directory.Build.targets",
+  "Packages.props",
+]
+detect_folders = []
+
+[elixir]
+format = "[ $symbol($version \\(OTP $otp_version\\) )]($style)"
+version_format = "v${raw}"
+symbol = "💧 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = []
+detect_files = ["mix.exs"]
+detect_folders = []
+
+[elm]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🌳 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["elm"]
+detect_files = ["elm.json", "elm-package.json", ".elm-version"]
+detect_folders = ["elm-stuff"]
+
+[env_var]
+
+[erlang]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = " "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = []
+detect_files = ["rebar.config", "erlang.mk"]
+detect_folders = []
+
+[fill]
+style = "fg:muted"
+symbol = "."
+disabled = false
+
+[gcloud]
+format = "[ $symbol$account(@$domain)(\\($region\\)) ]($style)"
+symbol = "☁️  "
+style = "fg:meta_fg bg:meta_bg"
+disabled = false
+
+[gcloud.region_aliases]
+
+[gcloud.project_aliases]
+
+[git_branch]
+format = "[ $symbol$branch(:$remote_branch) ]($style)"
+symbol = " "
+style = "fg:git_fg bg:git_bg bold"
+truncation_length = 9223372036854775807
+truncation_symbol = "…"
+only_attached = false
+always_show_remote = false
+ignore_branches = []
+disabled = false
+
+[git_commit]
+commit_hash_length = 7
+format = "[ \\($hash$tag\\) ]($style)"
+style = "fg:warning bg:git_bg bold"
+only_detached = true
+disabled = false
+tag_symbol = " 🏷  "
+tag_disabled = true
+tag_max_candidates = 0
+
+[git_metrics]
+added_style = "fg:success bg:git_bg bold"
+deleted_style = "fg:error bg:git_bg bold"
+only_nonzero_diffs = true
+format = "([ +$added ]($added_style))([ -$deleted ]($deleted_style))"
+disabled = true
+
+[git_state]
+rebase = "REBASING"
+merge = "MERGING"
+revert = "REVERTING"
+cherry_pick = "CHERRY-PICKING"
+bisect = "BISECTING"
+am = "AM"
+am_or_rebase = "AM/REBASE"
+style = "fg:warning bg:git_bg bold"
+format = "[ \\($state( $progress_current/$progress_total)\\) ]($style)"
+disabled = false
+
+[git_status]
+format = "([ \\[$all_status$ahead_behind\\] ]($style))"
+style = "fg:warning bg:git_bg bold"
+stashed = '\$'
+ahead = "⇡"
+behind = "⇣"
+up_to_date = ""
+diverged = "⇕"
+conflicted = "="
+deleted = "✘"
+renamed = "»"
+modified = "!"
+staged = "+"
+untracked = "?"
+ignore_submodules = false
+disabled = false
+
+[golang]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🐹 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["go"]
+detect_files = [
+  "go.mod",
+  "go.sum",
+  "go.work",
+  "glide.yaml",
+  "Gopkg.yml",
+  "Gopkg.lock",
+  ".go-version",
+]
+detect_folders = ["Godeps"]
+
+[haskell]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "λ "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["hs", "cabal", "hs-boot"]
+detect_files = ["stack.yaml", "cabal.project"]
+detect_folders = []
+
+[helm]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "⎈ "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = []
+detect_files = ["helmfile.yaml", "Chart.yaml"]
+detect_folders = []
+
+[hg_branch]
+symbol = " "
+style = "fg:git_fg bg:git_bg"
+format = "[ $symbol$branch ]($style)"
+truncation_length = 9223372036854775807
+truncation_symbol = "…"
+disabled = true
+
+[hostname]
+ssh_only = true
+ssh_symbol = "🌐 "
+trim_at = "."
+format = "[ $ssh_symbol$hostname ]($style)"
+style = "fg:dir_fg bg:dir_bg bold"
+disabled = false
+
+[java]
+disabled = false
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+style = "fg:lang_fg bg:lang_bg"
+symbol = "☕ "
+detect_extensions = ["java", "class", "jar", "gradle", "clj", "cljc"]
+detect_files = [
+  "pom.xml",
+  "build.gradle.kts",
+  "build.sbt",
+  ".java-version",
+  "deps.end",
+  "project.clj",
+  "build.boot",
+]
+detect_folders = []
+
+[jobs]
+threshold = 1
+symbol_threshold = 1
+number_threshold = 2
+format = "[ $symbol$number ]($style)"
+symbol = "✦"
+style = "fg:meta_fg bg:meta_bg"
+disabled = false
+
+[julia]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "ஃ "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["jl"]
+detect_files = ["Project.toml", "Manifest.toml"]
+detect_folders = []
+
+[kotlin]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🅺 "
+style = "fg:lang_fg bg:lang_bg"
+kotlin_binary = "kotlin"
+disabled = false
+detect_extensions = ["kt", "kts"]
+detect_files = []
+detect_folders = []
+
+[kubernetes]
+symbol = "☸ "
+format = "[ $symbol$context( \\($namespace\\)) ]($style)"
+style = "fg:meta_fg bg:meta_bg"
+disabled = true
+detect_extensions = []
+detect_files = []
+detect_folders = []
+
+[kubernetes.context_aliases]
+
+[kubernetes.user_aliases]
+
+[line_break]
+disabled = false
+
+[localip]
+ssh_only = true
+format = "[ $localipv4 ]($style)"
+style = "fg:dir_fg bg:dir_bg"
+disabled = true
+
+[lua]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🌙 "
+style = "fg:lang_fg bg:lang_bg"
+lua_binary = "lua"
+disabled = false
+detect_extensions = ["lua"]
+detect_files = [".lua-version"]
+detect_folders = ["lua"]
+
+[memory_usage]
+threshold = 75
+format = "[ $symbol$ram( | $swap) ]($style)"
+style = "fg:meta_fg bg:meta_bg"
+symbol = "🐏 "
+disabled = true
+
+[nim]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "👑 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["nim", "nims", "nimble"]
+detect_files = ["nim.cfg"]
+detect_folders = []
+
+[nix_shell]
+format = "[ $symbol$state( \\($name\\)) ]($style)"
+symbol = "❄️  "
+style = "fg:lang_fg bg:lang_bg"
+impure_msg = "impure"
+pure_msg = "pure"
+disabled = false
+
+[nodejs]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = " "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+not_capable_style = "fg:error bg:lang_bg bold"
+detect_extensions = ["js", "mjs", "cjs", "ts", "mts", "cts"]
+detect_files = ["package.json", ".node-version", ".nvmrc"]
+detect_folders = ["node_modules"]
+
+[ocaml]
+format = "[ $symbol($version )(\\($switch_indicator$switch_name\\) )]($style)"
+version_format = "v${raw}"
+global_switch_indicator = ""
+local_switch_indicator = "*"
+symbol = "🐫 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["opam", "ml", "mli", "re", "rei"]
+detect_files = ["dune", "dune-project", "jbuild", "jbuild-ignore", ".merlin"]
+detect_folders = ["_opam", "easy.lock"]
+
+[openstack]
+format = "[ $symbol$cloud(\\($project\\)) ]($style)"
+symbol = "☁️  "
+style = "fg:meta_fg bg:meta_bg"
+disabled = false
+
+[package]
+format = "[ $symbol$version ]($style)"
+symbol = "📦 "
+style = "fg:lang_fg bg:lang_bg"
+display_private = false
+disabled = false
+version_format = "v${raw}"
+
+[perl]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🐪 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["pl", "pm", "pod"]
+detect_files = [
+  "Makefile.PL",
+  "Build.PL",
+  "cpanfile",
+  "cpanfile.snapshot",
+  "META.json",
+  "META.yml",
+  ".perl-version",
+]
+detect_folders = []
+
+[php]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🐘 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["php"]
+detect_files = ["composer.json", ".php-version"]
+detect_folders = []
+
+[pulumi]
+format = "[ $symbol($username@)$stack ]($style)"
+version_format = "v${raw}"
+symbol = " "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+search_upwards = true
+
+[purescript]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "<=> "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["purs"]
+detect_files = ["spago.dhall"]
+detect_folders = []
+
+[python]
+pyenv_version_name = false
+pyenv_prefix = "pyenv "
+python_binary = ["python", "python3", "python2"]
+format = "[ ${symbol}${pyenv_prefix}(${version} )(\\($virtualenv\\) )]($style)"
+version_format = "v${raw}"
+style = "fg:lang_fg bg:lang_bg"
+symbol = "🐍 "
+disabled = false
+detect_extensions = ["py"]
+detect_files = [
+  "requirements.txt",
+  ".python-version",
+  "pyproject.toml",
+  "Pipfile",
+  "tox.ini",
+  "setup.py",
+  "__init__.py",
+]
+detect_folders = []
+
+[raku]
+format = "[ $symbol($version-$vm_version )]($style)"
+version_format = "${raw}"
+symbol = "🦋 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["p6", "pm6", "pod6", "raku", "rakumod"]
+detect_files = ["META6.json"]
+detect_folders = []
+
+[red]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🔺 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["red", "reds"]
+detect_files = []
+detect_folders = []
+
+[rlang]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+style = "fg:lang_fg bg:lang_bg"
+symbol = "📐 "
+disabled = false
+detect_extensions = ["R", "Rd", "Rmd", "Rproj", "Rsx"]
+detect_files = [".Rprofile"]
+detect_folders = [".Rproj.user"]
+
+[ruby]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "💎 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["rb"]
+detect_files = ["Gemfile", ".ruby-version"]
+detect_folders = []
+detect_variables = ["RUBY_VERSION", "RBENV_VERSION"]
+
+[rust]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🦀 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["rs"]
+detect_files = ["Cargo.toml"]
+detect_folders = []
+
+[scala]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+disabled = false
+style = "fg:lang_fg bg:lang_bg"
+symbol = "🆂 "
+detect_extensions = ["sbt", "scala"]
+detect_files = [".scalaenv", ".sbtenv", "build.sbt"]
+detect_folders = [".metals"]
+
+[shell]
+format = "[ $indicator ]($style)"
+bash_indicator = "bsh"
+fish_indicator = "fsh"
+zsh_indicator = "zsh"
+powershell_indicator = "psh"
+ion_indicator = "ion"
+elvish_indicator = "esh"
+tcsh_indicator = "tsh"
+nu_indicator = "nu"
+xonsh_indicator = "xsh"
+cmd_indicator = "cmd"
+unknown_indicator = ""
+style = "fg:meta_fg bg:meta_bg"
+disabled = true
+
+[shlvl]
+threshold = 2
+format = "[ $symbol$shlvl ]($style)"
+symbol = "↕️  "
+repeat = false
+style = "fg:meta_fg bg:meta_bg"
+disabled = true
+
+[singularity]
+symbol = ""
+format = "[ $symbol\\[$env\\] ]($style)"
+style = "fg:meta_fg bg:meta_bg"
+disabled = false
+
+[spack]
+truncation_length = 1
+format = "[ $symbol$environment ]($style)"
+symbol = "🅢 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+
+[status]
+format = "[ $symbol$status ]($style)"
+symbol = "✖"
+success_symbol = ""
+not_executable_symbol = "🚫"
+not_found_symbol = "🔍"
+sigint_symbol = "🧱"
+signal_symbol = "⚡"
+style = "fg:error bg:meta_bg bold"
+map_symbol = false
+recognize_signal_code = true
+pipestatus = false
+pipestatus_separator = "|"
+pipestatus_format = '\[$pipestatus\] => [$symbol$common_meaning$signal_name$maybe_int]($style)'
+disabled = true
+
+[sudo]
+format = "[ as $symbol]($style)"
+symbol = "🧙 "
+style = "fg:warning bg:meta_bg bold"
+allow_windows = false
+disabled = true
+
+[swift]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "🐦 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["swift"]
+detect_files = ["Package.swift"]
+detect_folders = []
+
+[terraform]
+format = "[ $symbol$workspace ]($style)"
+version_format = "v${raw}"
+symbol = "💠 "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["tf", "tfplan", "tfstate"]
+detect_files = []
+detect_folders = [".terraform"]
+
+[time]
+format = "[ $time ]($style)"
+style = "fg:meta_fg bg:meta_bg"
+use_12hr = false
+disabled = true
+utc_time_offset = "local"
+time_range = "-"
+
+[username]
+format = "[ $user ]($style)"
+style_root = "fg:dir_fg bg:error bold"
+style_user = "fg:dir_fg bg:dir_bg bold"
+show_always = false
+disabled = false
+
+[vagrant]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "⍱ "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = []
+detect_files = ["Vagrantfile"]
+detect_folders = []
+
+[vcsh]
+symbol = ""
+style = "fg:git_fg bg:git_bg"
+format = "[ $symbol$repo ]($style)"
+disabled = false
+
+[vlang]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "V "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["v"]
+detect_files = ["v.mod", "vpkg.json", ".vpkg-lock.json"]
+detect_folders = []
+
+[zig]
+format = "[ $symbol($version )]($style)"
+version_format = "v${raw}"
+symbol = "↯ "
+style = "fg:lang_fg bg:lang_bg"
+disabled = false
+detect_extensions = ["zig"]
+detect_files = []
+detect_folders = []
+
+[custom.books]
+# command = 'find "$PWD" -type d -links 2 | wc -l'
+command = "~/Audiobooks/prompt"
+style = "fg:meta_fg bg:meta_bg"
+when = ''' test -n "$(echo "$PWD" | grep "$HOME/Audiobooks")" '''
+# format = ' 📚 [$output]($style)'
+format = "[ $output ]($style)"
+
+[custom.bookmark_books]
+command = "fd bookmarks.sabp.xml | wc -l"
+style = "fg:meta_fg bg:meta_bg"
+when = ''' test -n "$(echo "$PWD" | grep "$HOME/Audiobooks")" && test $(fd bookmarks.sabp.xml | wc -l) -gt 0 '''
+format = "[ 📑 $output ]($style)"
+
+[custom.bookmarks]
+command = "fd bookmarks.sabp.xml -X rg fileName | wc -l"                                                                        # shows output of command
+style = "fg:meta_fg bg:meta_bg"
+# detect_files = ['foo']
+when = ''' test -n "$(echo "$PWD" | grep "$HOME/Audiobooks")" && test $(fd bookmarks.sabp.xml -X rg fileName | wc -l) -gt 0 '''
+format = "[ 🔖 $output ]($style)"
+
+[nats]
+style = "fg:meta_fg bg:meta_bg"
+format = "[ $symbol($name )]($style)"
+
+[fossil_branch]
+style = "fg:git_fg bg:git_bg"
+format = "[ $symbol$branch ]($style)"
+
+[fossil_metrics]
+added_style = "fg:success bg:git_bg bold"
+deleted_style = "fg:error bg:git_bg bold"
+format = "([ +$added ]($added_style))([ -$deleted ]($deleted_style))"
+
+[hg_state]
+style = "fg:git_fg bg:git_bg"
+format = "[ \\($state\\) ]($style)"
+
+[pijul_channel]
+style = "fg:git_fg bg:git_bg"
+format = "[ $symbol$channel ]($style)"
+
+[cpp]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version(-$name) )]($style)"
+
+[fennel]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version )]($style)"
+
+[fortran]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version(-$name) )]($style)"
+
+[gleam]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version )]($style)"
+
+[gradle]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version )]($style)"
+
+[haxe]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version )]($style)"
+
+[maven]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version )]($style)"
+
+[mojo]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version )]($style)"
+
+[odin]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version )]($style)"
+
+[opa]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version )]($style)"
+
+[quarto]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version )]($style)"
+
+[solidity]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version) ]($style)"
+
+[typst]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version )]($style)"
+
+[xmake]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version )]($style)"
+
+[guix_shell]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol ]($style)"
+
+[pixi]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol($version )(\\($environment\\) )]($style)"
+
+[meson]
+style = "fg:lang_fg bg:lang_bg"
+format = "[ $symbol$project ]($style)"
+
+[direnv]
+style = "fg:meta_fg bg:meta_bg"
+format = "[ $symbol$loaded/$allowed ]($style)"
+
+[mise]
+style = "fg:meta_fg bg:meta_bg"
+format = "[ $symbol$health ]($style)"
+
+[netns]
+style = "fg:meta_fg bg:meta_bg"
+format = "[ $symbol \\[$name\\] ]($style)"
+
+[os]
+style = "fg:meta_fg bg:meta_bg"
+format = "[ $symbol ]($style)"
