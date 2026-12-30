@@ -1,4 +1,4 @@
-{{ $logoType := includeTemplate "theme.tmpl" (dict "ctx" . "name" "nvim_logo" "default" "username") -}}
+{{ $logoType := includeTemplate "theme.tmpl" (dict "ctx" . "name" "logo" "default" "username") -}}
 {
   "logo": {
 {{- if eq $logoType "eagle" }}

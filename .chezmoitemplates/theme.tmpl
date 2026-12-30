@@ -1,5 +1,5 @@
 {{- $preset := index . "preset" | default (index (index .ctx "theme" | default dict) "preset") -}}
-{{- if and (ne .name "nvim_logo") (or (eq $preset "syria") (eq $preset "syria-light")) -}}
+{{- if and (ne .name "logo") (or (eq $preset "syria") (eq $preset "syria-light")) -}}
   {{- $preset -}}
 {{- else -}}
   {{- $themes := index .ctx "themes" | default dict -}}
