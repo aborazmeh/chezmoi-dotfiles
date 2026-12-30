@@ -1,0 +1,134 @@
+{{- $username := .chezmoi.username | trunc 10 -}}
+{{- $usernameLength := $username | len | mul 10 -}}
+{{- $logoType := includeTemplate "theme.tmpl" (dict "ctx" . "name" "nvim_logo" "default" "username") -}}
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+
+const LOGO_TYPE = {{ printf "%q" $logoType }};
+const USERNAME = {{ printf "%q" $username }};
+const FIGLET_WIDTH = {{ $usernameLength }};
+const EAGLE_PATH = join(homedir(), ".config", "fastfetch", "eagle-1.txt");
+const LOGO_CONFIG = join(homedir(), ".config", "fastfetch", "logo-only.jsonc");
+const FIGLET_FONT = join(homedir(), ".local", "share", "figlet", "ANSI_Shadow.flf");
+
+const FLAG_COLORS: Record<string, string> = {
+  "1": "\x1b[38;2;0;122;61m", // #007a3d
+  "2": "\x1b[38;2;255;255;255m",
+  "3": "\x1b[90m", // bright black
+  "4": "\x1b[38;2;206;17;38m", // #ce1126
+};
+const FG_RESET = "\x1b[39m";
+
+const artCache = new Map<string, string[]>();
+
+function readLines(path: string): string {
+  const raw = readFileSync(path, "utf8").replace(/\r\n?/g, "\n");
+  return raw.replace(/\s+$/, "");
+}
+
+function eagleLines(): string[] {
+  const cached = artCache.get("eagle");
+  if (cached) return cached;
+  try {
+    const lines = readLines(EAGLE_PATH).split("\n");
+    artCache.set("eagle", lines);
+    return lines;
+  } catch {
+    artCache.set("eagle", []);
+    return [];
+  }
+}
+
+function fastfetchLines(): string[] {
+  const cached = artCache.get("distro");
+  if (cached) return cached;
+  try {
+    const raw = execFileSync("fastfetch", ["--pipe", "false", "-c", LOGO_CONFIG], {
+      encoding: "utf8",
+      timeout: 5000,
+    });
+    const lines = raw.replace(/\r\n?/g, "\n").replace(/\s+$/, "").split("\n");
+    artCache.set("distro", lines);
+    return lines;
+  } catch {
+    artCache.set("distro", []);
+    return [];
+  }
+}
+
+function figletLines(): string[] {
+  const cached = artCache.get("username");
+  if (cached) return cached;
+  try {
+    const raw = execFileSync(
+      "figlet",
+      ["-f", FIGLET_FONT, "-c", "-w", String(FIGLET_WIDTH), USERNAME],
+      { encoding: "utf8", timeout: 5000 },
+    );
+    const lines = raw.replace(/\r\n?/g, "\n").replace(/\s+$/, "").split("\n");
+    artCache.set("username", lines);
+    return lines;
+  } catch {
+    artCache.set("username", []);
+    return [];
+  }
+}
+
+function paint(color: string, text: string): string {
+  return `${color}${text}${FG_RESET}`;
+}
+
+function paintEagleLine(line: string): string {
+  let out = "";
+  let color = FLAG_COLORS["2"];
+  let index = 0;
+
+  for (const match of line.matchAll(/\$([1-4])/g)) {
+    const tokenIndex = match.index ?? 0;
+    if (tokenIndex > index) {
+      out += paint(color, line.slice(index, tokenIndex));
+    }
+    color = FLAG_COLORS[match[1]];
+    index = tokenIndex + match[0].length;
+  }
+  if (index < line.length) {
+    out += paint(color, line.slice(index));
+  }
+  return out;
+}
+
+export default function (pi: ExtensionAPI) {
+  pi.on("session_start", async (_event, ctx) => {
+    if (ctx.mode !== "tui") return;
+    ctx.ui.setHeader((_tui, theme) => {
+      return {
+        render(_width: number): string[] {
+          if (LOGO_TYPE === "distro") {
+            const lines = fastfetchLines();
+            return lines.length > 0 ? lines : [theme.fg("accent", "Pi")];
+          }
+          if (LOGO_TYPE === "username") {
+            const lines = figletLines();
+            return lines.length > 0
+              ? lines.map((line) =>
+                  line.trim().length === 0 ? "" : theme.fg("accent", line),
+                )
+              : [theme.fg("accent", USERNAME)];
+          }
+
+          const lines = eagleLines();
+          if (lines.length === 0) {
+            return [theme.fg("accent", "Syria")];
+          }
+          return lines.map((line) =>
+            line.trim().length === 0 ? "" : paintEagleLine(line),
+          );
+        },
+        invalidate() {},
+      };
+    });
+  });
+}

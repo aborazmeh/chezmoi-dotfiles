@@ -26,6 +26,15 @@ slackware = "kanagawa dragon"
 opensuse = "miasma default"
 fedora = "material default"
 
+[themes.pi]
+arch = "codex-slate"
+debian = "amethyst-drift"
+ubuntu = "tuscan-sun"
+kali = "meomeo-mang"
+slackware = "saffron-cavern"
+opensuse = "cinder-grove"
+fedora = "quartz-fjord"
+
 [themes.nvim]
 arch = "nordfox"
 debian = "duskfox"            # catppuccin-frappe
