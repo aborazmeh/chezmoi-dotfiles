@@ -143,6 +143,6 @@ export MCFLY_KEY_SCHEME=vim   # emacs
 export MCFLY_FUZZY=2
 
 {{ range $var,$val := .env -}}
-{{ if eq $var "path" }} {{ continue }} {{ end -}}
+{{ if eq $var "path" -}} {{ continue }} {{ end -}}
 export {{ $var }}={{ $val }}
 {{ end -}}
