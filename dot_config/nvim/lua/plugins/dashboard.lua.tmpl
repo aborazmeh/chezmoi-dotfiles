@@ -30,13 +30,14 @@ return {
             section = "terminal",
             {{- if eq $logoType "distro" "eagle" }}
             cmd = [==[
-set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.config/fastfetch/logo-only.jsonc | awk -v rows="$rows" -v cols="$cols" '
-  { lines[NR] = $0; if (length($0) > maxw) maxw = length($0) }
+set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch --pipe false -c ~/.config/fastfetch/logo-only.jsonc | awk -v rows="$rows" -v cols="$cols" '
+  function vlen(s, t) { t = s; gsub(/\033\[[0-9;?]*[ -\/]*[@-~]/, "", t); return length(t) }
+  { lines[NR] = $0; w = vlen($0); if (w > maxw) maxw = w }
   END {
     hpad = int((cols - maxw) / 2); if (hpad < 0) hpad = 0
     vpad = int((rows - NR) / 2); if (vpad < 0) vpad = 0
     for (i = 0; i < vpad; i++) print ""
-    for (i = 1; i <= NR && i <= rows - vpad; i++) printf "%*s%s\n", hpad, "", substr(lines[i], 1, cols - hpad)
+    for (i = 1; i <= NR && i <= rows - vpad; i++) printf "%*s%s\n", hpad, "", lines[i]
     for (i = 1; i <= rows - NR - vpad; i++) print ""
   }
 '
@@ -48,7 +49,7 @@ set -- $(stty size 2>/dev/null); rows=${1:-22}; cols=${2:-60}; fastfetch -c ~/.c
               .. " -f {{ .chezmoi.homeDir }}/.local/share/figlet/ANSI_Shadow.flf -c -w {{ $usernameLength }} {{ $username }}",
             {{- end }}
             align = "center",
-            hl = "SnacksDashboardHeader",
+            hl = "SnacksDashboardHeader,NormalNC:SnacksDashboardNormal,Normal:SnacksDashboardNormal",
           },
           {{- end }}
           { pane = 1, icon = " ", title = "Keymaps", section = "keys", indent = 2, padding = 1 },
