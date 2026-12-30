@@ -23,5 +23,13 @@ Run `bookstrap.sh` script
 - `chezmoi add ~/.bashrc` to track a file, which copies it to `~/.local/share/chezmoi/dot_bashrc`.
 - Edit via `chezmoi edit ~/.bashrc` (opens the source file in `$EDITOR`)
 - Preview changes with `chezmoi diff`, then apply with `chezmoi apply` or `chezmoi -v apply` for verbose output.
+- To apply with overridden data:
+
+  ```shell
+  chezmoi apply \
+    --override-data '{"theme":{"preset":"distro","starship":"spacegray dark"}}' \
+    ~/.config/starship.toml
+  ```
+
 - Navigate to source dir: `chezmoi cd`.
 - Commit and push: `git add .`, `git commit -m "Changes"`, `git push`.
