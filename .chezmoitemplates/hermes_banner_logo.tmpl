@@ -1,0 +1,51 @@
+{{- $logoType := includeTemplate "theme.tmpl" (dict "ctx" .ctx "name" "logo" "default" "username") -}}
+{{- $color := .color | default "#FFD700" -}}
+{{- $indent := .indent | default "  " -}}
+{{- $lines := list -}}
+{{- if eq $logoType "distro" -}}
+  {{- if lookPath "fastfetch" -}}
+    {{- $raw := output "fastfetch" "--pipe" "true" "-c" (joinPath .ctx.chezmoi.homeDir ".config/fastfetch/logo-only.jsonc") -}}
+    {{- range splitList "\n" (trimSuffix "\n" $raw) -}}
+      {{- if trim . -}}
+        {{- $lines = append $lines (printf "[bold %s]%s[/]" $color .) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- else if eq $logoType "username" -}}
+  {{- $font := joinPath .ctx.chezmoi.homeDir ".local/share/figlet/ANSI_Shadow.flf" -}}
+  {{- if and (lookPath "figlet") (stat $font) -}}
+    {{- $username := .ctx.chezmoi.username | trunc 10 -}}
+    {{- $width := $username | len | mul 10 -}}
+    {{- $raw := output "figlet" "-f" $font "-c" "-w" (printf "%d" $width) $username -}}
+    {{- range splitList "\n" (trimSuffix "\n" $raw) -}}
+      {{- if trim . -}}
+        {{- $lines = append $lines (printf "[bold %s]%s[/]" $color .) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $lines -}}
+{{- range $lines }}{{ $indent }}{{ . }}
+{{ end -}}
+{{- else -}}
+{{ $indent }}[bold #007a3d]                        .==.[/]
+{{ $indent }}[bold #007a3d]                   :%*  .%%.  *%:[/]
+{{ $indent }}[bold #007a3d]                   .*=        =*.[/]
+{{ $indent }}[bold #007a3d]             :+**+      :-:       +**+:[/]
+{{ $indent }}[bold #007a3d]           .#@@@@@:   -#@@@%     :@@@@@*.[/]
+{{ $indent }}[bold #007a3d]          =@@@@@@@=     #@@@:    +@@@@@@@=[/]
+{{ $indent }}[bold #ffffff]        :%@@@@@@@@@+.  :@@@@=  .+@@@@@@@@@%:[/]
+{{ $indent }}[bold #ffffff]       +@##@@@@@@@@@@%%@@@@@@%%@@@@@@@@@@##@+[/]
+{{ $indent }}[bold #ffffff]     -@@+#@*@@@@@@@@@@@@@@@@@@@@@@@@@@@@*@#+@@-[/]
+{{ $indent }}[bold #ffffff]    -*++@@+%%*@#@@@[/][bold #ce1126]★[/][bold #ffffff]@@@@@@[/][bold #ce1126]★[/][bold #ffffff]@@@@@@[/][bold #ce1126]★[/][bold #ffffff]@@#@*%%+@%++*-[/]
+{{ $indent }}[bold #ffffff]      +@#=@%+@**@+@*@@@@@@@@@@@@*@+@**@+%@=#@+[/]
+{{ $indent }}[bold #ffffff]      -.=@%+@%+@*#@=@=+@@@@@@+=@+@#*@=%@=%@=.-[/]
+{{ $indent }}[bold #ffffff]       -%*=@@=@%+@*#%:#@@@@@@#:%#*@+%@=@@-*%-[/]
+{{ $indent }}[bold #ffffff]         :@@=##:== ::%@@@@@@@@%:: ==:#*=@@.[/]
+{{ $indent }}[bold color(8)]         --.        @@+#@@@@#+@@        .--[/]
+{{ $indent }}[bold color(8)]               ---=*:.*@@@@@@*.:*=---[/]
+{{ $indent }}[bold color(8)]               -*:=- %%#%@@%#%% -=:*-[/]
+{{ $indent }}[bold color(8)]                   -@%=@*@%+@=%@-[/]
+{{ $indent }}[bold color(8)]                   =-.%#-@@-%%.-=[/]
+{{ $indent }}[bold color(8)]                      :  ##  :[/]
+{{- end -}}

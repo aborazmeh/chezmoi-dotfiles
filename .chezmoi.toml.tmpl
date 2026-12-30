@@ -43,9 +43,10 @@ preset = "{{ $themePreset }}" # "distro" / "syria" / "syria-light"
 ghostty = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "ghostty" "preset" $themePreset) }}"
 tmux_powerkit = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "tmux_powerkit" "preset" $themePreset) }}"
 starship = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "starship" "preset" $themePreset) }}"
-pi = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "pi" "preset" $themePreset) }}"
 nvim = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "nvim" "preset" $themePreset) }}"
 logo = "{{ promptChoiceOnce . "theme.logo" "logo" (list "username" "distro" "eagle" "eagle-image") | default "username" }}" # "username" / "distro" / "eagle" / "eagle-image"
+pi = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "pi" "preset" $themePreset) }}"
+hermes = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "hermes" "preset" $themePreset) }}"
 
 {{ $pathCandidates := list
   "~/bin"
