@@ -1,6 +1,7 @@
 README.md
 Pictures/backgrounds/{arch,debian,kali,slackware,ubuntu}*
 node_modules
+__pycache__
 .prettierrc
 .stylelintrc
 .prettierignore
