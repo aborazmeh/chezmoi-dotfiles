@@ -51,6 +51,7 @@ hermes = "{{ includeTemplate "theme.tmpl" (dict "ctx" . "name" "hermes" "preset"
 {{ $pathCandidates := list
   "~/bin"
   "/snap/bin"
+  "~/.local/share/mise/shims"
 
   "~/.npm-packages/bin"
   "~/.local/share/pnpm/bin"

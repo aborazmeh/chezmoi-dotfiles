@@ -15,7 +15,12 @@ or
 sh -c "$(curl -fsLS https://get.chezmoi.io)" -- init --apply aborazmeh/chezmoi-dotfiles
 ```
 
-Run `bookstrap.sh` script
+Packages in `~/.config/mise/config.toml` are installed automatically by
+`run_onchange_20-mise.tmpl` when that config changes. To sync manually:
+
+```shell
+mise install
+```
 
 ---
 

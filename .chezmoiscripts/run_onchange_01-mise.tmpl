@@ -1,0 +1,9 @@
+#!/bin/bash
+# mise config hash: {{ include (joinPath .chezmoi.sourceDir "dot_config/mise/config.toml.tmpl") | sha256sum }}
+source "{{ .chezmoi.sourceDir }}/dot_zsh/functions.zsh"
+log title "mise dependencies"
+if ! command -v mise >/dev/null 2>&1; then
+  curl -fsSL https://mise.run | sh
+fi
+mise install
+log ok "mise dependencies installed."
