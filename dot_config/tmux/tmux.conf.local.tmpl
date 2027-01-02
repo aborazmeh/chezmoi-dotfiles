@@ -438,6 +438,10 @@ set -g extended-keys-format csi-u
 # start with mouse mode enabled
 set -g mouse on
 
+# status bar wheel navigation
+bind -n WheelUpStatus next-window
+bind -n WheelDownStatus previous-window
+
 # force Vi mode
 #   really you should export VISUAL or EDITOR environment variable, see manual
 set -g status-keys vi
