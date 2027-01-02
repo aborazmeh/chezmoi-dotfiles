@@ -62,4 +62,8 @@ for element in "${scripts[@]}"; do
   update_script ${values[0]} ${values[1]}
 done
 
+# Keep KP4 free for seek-to-percent; total_playtime forces KP4 to sort
+[[ -f "$HOME/.config/mpv/scripts/total_playtime.lua" ]] &&
+  sed -i "s/mp.add_forced_key_binding('KP4'/mp.add_forced_key_binding('Ctrl+KP4'/" "$HOME/.config/mpv/scripts/total_playtime.lua"
+
 {{ end -}}
